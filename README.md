@@ -175,6 +175,7 @@ WhatEaToday/
 ├── docs/
 │   ├── roles.md              # 역할 분담·2주 일정
 │   ├── tasks.md              # 역할별 개발 할 일
+│   ├── setup.md              # 개발 환경 세팅 가이드
 │   ├── backend.md            # 백엔드 개발 계획 (데이터 모델, 재료 이름 정규화, 추천 규칙)
 │   ├── decisions/            # 기술 의사결정 기록 (ADR)
 │   └── troubleshooting/      # 트러블슈팅 기록
@@ -188,9 +189,11 @@ WhatEaToday/
 
 ## 시작하기
 
+> **처음이면 [개발 환경 세팅 가이드](docs/setup.md)를 따라 하세요.** Windows·Mac 설치부터 자주 나는 오류 해결까지 단계별로 있습니다.
+
 ### 준비물
 - Node.js 22 이상, **npm 11 이상** (`npm install -g npm@11`, npm 10은 설치 중 오류가 납니다)
-- Docker (로컬 DB용) 또는 직접 설치한 PostgreSQL
+- Docker Desktop (로컬 DB용)
 - 휴대폰에 **Expo Go** 앱 (앱 테스트용)
 
 ### 처음 한 번
