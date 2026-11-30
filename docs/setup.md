@@ -103,6 +103,8 @@ npm install -g npm@11
 
 **Docker** 앱을 한 번 실행해서 메뉴 막대의 고래 아이콘이 **Engine running**이 될 때까지 기다린다.
 
+> **Docker가 안 깔리거나 안 켜지면** Docker 대신 PostgreSQL을 직접 설치해도 된다. 아래 [Docker 없이: PostgreSQL 직접 설치](#docker-없이-postgresql-직접-설치)를 보고, 3단계에서 `npm run db:up`만 빼고 진행한다.
+
 ### 2. 설치 확인
 
 ```bash
@@ -123,6 +125,36 @@ npm run db:migrate
 npm run typecheck
 npm run dev:server
 ```
+
+### Docker 없이: PostgreSQL 직접 설치
+
+서버는 `apps/server/.env`의 `DATABASE_URL`(`whateatoday` 사용자, 비밀번호 `whateatoday`, DB `whateatoday`, 포트 5432)로 접속한다. 직접 설치한 PostgreSQL에 **같은 사용자와 DB를 만들어 주면** Docker와 똑같이 동작한다.
+
+1. 설치하고 켜기 (Homebrew)
+   ```bash
+   brew install postgresql@17
+   brew services start postgresql@17
+   echo 'export PATH="$(brew --prefix postgresql@17)/bin:$PATH"' >> ~/.zshrc && source ~/.zshrc
+   ```
+   이미 다른 방법(Postgres.app, 공식 설치 파일)으로 설치했다면 이 단계는 건너뛰고, PostgreSQL이 켜져 있는지만 확인한다.
+
+2. 프로젝트용 사용자와 DB 만들기 (한 번만)
+   ```bash
+   psql postgres -c "CREATE USER whateatoday WITH PASSWORD 'whateatoday' CREATEDB;"
+   psql postgres -c "CREATE DATABASE whateatoday OWNER whateatoday;"
+   ```
+   - `CREATEDB` 권한이 있어야 `npm run db:migrate`가 동작한다(Prisma가 검사용 임시 DB를 만든다).
+   - `psql: command not found`면 1번의 PATH 설정을 했는지, `role "postgres" does not exist` 같은 오류면 `psql postgres` 대신 `psql -d postgres -U $(whoami)`로 해 본다.
+   - 설치할 때 정한 관리자 비밀번호를 물으면 그 비밀번호를 넣는다.
+
+3. 연결 확인
+   ```bash
+   psql "postgresql://whateatoday:whateatoday@localhost:5432/whateatoday" -c "SELECT 1;"
+   ```
+   `1`이 나오면 된다. 이후 3단계에서 `npm run db:up` 줄만 빼고 실행한다.
+
+- 버전은 Docker와 같은 17을 권장한다. 14 이상이면 대부분 문제없다.
+- 매일 할 때는 `npm run db:up` 대신 PostgreSQL이 켜져 있는지만 확인한다(`brew services list`).
 
 ---
 
@@ -152,7 +184,9 @@ npm run dev:server
 | `npm install` 중 `Cannot read properties of null (reading 'edgesOut')` | npm 10 버그 | `npm install -g npm@11` |
 | `npm install` 중 `PrismaConfigEnvError` | `.env` 없음 | `apps/server/.env`를 먼저 만든다 (`.env.example` 복사) |
 | `DB 실행 실패` / `/health`가 500 | DB가 안 켜짐 | Docker Desktop을 켜고 Engine running 확인 → `npm run db:up` |
-| `port 5432 ... already in use` | PC에 PostgreSQL이 따로 설치돼 있음 | 그 PostgreSQL 서비스를 끄거나 팀에 공유 |
+| `port 5432 ... already in use` | PC에 PostgreSQL이 따로 설치돼 있음 | 그 PostgreSQL을 그대로 쓰려면 [Docker 없이](#docker-없이-postgresql-직접-설치)의 2단계로 사용자·DB를 만들고 `db:up`은 건너뛴다 |
+| Mac에서 Docker가 설치·실행되지 않음 | 오래된 macOS, 회사 기기 정책 등 | [Docker 없이: PostgreSQL 직접 설치](#docker-없이-postgresql-직접-설치) |
+| `password authentication failed for user "whateatoday"` | 직접 설치한 PostgreSQL에 사용자가 없거나 비밀번호가 다름 | [Docker 없이](#docker-없이-postgresql-직접-설치)의 2단계 다시 |
 | 폰에서 서버 연결 안 됨 | 폰의 `localhost`는 폰 자신 | `apps/mobile/.env`에 `EXPO_PUBLIC_API_URL=http://<PC IP>:3000`, PC와 폰 같은 와이파이 |
 
 위에 없는 오류는 **터미널에 나온 빨간 글자를 그대로 복사**해서 팀즈 개발 채널에 올린다.
@@ -161,7 +195,7 @@ npm run dev:server
 
 ## 매일 하는 법
 
-1. **Docker Desktop** 켜기
+1. **Docker Desktop** 켜기 (PostgreSQL을 직접 설치했다면 켜져 있는지만 확인)
 2. 최신 코드 받기
    ```bash
    git switch develop
