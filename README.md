@@ -175,7 +175,8 @@ WhatEaToday/
 │   ├── ISSUE_TEMPLATE/       # 버그·기능 이슈 양식
 │   └── pull_request_template.md
 ├── docs/
-│   ├── roles.md              # 역할 분담
+│   ├── roles.md              # 역할 분담·2주 일정
+│   ├── tasks.md              # 역할별 개발 할 일
 │   ├── decisions/            # 기술 의사결정 기록 (ADR)
 │   └── troubleshooting/      # 트러블슈팅 기록
 ├── docker-compose.yml        # 로컬 PostgreSQL
@@ -274,4 +275,4 @@ API 키 같은 비밀값은 커밋하지 않고 `.env.example`에 이름만 적�
 | 프론트 A | 홈, 내 냉장고, 공통 컴포넌트·디자인 토큰 | @계정 |
 | 프론트 B | 추천, 레시피 상세, 장보기, API 연결 | @계정 |
 
-자세한 분담과 주차별 계획: [docs/roles.md](docs/roles.md)
+자세한 분담과 주차별 계획: [docs/roles.md](docs/roles.md) · 역할별 개발 할 일: [docs/tasks.md](docs/tasks.md)
