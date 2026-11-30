@@ -175,8 +175,7 @@ WhatEaToday/
 │   ├── ISSUE_TEMPLATE/       # 버그·기능 이슈 양식
 │   └── pull_request_template.md
 ├── docs/
-│   ├── roles.md              # 역할 분담·2주 일정
-│   ├── tasks.md              # 역할별 개발 할 일
+│   ├── roles.md              # 역할 분담
 │   ├── decisions/            # 기술 의사결정 기록 (ADR)
 │   └── troubleshooting/      # 트러블슈팅 기록
 ├── docker-compose.yml        # 로컬 PostgreSQL
