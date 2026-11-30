@@ -38,8 +38,6 @@
 | --- | --- |
 | 앱 이름 | WhatEatToday (오늘 뭐 먹지) |
 | 플랫폼 | 안드로이드 · iOS (웹 미리보기 가능) |
-| 핵심 기능 | 냉장고 재료 입력 · 재료 기반 요리 추천 · 부족한 재료 표시 |
-| 플랫폼 | 미정 |
 | 핵심 기능 | 사진·검색으로 재료 입력 · 재료 기반 요리 추천 · 부족한 재료 표시 |
 | 주 사용자 | 자취생, 맞벌이 가정처럼 장 본 재료를 다 못 쓰고 버리는 사람 |
 | 시연 | 추가 예정 |
@@ -176,6 +174,7 @@ WhatEaToday/
 │   └── pull_request_template.md
 ├── docs/
 │   ├── roles.md              # 역할 분담
+│   ├── backend.md            # 백엔드 개발 계획 (데이터 모델, 재료 이름 정규화, 추천 규칙)
 │   ├── decisions/            # 기술 의사결정 기록 (ADR)
 │   └── troubleshooting/      # 트러블슈팅 기록
 ├── docker-compose.yml        # 로컬 PostgreSQL
@@ -197,15 +196,15 @@ WhatEaToday/
 ```bash
 git clone https://github.com/WhatEaToday/WhatEaToday.git
 cd WhatEaToday
+cp .env.example apps/server/.env    # 서버 환경변수 (npm install보다 먼저: 설치 중 DATABASE_URL을 읽음)
 npm install                         # 앱·서버·공용 패키지를 한 번에 설치
-cp .env.example apps/server/.env    # 서버 환경변수
 npm run db:up                       # PostgreSQL 실행 (Docker)
 npm run db:migrate                  # DB 테이블 만들기
 ```
 
 ### 매일
 ```bash
-npm run dev:server    # 서버 → http://localhost:3000/health 에서 {"status":"ok"} 확인
+npm run dev:server    # 서버 → http://localhost:3000/health 에서 {"status":"ok"} 확인, API 목록은 /docs
 npm run dev:mobile    # 앱 → 터미널의 QR 코드를 Expo Go로 찍기 (w 누르면 웹으로 열림)
 ```
 
@@ -231,12 +230,6 @@ API 키 같은 비밀값은 커밋하지 않고 `.env.example`에 이름만 적�
 | 연결·다듬기 | 실제 API 연결, 장보기, 디자인 | 2주차 월~수 | 예정 |
 | 마무리 | 기능 동결, 통합 테스트, 시연 | 2주차 목~금 | 예정 |
 
---- | --- | :---: |
-| 기획 | 기능 범위, 화면 구성, 기술 스택 결정 | 진행 중 (스택 결정 완료) |
-| 환경 구축 | 저장소, 개발 환경, CI | 완료 |
-| 재료 관리 | 재료 입력·목록·유통기한 | 예정 |
-| 추천 | 재료 기반 추천, 부족한 재료 표시 | 예정 |
-| 다듬기 | 장보기 목록, 유통기한 알림, 시연 | 예정 |
 
 ---
 
