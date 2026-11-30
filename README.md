@@ -7,7 +7,7 @@
 가진 재료를 입력하면 지금 바로 만들 수 있는 요리를 추천하고,<br/>
 조금만 더 사면 만들 수 있는 요리와 부족한 재료까지 알려 줍니다.
 
-![Status](https://img.shields.io/badge/Status-Planning-orange)
+![Status](https://img.shields.io/badge/Status-Setup-blue)
 ![License](https://img.shields.io/badge/License-TBD-lightgrey)
 
 </div>
@@ -37,6 +37,8 @@
 | 항목 | 내용 |
 | --- | --- |
 | 앱 이름 | WhatEatToday (오늘 뭐 먹지) |
+| 플랫폼 | 안드로이드 · iOS (웹 미리보기 가능) |
+| 핵심 기능 | 냉장고 재료 입력 · 재료 기반 요리 추천 · 부족한 재료 표시 |
 | 플랫폼 | 미정 |
 | 핵심 기능 | 사진·검색으로 재료 입력 · 재료 기반 요리 추천 · 부족한 재료 표시 |
 | 주 사용자 | 자취생, 맞벌이 가정처럼 장 본 재료를 다 못 쓰고 버리는 사람 |
@@ -139,10 +141,14 @@ sequenceDiagram
 
 | 분야 | 기술 |
 | --- | --- |
-| 앱 | 미정 |
-| 레시피 데이터 | 미정 |
-| 백엔드·DB | 미정 |
-| 협업 | GitHub Issues, Pull Request |
+| 언어 | TypeScript (앱·서버 공통) |
+| 앱 | React Native + Expo (Expo Router) |
+| 백엔드 | NestJS |
+| DB | PostgreSQL + Prisma |
+| 레시피 데이터 | 식품안전나라 조리식품 레시피 DB (공공 API) |
+| 협업 | GitHub Issues·PR, Figma, Microsoft Teams |
+
+선택 이유: [ADR-001 기술 스택](docs/decisions/001-tech-stack.md)
 
 ---
 
@@ -150,12 +156,30 @@ sequenceDiagram
 
 ```
 WhatEaToday/
+├── apps/
+│   ├── mobile/               # 앱 (Expo)
+│   │   └── src/
+│   │       ├── app/          # 화면. 파일 하나 = 화면 하나 (Expo Router)
+│   │       │   ├── (tabs)/   # 하단 탭: 홈·내 냉장고·추천·장보기
+│   │       │   └── recipe/   # 레시피 상세
+│   │       ├── components/   # 공통 컴포넌트
+│   │       ├── api/          # 서버 API 호출
+│   │       └── theme/        # 디자인 토큰 (피그마 Variables와 맞춤)
+│   └── server/               # 서버 (NestJS)
+│       ├── prisma/           # DB 스키마·마이그레이션
+│       └── src/              # 기능별 모듈
+├── packages/
+│   └── shared/               # 앱·서버가 함께 쓰는 API 타입
 ├── .github/
+│   ├── workflows/ci.yml      # PR마다 타입 검사·린트·테스트
 │   ├── ISSUE_TEMPLATE/       # 버그·기능 이슈 양식
 │   └── pull_request_template.md
 ├── docs/
+│   ├── roles.md              # 역할 분담
 │   ├── decisions/            # 기술 의사결정 기록 (ADR)
 │   └── troubleshooting/      # 트러블슈팅 기록
+├── docker-compose.yml        # 로컬 PostgreSQL
+├── .env.example              # 필요한 환경변수 이름
 ├── CONTRIBUTING.md           # 협업 규칙
 └── README.md
 ```
@@ -164,21 +188,52 @@ WhatEaToday/
 
 ## 시작하기
 
+### 준비물
+- Node.js 22 이상, **npm 11 이상** (`npm install -g npm@11`, npm 10은 설치 중 오류가 납니다)
+- Docker (로컬 DB용) 또는 직접 설치한 PostgreSQL
+- 휴대폰에 **Expo Go** 앱 (앱 테스트용)
+
+### 처음 한 번
 ```bash
 git clone https://github.com/WhatEaToday/WhatEaToday.git
 cd WhatEaToday
+npm install                         # 앱·서버·공용 패키지를 한 번에 설치
+cp .env.example apps/server/.env    # 서버 환경변수
+npm run db:up                       # PostgreSQL 실행 (Docker)
+npm run db:migrate                  # DB 테이블 만들기
 ```
 
-빌드·실행 방법은 기술 스택이 정해지면 추가합니다. API 키 같은 비밀값은 커밋하지 않고 `.env.example`에 이름만 적어 공유합니다.
+### 매일
+```bash
+npm run dev:server    # 서버 → http://localhost:3000/health 에서 {"status":"ok"} 확인
+npm run dev:mobile    # 앱 → 터미널의 QR 코드를 Expo Go로 찍기 (w 누르면 웹으로 열림)
+```
+
+실제 폰에서 서버에 붙으려면 `apps/mobile/.env`에 `EXPO_PUBLIC_API_URL=http://<PC의 IP>:3000`을 적습니다.
+
+### PR 올리기 전
+```bash
+npm run typecheck && npm run lint && npm test
+```
+
+API 키 같은 비밀값은 커밋하지 않고 `.env.example`에 이름만 적어 공유합니다.
 
 ---
 
 ## 로드맵
 
-| 단계 | 내용 | 상태 |
-| --- | --- | :---: |
-| 기획 | 기능 범위, 화면 구성, 기술 스택 결정 | 진행 중 |
-| 환경 구축 | 저장소, 개발 환경 | 진행 중 |
+2주 개발. 날짜별 계획은 [docs/roles.md](docs/roles.md#2주-일정)에 있습니다.
+
+| 단계 | 내용 | 기간 | 상태 |
+| --- | --- | --- | :---: |
+| 환경 구축 | 저장소, 개발 환경, CI | 0일차 | 완료 |
+| 각자 만들기 | 재료·레시피·추천 API, 화면 5개(가짜 데이터) | 1주차 | 예정 |
+| 연결·다듬기 | 실제 API 연결, 장보기, 디자인 | 2주차 월~수 | 예정 |
+| 마무리 | 기능 동결, 통합 테스트, 시연 | 2주차 목~금 | 예정 |
+
+--- | --- | :---: |
+| 기획 | 기능 범위, 화면 구성, 기술 스택 결정 | 진행 중 (스택 결정 완료) |
+| 환경 구축 | 저장소, 개발 환경, CI | 완료 |
 | 재료 관리 | 재료 입력·목록·유통기한 | 예정 |
 | 추천 | 재료 기반 추천, 부족한 재료 표시 | 예정 |
 | 다듬기 | 장보기 목록, 유통기한 알림, 시연 | 예정 |
@@ -197,7 +252,7 @@ cd WhatEaToday
 ### 기술 의사결정 (ADR) — [`docs/decisions`](docs/decisions)
 | # | 제목 | 상태 | 날짜 |
 | --- | --- | --- | --- |
-| - | 아직 없음 | | |
+| 001 | [기술 스택: TypeScript 풀스택](docs/decisions/001-tech-stack.md) | 채택 | 2026-11-30 |
 
 ---
 
@@ -213,6 +268,10 @@ cd WhatEaToday
 
 ## 팀
 
-| 역할 | GitHub |
-| --- | --- |
-| 역할 | @계정 |
+| 역할 | 담당 | GitHub |
+| --- | --- | --- |
+| 백엔드 | 서버 API, DB, 레시피 데이터, 추천 로직 | @계정 |
+| 프론트 A | 홈, 내 냉장고, 공통 컴포넌트·디자인 토큰 | @계정 |
+| 프론트 B | 추천, 레시피 상세, 장보기, API 연결 | @계정 |
+
+자세한 분담과 주차별 계획: [docs/roles.md](docs/roles.md)

@@ -50,6 +50,7 @@ docs/readme-setup-guide
 | `recipe` | 레시피 데이터, 추천 로직, 부족한 재료 |
 | `data` | 외부 API 연동, 저장소, 네트워크 |
 | `infra` | 빌드 설정, 의존성, CI |
+| `shared` | `packages/shared` API 타입 (앱·서버 양쪽 리뷰 필요) |
 
 ## 2. 커밋 메시지
 
@@ -85,6 +86,10 @@ Refs #12
 - 리뷰 1명 승인 후 머지. 머지는 squash, 머지한 브랜치는 바로 삭제.
 - 본문에 `Closes #12`를 쓰면 기본 브랜치(develop)에 머지될 때 이슈가 자동으로 닫힌다.
 - 본문 양식은 [PR 템플릿](.github/pull_request_template.md)으로 자동으로 채워진다.
+
+### 머지 전 확인
+
+CI가 PR마다 `npm run typecheck`, `npm run lint`, `npm test`를 돌린다. 올리기 전에 로컬에서 먼저 돌려 본다.
 
 ## 4. 이슈
 

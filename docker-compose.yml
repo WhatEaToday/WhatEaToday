@@ -1,0 +1,15 @@
+# 로컬 개발용 PostgreSQL. `npm run db:up`으로 띄운다.
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: whateatoday
+      POSTGRES_PASSWORD: whateatoday
+      POSTGRES_DB: whateatoday
+    ports:
+      - "5432:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+
+volumes:
+  db-data:
