@@ -173,7 +173,8 @@ WhatEaToday/
 │   ├── ISSUE_TEMPLATE/       # 버그·기능 이슈 양식
 │   └── pull_request_template.md
 ├── docs/
-│   ├── roles.md              # 역할 분담
+│   ├── roles.md              # 역할 분담·2주 일정
+│   ├── tasks.md              # 역할별 개발 할 일
 │   ├── backend.md            # 백엔드 개발 계획 (데이터 모델, 재료 이름 정규화, 추천 규칙)
 │   ├── decisions/            # 기술 의사결정 기록 (ADR)
 │   └── troubleshooting/      # 트러블슈팅 기록
