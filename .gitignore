@@ -1,0 +1,29 @@
+# 스택이 정해지면 해당 항목(node_modules/, build/ 등)을 추가한다
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# 로그
+*.log
+
+# 비밀값 (.env.example은 커밋)
+.env
+.env.*
+!.env.example
+
+# 서명 키
+*.jks
+*.keystore
+*.p8
+*.p12
+*.mobileprovision
+
+# 로컬 도구
+.remember/
+supertool
