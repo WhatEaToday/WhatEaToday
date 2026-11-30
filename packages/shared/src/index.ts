@@ -74,3 +74,23 @@ export interface ShoppingItem {
   /** 어느 레시피 때문에 담았는지. 직접 담았으면 null */
   fromRecipeId: string | null;
 }
+
+/** 장보기 직접 추가 요청 (`POST /shopping-items`) */
+export interface ShoppingItemInput {
+  name: string;
+}
+
+/**
+ * 재료 자동완성 결과 한 건 (`GET /ingredient-masters?q=대`).
+ * 재료를 등록할 때 이 name을 고르게 하면 레시피 재료와 이름이 맞아 추천이 정확해진다.
+ * 목록에 없는 이름도 등록할 수 있다.
+ */
+export interface IngredientMaster {
+  id: string;
+  /** 표준 이름 (예: 계란) */
+  name: string;
+  /** 채소, 육류 등. 없으면 null */
+  category: string | null;
+  /** 같은 재료의 다른 이름 (예: 달걀). name 자신은 넣지 않는다. 검색어가 별칭에 맞아도 결과에 나온다 */
+  aliases: string[];
+}

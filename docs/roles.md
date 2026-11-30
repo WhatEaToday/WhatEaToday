@@ -16,6 +16,8 @@
 
 ## 백엔드
 
+자세한 구현 계획(데이터 모델, 재료 이름 정규화, 추천 규칙)은 [backend.md](backend.md)에 있다.
+
 1. **재료 API**: `GET/POST/PATCH/DELETE /ingredients`
 2. **레시피 데이터 수집 (100~200개)**: 식품안전나라 "조리식품의 레시피 DB" API에서 받아 `Recipe`, `RecipeIngredient` 테이블에 저장하는 스크립트. 재료 이름 정규화("대파 1/2대" → "대파")가 핵심이다.
 3. **추천 API**: `GET /recommendations` → `RecommendResponse`
