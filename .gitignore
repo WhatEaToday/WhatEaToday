@@ -1,4 +1,18 @@
-# 스택이 정해지면 해당 항목(node_modules/, build/ 등)을 추가한다
+# 의존성·빌드 결과
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+
+# Expo
+.expo/
+web-build/
+expo-env.d.ts
+apps/mobile/ios/
+apps/mobile/android/
+
+# Prisma가 만드는 클라이언트 코드
+apps/server/src/generated/
 
 # IDE
 .idea/

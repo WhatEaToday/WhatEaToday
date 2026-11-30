@@ -1,0 +1,76 @@
+/**
+ * 앱(apps/mobile)과 서버(apps/server)가 함께 쓰는 API 타입.
+ *
+ * 규칙
+ * - 서버가 주고받는 데이터 모양이 바뀌면 이 파일부터 고친다.
+ * - 타입만 둔다. 런타임 코드(함수, 상수)는 넣지 않는다. 서버는 `import type`으로만 가져온다.
+ * - 날짜는 JSON으로 오가므로 ISO 문자열('2026-12-05')로 둔다.
+ */
+
+/** 재료를 보관하는 곳 */
+export type StorageType = 'FRIDGE' | 'FREEZER' | 'ROOM';
+
+/** 내 냉장고에 등록한 재료 하나 */
+export interface Ingredient {
+  id: string;
+  name: string;
+  quantity: number;
+  unit: string;
+  storage: StorageType;
+  /** 유통기한. 모르면 null */
+  expiryDate: string | null;
+  createdAt: string;
+}
+
+/** 재료 등록·수정 요청 */
+export interface IngredientInput {
+  name: string;
+  quantity: number;
+  unit: string;
+  storage: StorageType;
+  expiryDate: string | null;
+}
+
+/** 레시피에 들어가는 재료 한 줄 */
+export interface RecipeIngredient {
+  name: string;
+  /** "1/2개", "약간"처럼 사람이 읽는 분량 */
+  amount: string;
+}
+
+export interface Recipe {
+  id: string;
+  title: string;
+  imageUrl: string | null;
+  ingredients: RecipeIngredient[];
+  steps: string[];
+}
+
+/** 추천 결과 한 건: 왜 추천됐는지(가진 재료, 모자란 재료)를 함께 준다 */
+export interface Recommendation {
+  recipe: Pick<Recipe, 'id' | 'title' | 'imageUrl'>;
+  /** 이미 가진 재료 이름 */
+  have: string[];
+  /** 더 사야 하는 재료 이름 */
+  missing: string[];
+  /** 유통기한이 3일 이내인 재료를 쓰는지 */
+  usesExpiringSoon: boolean;
+  /** 정렬용 점수. 높을수록 위 */
+  score: number;
+}
+
+export interface RecommendResponse {
+  /** 지금 있는 재료로 바로 만들 수 있는 요리 */
+  readyNow: Recommendation[];
+  /** 재료가 1~2개 모자란 요리 */
+  almost: Recommendation[];
+}
+
+/** 장보기 목록 한 줄 */
+export interface ShoppingItem {
+  id: string;
+  name: string;
+  checked: boolean;
+  /** 어느 레시피 때문에 담았는지. 직접 담았으면 null */
+  fromRecipeId: string | null;
+}

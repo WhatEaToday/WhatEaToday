@@ -1,0 +1,73 @@
+// DB 테이블 정의. 바꾼 뒤 `npm run db:migrate`로 마이그레이션을 만든다.
+// API로 주고받는 모양은 packages/shared/src/index.ts에 있다. 둘을 함께 맞춘다.
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "esm"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum StorageType {
+  FRIDGE
+  FREEZER
+  ROOM
+}
+
+model User {
+  id          String         @id @default(uuid())
+  nickname    String
+  createdAt   DateTime       @default(now())
+  ingredients Ingredient[]
+  shopping    ShoppingItem[]
+}
+
+/// 사용자 냉장고에 있는 재료
+model Ingredient {
+  id         String      @id @default(uuid())
+  userId     String
+  user       User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name       String
+  quantity   Float       @default(1)
+  unit       String      @default("개")
+  storage    StorageType @default(FRIDGE)
+  expiryDate DateTime?   @db.Date
+  createdAt  DateTime    @default(now())
+
+  @@index([userId, expiryDate])
+}
+
+/// 공공 API에서 가져온 레시피
+model Recipe {
+  id          String             @id @default(uuid())
+  /// 원본 데이터의 레시피 번호 (다시 가져올 때 중복 방지)
+  sourceId    String             @unique
+  title       String
+  imageUrl    String?
+  steps       String[]
+  ingredients RecipeIngredient[]
+}
+
+/// 레시피에 들어가는 재료. 추천할 때 name을 사용자 재료 이름과 비교한다.
+model RecipeIngredient {
+  id       String @id @default(uuid())
+  recipeId String
+  recipe   Recipe @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  name     String
+  amount   String
+
+  @@index([name])
+}
+
+model ShoppingItem {
+  id           String   @id @default(uuid())
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name         String
+  checked      Boolean  @default(false)
+  fromRecipeId String?
+  createdAt    DateTime @default(now())
+}
