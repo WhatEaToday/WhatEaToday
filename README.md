@@ -162,7 +162,7 @@ WhatEaToday/
 ## 시작하기
 
 ```bash
-git clone https://github.com/GongsBB/WhatEaToday.git
+git clone https://github.com/WhatEaToday/WhatEaToday.git
 cd WhatEaToday
 ```
 
