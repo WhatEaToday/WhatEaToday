@@ -2,5 +2,7 @@
   "extends": "expo/tsconfig.base",
   "compilerOptions": {
     "strict": true
-  }
+  },
+  // 테스트는 Node가 직접 실행한다(npm test). 앱 타입 검사에서는 뺀다.
+  "exclude": ["node_modules", "**/*.test.ts"]
 }
