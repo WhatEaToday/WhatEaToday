@@ -1,7 +1,7 @@
 /**
  * 서버 API 호출은 모두 이 파일의 함수를 거친다.
  * 응답 타입은 @whateatoday/shared에서 가져와서 서버와 모양을 맞춘다.
- * EXPO_PUBLIC_USE_MOCK=true면 서버 없이 mock.ts의 가짜 데이터를 쓴다.
+ * 기본은 mock.ts의 가짜 데이터. EXPO_PUBLIC_USE_MOCK=false로 적었을 때만 실제 서버를 쓴다.
  */
 import type {
   Ingredient,
@@ -69,4 +69,5 @@ const serverApi = {
 
 export type Api = typeof serverApi;
 
-export const api: Api = process.env.EXPO_PUBLIC_USE_MOCK === 'true' ? mockApi : serverApi;
+// 서버 API가 다 나올 때까지는 .env가 없어도 가짜 데이터로 뜨게 한다
+export const api: Api = process.env.EXPO_PUBLIC_USE_MOCK !== 'false' ? mockApi : serverApi;
