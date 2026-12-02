@@ -1,29 +1,72 @@
 /**
  * 서버 API 호출은 모두 이 파일의 함수를 거친다.
  * 응답 타입은 @whateatoday/shared에서 가져와서 서버와 모양을 맞춘다.
+ * EXPO_PUBLIC_USE_MOCK=true면 서버 없이 mock.ts의 가짜 데이터를 쓴다.
  */
-import type { Ingredient, IngredientInput, RecommendResponse, ShoppingItem } from '@whateatoday/shared';
+import type {
+  Ingredient,
+  IngredientInput,
+  IngredientMaster,
+  Recipe,
+  RecommendResponse,
+  ShoppingItem,
+  ShoppingItemInput,
+} from '@whateatoday/shared';
+import { mockApi } from './mock';
 
 const BASE_URL = process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:3000';
+// ponytail: 임시 사용자 고정값. 서버의 임시 사용자 발급(B3)이 생기면 그 id로 바꾼다.
+const USER_ID = 'demo-user';
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${BASE_URL}${path}`, {
     ...init,
-    headers: { 'Content-Type': 'application/json', ...init?.headers },
+    headers: { 'Content-Type': 'application/json', 'X-User-Id': USER_ID, ...init?.headers },
   });
   if (!res.ok) {
-    throw new Error(`API ${res.status}: ${path}`);
+    // 서버 에러 응답은 { message } 형식 (tasks.md B2)
+    const body = (await res.json().catch(() => null)) as { message?: string } | null;
+    throw new Error(body?.message ?? `API ${res.status}: ${path}`);
   }
-  return (await res.json()) as T;
+  // DELETE처럼 본문이 없는 응답
+  const text = await res.text();
+  return (text ? JSON.parse(text) : undefined) as T;
 }
 
-export const api = {
+const send = (method: string, body?: unknown): RequestInit => ({
+  method,
+  body: body === undefined ? undefined : JSON.stringify(body),
+});
+
+const serverApi = {
   health: () => request<{ status: string }>('/health'),
 
-  // 아래는 서버에 API가 생기면 연결한다. 경로는 docs/roles.md의 API 목록을 따른다.
+  // 재료 (B4)
   getIngredients: () => request<Ingredient[]>('/ingredients'),
-  addIngredient: (input: IngredientInput) =>
-    request<Ingredient>('/ingredients', { method: 'POST', body: JSON.stringify(input) }),
+  addIngredient: (input: IngredientInput) => request<Ingredient>('/ingredients', send('POST', input)),
+  updateIngredient: (id: string, input: Partial<IngredientInput>) =>
+    request<Ingredient>(`/ingredients/${id}`, send('PATCH', input)),
+  deleteIngredient: (id: string) => request<void>(`/ingredients/${id}`, send('DELETE')),
+
+  // 재료 자동완성 (B6)
+  searchIngredientMasters: (q: string) =>
+    request<IngredientMaster[]>(`/ingredient-masters?q=${encodeURIComponent(q)}`),
+
+  // 추천·레시피 (B7, B8)
   getRecommendations: () => request<RecommendResponse>('/recommendations'),
-  getShoppingList: () => request<ShoppingItem[]>('/shopping-items'),
+  getRecipe: (id: string) => request<Recipe>(`/recipes/${id}`),
+
+  // 장보기 (B9)
+  getShoppingItems: () => request<ShoppingItem[]>('/shopping-items'),
+  addShoppingItem: (input: ShoppingItemInput) =>
+    request<ShoppingItem>('/shopping-items', send('POST', input)),
+  setShoppingItemChecked: (id: string, checked: boolean) =>
+    request<ShoppingItem>(`/shopping-items/${id}`, send('PATCH', { checked })),
+  deleteShoppingItem: (id: string) => request<void>(`/shopping-items/${id}`, send('DELETE')),
+  addMissingToShopping: (recipeId: string) =>
+    request<ShoppingItem[]>(`/shopping-items/from-recipe/${recipeId}`, send('POST')),
 };
+
+export type Api = typeof serverApi;
+
+export const api: Api = process.env.EXPO_PUBLIC_USE_MOCK === 'true' ? mockApi : serverApi;

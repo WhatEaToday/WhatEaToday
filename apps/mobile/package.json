@@ -3,6 +3,7 @@
   "version": "0.0.1",
   "main": "expo-router/entry",
   "dependencies": {
+    "@tanstack/react-query": "^5.108.4",
     "@whateatoday/shared": "*",
     "expo": "~58.1.0",
     "expo-constants": "~58.0.16",
@@ -28,7 +29,8 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "typecheck": "tsc --noEmit",
-    "lint": "expo lint"
+    "lint": "expo lint",
+    "test": "node --test src/**/*.test.ts"
   },
   "private": true
 }

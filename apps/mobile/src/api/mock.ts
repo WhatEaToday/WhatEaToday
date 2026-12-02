@@ -1,0 +1,204 @@
+/**
+ * 서버 없이 화면을 만들 때 쓰는 가짜 API (EXPO_PUBLIC_USE_MOCK=true).
+ * client.ts의 serverApi와 함수 이름·타입이 같아서 스위치만 끄면 실제 서버로 바뀐다.
+ * 데이터는 메모리에만 있어서 앱을 다시 켜면 처음 상태로 돌아간다.
+ */
+import type {
+  Ingredient,
+  IngredientInput,
+  IngredientMaster,
+  Recipe,
+  Recommendation,
+  RecommendResponse,
+  ShoppingItem,
+  ShoppingItemInput,
+} from '@whateatoday/shared';
+import type { Api } from './client';
+
+/** 오늘 + days일을 '2026-12-05' 형식으로 */
+const dayFromToday = (days: number) => {
+  const d = new Date();
+  d.setDate(d.getDate() + days);
+  return d.toISOString().slice(0, 10);
+};
+
+let seq = 100;
+const newId = () => String(++seq);
+
+let ingredients: Ingredient[] = [
+  { id: '1', name: '계란', quantity: 6, unit: '개', storage: 'FRIDGE', expiryDate: dayFromToday(2), createdAt: dayFromToday(-3) },
+  { id: '2', name: '대파', quantity: 1, unit: '대', storage: 'FRIDGE', expiryDate: dayFromToday(1), createdAt: dayFromToday(-5) },
+  { id: '3', name: '김치', quantity: 500, unit: 'g', storage: 'FRIDGE', expiryDate: null, createdAt: dayFromToday(-10) },
+  { id: '4', name: '밥', quantity: 2, unit: '공기', storage: 'FREEZER', expiryDate: dayFromToday(20), createdAt: dayFromToday(-2) },
+  { id: '5', name: '두부', quantity: 1, unit: '모', storage: 'FRIDGE', expiryDate: dayFromToday(5), createdAt: dayFromToday(-1) },
+];
+
+const recipes: Recipe[] = [
+  {
+    id: 'r1',
+    title: '김치볶음밥',
+    imageUrl: null,
+    ingredients: [
+      { name: '김치', amount: '1컵' },
+      { name: '밥', amount: '1공기' },
+      { name: '계란', amount: '1개' },
+      { name: '대파', amount: '1/3대' },
+    ],
+    steps: ['대파를 썰어 기름에 볶는다.', '김치를 넣고 볶는다.', '밥을 넣고 함께 볶는다.', '계란 프라이를 올린다.'],
+  },
+  {
+    id: 'r2',
+    title: '계란찜',
+    imageUrl: null,
+    ingredients: [
+      { name: '계란', amount: '3개' },
+      { name: '대파', amount: '약간' },
+    ],
+    steps: ['계란을 풀고 물을 섞는다.', '대파를 넣고 약불에서 찐다.'],
+  },
+  {
+    id: 'r3',
+    title: '김치찌개',
+    imageUrl: null,
+    ingredients: [
+      { name: '김치', amount: '2컵' },
+      { name: '두부', amount: '1/2모' },
+      { name: '돼지고기', amount: '150g' },
+      { name: '대파', amount: '1/2대' },
+    ],
+    steps: ['돼지고기와 김치를 볶는다.', '물을 붓고 끓인다.', '두부와 대파를 넣고 한소끔 더 끓인다.'],
+  },
+  {
+    id: 'r4',
+    title: '두부조림',
+    imageUrl: null,
+    ingredients: [
+      { name: '두부', amount: '1모' },
+      { name: '양파', amount: '1/2개' },
+      { name: '고춧가루', amount: '1큰술' },
+      { name: '대파', amount: '약간' },
+    ],
+    steps: ['두부를 부친다.', '양념과 양파를 넣고 졸인다.', '대파를 올린다.'],
+  },
+  {
+    id: 'r5',
+    title: '된장찌개',
+    imageUrl: null,
+    ingredients: [
+      { name: '된장', amount: '2큰술' },
+      { name: '애호박', amount: '1/3개' },
+      { name: '감자', amount: '1개' },
+      { name: '두부', amount: '1/2모' },
+    ],
+    steps: ['물에 된장을 푼다.', '감자와 애호박을 넣고 끓인다.', '두부를 넣는다.'],
+  },
+];
+
+const masters: IngredientMaster[] = [
+  { id: 'm1', name: '계란', category: '알류', aliases: ['달걀'] },
+  { id: 'm2', name: '대파', category: '채소', aliases: ['파'] },
+  { id: 'm3', name: '김치', category: '반찬', aliases: ['배추김치'] },
+  { id: 'm4', name: '두부', category: '콩류', aliases: [] },
+  { id: 'm5', name: '돼지고기', category: '육류', aliases: ['돼지 앞다리살', '삼겹살'] },
+  { id: 'm6', name: '양파', category: '채소', aliases: [] },
+  { id: 'm7', name: '밥', category: '곡류', aliases: ['쌀밥', '공기밥'] },
+  { id: 'm8', name: '감자', category: '채소', aliases: [] },
+];
+
+let shopping: ShoppingItem[] = [{ id: 's1', name: '우유', checked: false, fromRecipeId: null }];
+
+/**
+ * 추천 규칙 (tasks.md 추천 로직과 같게):
+ * 점수 = 가진 재료 비율 × 100 + 유통기한 3일 이내 재료를 쓰면 20
+ * 부족 0개 → readyNow, 1~2개 → almost, 3개 이상 → 제외
+ */
+export function recommend(fridge: Ingredient[], list: Recipe[], today = dayFromToday(0)): RecommendResponse {
+  const soon = new Date(today);
+  soon.setDate(soon.getDate() + 3);
+  const soonStr = soon.toISOString().slice(0, 10);
+
+  const owned = new Set(fridge.map((i) => i.name));
+  const expiring = new Set(fridge.filter((i) => i.expiryDate && i.expiryDate <= soonStr).map((i) => i.name));
+
+  const result: RecommendResponse = { readyNow: [], almost: [] };
+  for (const recipe of list) {
+    const names = recipe.ingredients.map((i) => i.name);
+    const have = names.filter((n) => owned.has(n));
+    const missing = names.filter((n) => !owned.has(n));
+    const usesExpiringSoon = have.some((n) => expiring.has(n));
+    const rec: Recommendation = {
+      recipe: { id: recipe.id, title: recipe.title, imageUrl: recipe.imageUrl },
+      have,
+      missing,
+      usesExpiringSoon,
+      score: Math.round((have.length / names.length) * 100) + (usesExpiringSoon ? 20 : 0),
+    };
+    if (missing.length === 0) result.readyNow.push(rec);
+    else if (missing.length <= 2) result.almost.push(rec);
+  }
+  result.readyNow.sort((a, b) => b.score - a.score);
+  result.almost.sort((a, b) => b.score - a.score);
+  return result;
+}
+
+// 실제 서버처럼 비동기로 돌려준다. 응답을 복사해서 화면이 원본을 바꾸지 못하게 한다.
+const ok = <T>(value: T): Promise<T> => Promise.resolve(structuredClone(value));
+const notFound = (what: string) => Promise.reject(new Error(`${what}을(를) 찾을 수 없어요`));
+
+export const mockApi: Api = {
+  health: () => ok({ status: 'ok' }),
+
+  getIngredients: () =>
+    ok([...ingredients].sort((a, b) => (a.expiryDate ?? '9999').localeCompare(b.expiryDate ?? '9999'))),
+  addIngredient: (input: IngredientInput) => {
+    const item: Ingredient = { ...input, id: newId(), createdAt: new Date().toISOString() };
+    ingredients.push(item);
+    return ok(item);
+  },
+  updateIngredient: (id, input) => {
+    const item = ingredients.find((i) => i.id === id);
+    if (!item) return notFound('재료');
+    Object.assign(item, input);
+    return ok(item);
+  },
+  deleteIngredient: (id) => {
+    ingredients = ingredients.filter((i) => i.id !== id);
+    return ok(undefined);
+  },
+
+  searchIngredientMasters: (q) =>
+    ok(masters.filter((m) => [m.name, ...m.aliases].some((n) => n.includes(q.trim())))),
+
+  getRecommendations: () => ok(recommend(ingredients, recipes)),
+  getRecipe: (id) => {
+    const recipe = recipes.find((r) => r.id === id);
+    return recipe ? ok(recipe) : notFound('레시피');
+  },
+
+  getShoppingItems: () => ok(shopping),
+  addShoppingItem: (input: ShoppingItemInput) => {
+    const item: ShoppingItem = { id: newId(), name: input.name, checked: false, fromRecipeId: null };
+    shopping.push(item);
+    return ok(item);
+  },
+  setShoppingItemChecked: (id, checked) => {
+    const item = shopping.find((i) => i.id === id);
+    if (!item) return notFound('장보기 항목');
+    item.checked = checked;
+    return ok(item);
+  },
+  deleteShoppingItem: (id) => {
+    shopping = shopping.filter((i) => i.id !== id);
+    return ok(undefined);
+  },
+  addMissingToShopping: (recipeId) => {
+    const recipe = recipes.find((r) => r.id === recipeId);
+    if (!recipe) return notFound('레시피');
+    const skip = new Set([...ingredients, ...shopping].map((i) => i.name));
+    const added = recipe.ingredients
+      .filter((i) => !skip.has(i.name))
+      .map((i): ShoppingItem => ({ id: newId(), name: i.name, checked: false, fromRecipeId: recipeId }));
+    shopping.push(...added);
+    return ok(added);
+  },
+};
