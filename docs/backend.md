@@ -80,7 +80,7 @@
 | 날 | 할 일 | 상태 |
 |---|---|---|
 | 1 (월) | 스키마·공용 타입 확정: 마스터 재료·별칭 테이블, `RecipeIngredient.raw`, `ShoppingItemInput`·`IngredientMaster` 타입, Swagger | 완료 |
-| 2 (화) | 재료 API `GET/POST/PATCH/DELETE /ingredients` (저장할 때 정규화), 임시 사용자 | 예정 |
+| 2 (화) | 재료 API `GET/POST/PATCH/DELETE /ingredients` (저장할 때 정규화), 게스트 발급 `POST /users/guest`와 가드(`X-User-Id`), 에러 `{ message }` 통일, 기능 모듈 뼈대 (B2·B3·B4) | 완료 |
 | 3 (수) | 레시피 수집 스크립트 (원문 파싱, `raw` 저장) | 예정 |
 | 4 (목) | 수집 마무리, 마스터 재료 시드, 재정규화 스크립트, 자동완성 API | 예정 |
 | 5 (금) | 추천 API | 예정 |
