@@ -184,6 +184,7 @@ WhatEaToday/
 ├── render.yaml               # 서버 배포 설정 (Render)
 ├── .env.example              # 필요한 환경변수 이름
 ├── CONTRIBUTING.md           # 협업 규칙
+├── CLAUDE.md                 # Claude(AI 도우미)가 먼저 읽는 프로젝트 요약
 └── README.md
 ```
 
