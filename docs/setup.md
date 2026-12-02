@@ -7,6 +7,7 @@
 - [Mac](#mac)
 - [잘 안 될 때](#잘-안-될-때)
 - [매일 하는 법](#매일-하는-법)
+- [앱(Expo)으로 세팅했던 사람: 웹으로 바뀐 뒤 정리](#앱expo으로-세팅했던-사람-웹으로-바뀐-뒤-정리)
 
 ---
 
@@ -211,3 +212,49 @@ npm run dev:server
 4. 터미널 1: `npm run dev:server` / 터미널 2: `npm run dev:web`
 5. PR 올리기 전: `npm run typecheck && npm run lint && npm test`
 6. 하루 끝엔 완성이 안 됐어도 `git push -u origin HEAD`
+
+---
+
+## 앱(Expo)으로 세팅했던 사람: 웹으로 바뀐 뒤 정리
+
+12월 2일에 휴대폰 앱(Expo)에서 모바일 웹(React + Vite)으로 바꿨다([ADR-003](decisions/003-mobile-web.md)). 그 전에 세팅한 사람은 한 번만 정리한다.
+
+### 지우면 안 되는 것
+| 프로그램 | 이유 |
+|---|---|
+| **Docker Desktop** (또는 직접 설치한 PostgreSQL) | 앱 때문이 아니라 **서버의 DB** 때문에 설치한 것이다. 웹에서도 그대로 필요하다 |
+| Node.js, npm 11, Git, VS Code | 웹 개발에 그대로 쓴다 |
+| VS Code 확장 ESLint, Prettier, Prisma | 그대로 쓴다 |
+
+### 지워도 되는 것
+| 대상 | 지우는 법 |
+|---|---|
+| 휴대폰의 **Expo Go** 앱 | 휴대폰에서 앱 삭제. 이제 폰은 **브라우저**로 `http://<PC IP>:5173`을 연다 |
+| VS Code 확장 **Expo Tools** | VS Code 왼쪽 확장 아이콘 → Expo Tools → 제거 |
+| 터널 모드 때 설치된 **ngrok** | `npm uninstall -g @expo/ngrok` |
+| Expo 캐시 폴더 | Windows `C:\Users\<이름>\.expo`, Mac `~/.expo` 폴더 삭제 (없으면 넘어간다) |
+| **Expo 계정** | 그냥 둬도 된다. 지우려면 expo.dev → 설정 |
+
+### 프로젝트 폴더 정리
+`git pull`을 하면 Expo 코드는 지워지지만, 깃허브에 올라가지 않는 설치 파일(`node_modules`)과 캐시는 `apps/mobile` 폴더에 남는다. 한 번 지우고 다시 설치한다.
+
+**Windows (VS Code 터미널)**
+```powershell
+cd $env:USERPROFILE\WhatEaToday-dev\WhatEaToday
+git switch develop; git pull
+Remove-Item -Recurse -Force apps\mobile
+npm install
+npm run dev:web
+```
+
+**Mac**
+```bash
+cd ~/WhatEaToday-dev/WhatEaToday
+git switch develop && git pull
+rm -rf apps/mobile
+npm install
+npm run dev:web
+```
+
+브라우저에서 http://localhost:5173 이 열리면 끝이다. `apps/mobile`을 지울 때 "찾을 수 없다"고 나오면 이미 없는 것이라 괜찮다.
+`apps/web/.env`나 `apps/mobile/.env`에 `EXPO_PUBLIC_…`를 적어 두었다면 `VITE_API_URL`, `VITE_USE_MOCK`으로 이름을 바꿔 `apps/web/.env`에 옮긴다(없어도 가짜 데이터로 뜬다).
