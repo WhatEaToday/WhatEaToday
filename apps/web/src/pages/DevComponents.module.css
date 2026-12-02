@@ -1,0 +1,44 @@
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-lg);
+}
+.sectionTitle {
+  font-size: var(--font-section);
+  font-weight: 700;
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  align-items: center;
+}
+.ingredientCard {
+  width: 108px;
+}
+.emoji {
+  font-size: 26px;
+}
+.name {
+  font-size: var(--font-body);
+  font-weight: 600;
+  margin-top: 6px;
+}
+.meta {
+  font-size: var(--font-caption);
+  color: var(--color-text-muted);
+  margin: 2px 0 6px;
+}
+.toggle {
+  border: none;
+  background: none;
+  font-size: var(--font-small);
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+.box {
+  height: 260px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}

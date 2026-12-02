@@ -1,0 +1,57 @@
+/*
+ * 디자인 토큰. 피그마의 Variables(색, 간격, 글자 크기)와 이름을 맞춘다.
+ * 피그마에서 값이 바뀌면 여기만 고치면 웹 전체에 반영된다.
+ * CSS에서 '#22A06B' 같은 값을 직접 쓰지 말고 var(--color-primary)처럼 가져다 쓴다.
+ */
+:root {
+  /* 색 */
+  --color-primary: #22a06b;
+  --color-primary-soft: #e8f6ef;
+  --color-primary-disabled: #bfe5d3;
+  --color-on-primary: #ffffff;
+  --color-danger: #e5484d;
+  --color-danger-soft: #fdecec;
+  --color-warning: #f5a524;
+  --color-warning-soft: #fef4e2;
+  --color-warning-text: #b7791f; /* 연한 주황 바탕 위 글자 */
+  --color-text: #1c1c1e;
+  --color-text-muted: #6b6b70;
+  --color-border: #e4e4e7;
+  --color-background: #ffffff;
+  --color-surface: #f6f6f7;
+
+  /* 간격 */
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+
+  /* 글자 크기 */
+  --font-caption: 12px;
+  --font-small: 13px;
+  --font-body: 15px;
+  --font-button: 16px;
+  --font-section: 18px;
+  --font-title: 20px;
+  --font-heading: 26px;
+
+  /* 모서리 */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-button: 14px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+
+  /* 높이 */
+  --size-button: 52px;
+  --size-input: 48px;
+  --size-touch: 44px; /* 손가락으로 누를 수 있는 최소 크기 */
+  --size-tab-bar: 56px;
+
+  /* 화면 폭: 휴대폰 기준으로 디자인하고, 넓은 화면에서는 가운데에 이 폭으로 보여 준다 */
+  --app-max-width: 480px;
+
+  /* 글씨체 (피그마에서 정하면 바꾼다) */
+  --font-family: -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+}

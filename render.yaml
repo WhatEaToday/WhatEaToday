@@ -1,0 +1,21 @@
+# Render 블루프린트: 서버(NestJS)를 배포한다. 설정 방법은 docs/deploy.md
+# DB는 Neon(PostgreSQL)을 쓰고, 연결 주소는 Render 화면에서 DATABASE_URL로 넣는다.
+services:
+  - type: web
+    name: whateatoday-server
+    runtime: node
+    plan: free
+    region: singapore
+    branch: develop
+    # npm 10은 이 저장소 설치 중 오류가 나서 npm 11로 설치한다
+    buildCommand: npx -y npm@11 ci --include=dev && npm run build -w server
+    # 무료 플랜은 배포 전 명령이 없어서, 시작할 때 DB 마이그레이션을 먼저 한다
+    startCommand: cd apps/server && npx prisma migrate deploy && node dist/main.js
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: DATABASE_URL
+        sync: false
+      - key: FOOD_SAFETY_API_KEY
+        sync: false

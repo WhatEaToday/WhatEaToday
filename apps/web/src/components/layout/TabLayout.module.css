@@ -1,0 +1,46 @@
+.main {
+  /* 하단 탭에 내용이 가려지지 않게 탭 높이 + 홈 바(안전 영역)만큼 띄운다 */
+  padding-bottom: calc(var(--size-tab-bar) + env(safe-area-inset-bottom));
+  min-height: 100dvh;
+}
+
+.tabBar {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: var(--app-max-width);
+  display: flex;
+  background: var(--color-background);
+  border-top: 1px solid var(--color-border);
+  /* 아이폰 홈 바·안드로이드 버튼 영역만큼 자동으로 늘어난다 (없는 폰은 0) */
+  padding-bottom: env(safe-area-inset-bottom);
+  z-index: 10;
+}
+
+.tab {
+  flex: 1;
+  height: var(--size-tab-bar);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  font-size: 11px;
+  color: var(--color-text-muted);
+}
+.icon {
+  font-size: 22px;
+  line-height: 1;
+  filter: grayscale(1);
+  opacity: 0.6;
+}
+.active {
+  color: var(--color-primary);
+  font-weight: 700;
+}
+.active .icon {
+  filter: none;
+  opacity: 1;
+}

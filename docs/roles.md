@@ -10,8 +10,8 @@
 | 담당 | 맡는 범위 | 코드 위치 | 커밋 영역 |
 |---|---|---|---|
 | **백엔드** @계정 | 서버 API, DB, 레시피 데이터 수집, 추천 로직 | `apps/server/`, `packages/shared/` | `data` `recipe` `infra` |
-| **프론트 A** @계정 | 홈, 내 냉장고(재료 등록·유통기한·알림), 공통 컴포넌트·디자인 토큰 | `apps/mobile/src/app/(tabs)/index.tsx`, `fridge.tsx`, `src/components/`, `src/theme/` | `ui` `fridge` |
-| **프론트 B** @계정 | 추천 결과, 레시피 상세, 장보기 목록, API 연결 | `apps/mobile/src/app/(tabs)/recommend.tsx`, `shopping.tsx`, `src/app/recipe/`, `src/api/` | `ui` `recipe` |
+| **프론트 A** @계정 | 홈, 내 냉장고(재료 등록·유통기한·알림), 공통 컴포넌트·디자인 토큰 | `apps/web/src/pages/Home.tsx`, `Fridge.tsx`, `src/components/`, `src/styles/` | `ui` `fridge` |
+| **프론트 B** @계정 | 추천 결과, 레시피 상세, 장보기 목록, API 연결 | `apps/web/src/pages/Recommend.tsx`, `Shopping.tsx`, `RecipeDetail.tsx`, `src/api/` | `ui` `recipe` |
 
 - 프론트 A는 **공통 컴포넌트**(버튼, 카드, 입력창)를 먼저 만들어 B가 가져다 쓰게 한다. B는 그동안 API 연결과 화면 흐름을 잡는다.
 - `packages/shared`(API 타입)는 백엔드가 주인이고, 바꿀 땐 프론트 한 명 이상이 리뷰한다.
@@ -33,10 +33,10 @@
 ## 프론트 A
 
 1. 공통 컴포넌트: 버튼, 카드, 텍스트 입력, 빈 상태 화면, 로딩 표시
-2. 피그마 Variables를 `src/theme/tokens.ts`에 옮기기 (색, 간격, 글자 크기)
+2. 피그마 Variables를 `src/styles/tokens.css`에 옮기기 (색, 간격, 글자 크기, 글씨체)
 3. **내 냉장고**: 재료 목록(보관 위치별, 유통기한 순), 추가·수정·삭제, 유통기한 날짜 선택
 4. **홈**: 유통기한 임박 재료, 오늘의 추천 2~3개
-5. 유통기한 임박 표시 (3일 이내 강조). 푸시 알림은 시간 남으면
+5. 유통기한 임박 표시 (3일 이내 강조). 알림은 시간 남으면
 6. 탭 아이콘
 
 ## 프론트 B
@@ -90,7 +90,7 @@
 
 ### 피그마
 - 화면마다 프레임 이름을 앱 경로와 맞춘다: `홈`, `내 냉장고`, `추천`, `장보기`, `레시피 상세`
-- 색·간격·글자 크기는 **Variables**로 만들고, 코드의 `tokens.ts`와 이름을 맞춘다(`primary`, `spacing/md`).
+- 색·간격·글자 크기는 **Variables**로 만들고, 코드의 `tokens.css`와 이름을 맞춘다(`primary`, `spacing/md`).
 - 디자인이 확정된 화면은 프레임에 `✅ 확정` 표시를 달고, 그 뒤 바뀌면 팀즈에 알린다.
 - 이슈·PR 본문에 해당 피그마 프레임 링크를 붙인다.
 

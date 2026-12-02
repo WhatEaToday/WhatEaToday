@@ -1,0 +1,79 @@
+# 배포
+
+웹과 서버를 인터넷 주소로 올려서, **폰이나 다른 PC에서 링크 하나로** 열 수 있게 한다.
+같은 와이파이, 방화벽, 터널 같은 문제 없이 폰 테스트·PR 리뷰·시연을 할 수 있다.
+
+| 대상 | 서비스 (무료) | 설정 파일 | 담당 | 언제 |
+|---|---|---|---|---|
+| 웹 | **Vercel** | `apps/web/vercel.json` | 팀장 | 1주차 (지금) |
+| DB | **Neon** (PostgreSQL) | — | 백엔드 | 1주차 안 |
+| 서버 | **Render** | `render.yaml` | 백엔드 | 1주차 안 (재료 API가 나온 뒤) |
+
+비밀값(DB 주소, API 키)은 코드에 넣지 않고 각 서비스 화면의 환경변수에 넣는다.
+
+---
+
+## 1. 웹: Vercel (팀장)
+
+1. https://vercel.com 에 **GitHub 계정으로** 가입한다.
+2. **Add New → Project** → `WhatEaToday/WhatEaToday` 저장소를 고른다.
+   - 목록에 없으면 **Adjust GitHub App Permissions**에서 `WhatEaToday` 조직 저장소를 허용한다. 조직 Owner 권한이 필요하다.
+3. 설정 화면에서
+   - **Root Directory: `apps/web`** (Edit를 눌러 고른다)
+   - Framework, 설치·빌드 명령은 `apps/web/vercel.json`에 적혀 있어서 건드리지 않는다.
+4. **Deploy**. 1~2분 뒤 `https://<프로젝트>.vercel.app` 주소가 나온다.
+5. **Settings → Git → Production Branch**를 `develop`으로 바꾼다. develop에 머지될 때마다 이 주소가 새로 배포된다.
+
+### PR 미리보기
+Vercel을 연결하면 **PR마다 미리보기 주소**가 자동으로 생기고 PR에 댓글로 달린다. 리뷰어는 코드를 받지 않고 링크로 화면을 확인한다. 폰으로도 그대로 열린다.
+
+### 처음엔 가짜 데이터
+환경변수를 넣지 않으면 웹은 **가짜 데이터**로 뜬다. 서버가 배포되면 아래 4단계에서 실제 서버로 바꾼다.
+
+---
+
+## 2. DB: Neon (백엔드)
+
+1. https://neon.tech 에 가입하고 **New Project** → 지역은 **Asia Pacific (Singapore)**, PostgreSQL 17.
+2. **Connection string**을 복사한다. `postgresql://...neon.tech/...?sslmode=require` 모양이다.
+3. 이 주소는 비밀값이다. 팀즈·코드에 붙이지 않고 Render 환경변수에만 넣는다.
+
+---
+
+## 3. 서버: Render (백엔드)
+
+1. https://render.com 에 GitHub 계정으로 가입한다.
+2. **New → Blueprint** → `WhatEaToday/WhatEaToday` 저장소를 고른다. 저장소 맨 위의 `render.yaml`을 읽어서 `whateatoday-server`를 만든다.
+3. 환경변수를 넣으라고 나오면
+   - `DATABASE_URL`: 2단계의 Neon 주소
+   - `FOOD_SAFETY_API_KEY`: 식품안전나라 API 키 (아직 없으면 비워 둔다)
+4. **Apply**. 배포가 끝나면 `https://whateatoday-server.onrender.com/health`가 `{"status":"ok"}`를 보여 준다.
+   - 시작할 때마다 DB 마이그레이션(`prisma migrate deploy`)이 자동으로 돈다.
+   - develop에 머지될 때마다 다시 배포된다.
+
+**무료 플랜 주의:** 15분 동안 요청이 없으면 서버가 잠든다. 잠든 뒤 첫 요청은 **30~60초** 걸린다. 시연 직전에는 `/health`를 한 번 열어서 깨워 둔다.
+
+---
+
+## 4. 웹을 실제 서버에 연결 (2주차, 팀장)
+
+서버 API가 준비되면 Vercel **Settings → Environment Variables**에 넣고 **Redeploy**한다.
+
+| 이름 | 값 | 환경 |
+|---|---|---|
+| `VITE_API_URL` | `https://whateatoday-server.onrender.com` | Production, Preview |
+| `VITE_USE_MOCK` | `false` | Production, Preview |
+
+- `VITE_`로 시작하는 값은 빌드할 때 웹 코드에 들어가서 누구나 볼 수 있다. 비밀값은 넣지 않는다.
+- 미리보기(Preview)에서 가짜 데이터를 계속 쓰고 싶으면 Preview에는 넣지 않는다.
+
+---
+
+## 확인한 것과 아직 안 한 것
+
+- 서버 배포 명령(`npm run build -w server` → `prisma migrate deploy` → `node dist/main.js`)과 웹 빌드(`npm run build`)는 로컬에서 그대로 돌려 `/health`, 화면이 뜨는 것까지 확인했다.
+- Vercel, Neon, Render 화면에서의 실제 연결은 아직 안 했다. 처음 연결할 때 막히는 부분이 있으면 여기에 고쳐 적는다.
+
+## 나중에 할 일
+- 서버 CORS를 Vercel 주소만 허용하게 좁히기 (지금은 모두 허용)
+- 로그인을 붙이면 JWT 서명 키를 Render 환경변수에 추가
