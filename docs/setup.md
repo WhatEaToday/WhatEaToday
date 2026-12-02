@@ -1,17 +1,73 @@
 # 개발 환경 세팅
 
-처음 한 번만 하면 된다. 30분~1시간 걸린다(Docker 설치와 재시작 포함).
-끝나면 내 PC에서 서버와 웹이 모두 돌아가고, 브라우저에서 http://localhost:3000/health 가 `{"status":"ok"}`를 보여 준다.
+처음 한 번만 하면 된다. **역할에 따라 필요한 게 다르다.**
 
-- [Windows](#windows)
-- [Mac](#mac)
+| 역할 | 필요한 것 | 걸리는 시간 |
+|---|---|---|
+| **프론트엔드** | Node.js, npm 11, Git | **5~10분** → [프론트엔드 빠른 시작](#프론트엔드-빠른-시작-docker-없이) |
+| **백엔드** | 위 + Docker(또는 PostgreSQL) | 30분~1시간 → [Windows](#백엔드-전체-세팅-windows) / [Mac](#백엔드-전체-세팅-mac) |
+
+프론트는 가짜 데이터로 화면을 만들기 때문에 **서버와 DB를 켤 필요가 없다.** 실제 서버 데이터가 필요해지면(2주차) 배포된 서버 주소를 쓴다([배포](deploy.md)). 내 PC에서 서버까지 돌려 보고 싶을 때만 백엔드 세팅을 한다.
+
+- [프론트엔드 빠른 시작 (Docker 없이)](#프론트엔드-빠른-시작-docker-없이)
+- [백엔드 전체 세팅: Windows](#백엔드-전체-세팅-windows)
+- [백엔드 전체 세팅: Mac](#백엔드-전체-세팅-mac)
 - [잘 안 될 때](#잘-안-될-때)
 - [매일 하는 법](#매일-하는-법)
 - [앱(Expo)으로 세팅했던 사람: 웹으로 바뀐 뒤 정리](#앱expo으로-세팅했던-사람-웹으로-바뀐-뒤-정리)
 
 ---
 
-## Windows
+## 프론트엔드 빠른 시작 (Docker 없이)
+
+모든 명령은 **VS Code 터미널**(메뉴 **터미널 → 새 터미널**)에 붙여 넣는다.
+
+### Windows
+
+```powershell
+winget install --id OpenJS.NodeJS.LTS -e
+winget install --id Git.Git -e
+```
+설치가 끝나면 **VS Code를 완전히 껐다 켜고**:
+
+```powershell
+Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+npm install -g npm@11
+```
+첫 줄에서 "변경하시겠습니까?"가 나오면 **Y**. 그다음 아래를 통째로 붙여 넣는다.
+
+```powershell
+$dir = "$env:USERPROFILE\WhatEaToday-dev"
+New-Item -ItemType Directory -Force -Path $dir | Out-Null
+Set-Location $dir
+if (-not (Test-Path WhatEaToday)) { git clone https://github.com/WhatEaToday/WhatEaToday.git }
+Set-Location WhatEaToday
+if (-not (Test-Path apps\server\.env)) { Copy-Item .env.example apps\server\.env }
+npm install
+npm run dev:web
+```
+
+### Mac
+
+```bash
+brew install node git
+npm install -g npm@11
+mkdir -p ~/WhatEaToday-dev && cd ~/WhatEaToday-dev
+git clone https://github.com/WhatEaToday/WhatEaToday.git
+cd WhatEaToday
+cp .env.example apps/server/.env
+npm install
+npm run dev:web
+```
+
+### 확인
+- 브라우저에서 http://localhost:5173 → 탭 4개(홈·내 냉장고·추천·장보기)가 보이면 끝. 데이터는 가짜 데이터다.
+- `apps/server/.env`를 복사하는 이유: `npm install` 중에 서버 쪽 준비 작업이 이 파일을 읽는다. 서버를 켜지는 않는다.
+- 폰으로 보기: PC와 같은 와이파이에서 폰 브라우저로 `http://<PC IP>:5173`. 잘 안 되면 PR마다 생기는 [미리보기 주소](deploy.md#pr-미리보기)로 본다.
+
+---
+
+## 백엔드 전체 세팅: Windows
 
 모든 명령은 **VS Code 터미널**(메뉴 **터미널 → 새 터미널**, 단축키 `` Ctrl+` ``)에 붙여 넣고 Enter를 누른다. "관리자"라고 적힌 단계만 다른 창을 쓴다.
 
@@ -84,11 +140,11 @@ npm run dev:server
 
 - 깃허브 로그인 창이 뜨면 로그인한다.
 - 프로젝트는 `C:\Users\<이름>\WhatEaToday-dev\WhatEaToday`에 생긴다. 중간에 멈춰도 다시 붙여 넣으면 끝난 단계는 건너뛴다.
-- 마지막에 `Nest application successfully started`가 나오면 [6. 확인](#6-확인)으로.
+- 마지막에 `Nest application successfully started`가 나오면 [확인](#백엔드-세팅-확인)으로.
 
 ---
 
-## Mac
+## 백엔드 전체 세팅: Mac
 
 모든 명령은 **VS Code 터미널**에 붙여 넣는다.
 
@@ -159,7 +215,7 @@ npm run dev:server
 
 ---
 
-## 6. 확인
+## 백엔드 세팅 확인
 
 1. 브라우저에서 http://localhost:3000/health → `{"status":"ok"}` 이면 서버·DB 정상
 2. http://localhost:3000/docs → API 목록(Swagger)
@@ -179,7 +235,7 @@ npm run dev:server
 |---|---|---|
 | `npm : 이 시스템에서 스크립트를 실행할 수 없으므로 ... npm.ps1` | 윈도우 실행 정책 | `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` 후 Y |
 | `'docker' 용어가 ... 인식되지 않습니다` | Docker 미설치 또는 VS Code를 안 껐다 켬 | Docker 설치 → VS Code 재시작 |
-| Docker 화면에 **Virtual Machine Platform is not enabled** | 윈도우 기능 꺼짐 | [Windows 3단계](#3-docker가-쓰는-윈도우-기능-켜기-관리자) 후 **윈도우 재시작** |
+| Docker 화면에 **Virtual Machine Platform is not enabled** | 윈도우 기능 꺼짐 | [백엔드 Windows 3단계](#3-docker가-쓰는-윈도우-기능-켜기-관리자) 후 **윈도우 재시작** |
 | Docker 화면에 **Virtualization ... disabled** | BIOS 가상화 꺼짐 | BIOS에서 Intel VT-x / AMD SVM 켜기 (PC마다 방법이 달라 팀에 공유) |
 | `Set-Location : ... 경로를 찾을 수 없습니다` | 폴더 없음 | 위 5단계 명령은 폴더를 자동으로 만든다. 예전 명령을 썼다면 5단계를 다시 붙여 넣기 |
 | `npm install` 중 `Cannot read properties of null (reading 'edgesOut')` | npm 10 버그 | `npm install -g npm@11` |
@@ -197,19 +253,19 @@ npm run dev:server
 
 ## 매일 하는 법
 
-1. **Docker Desktop** 켜기 (PostgreSQL을 직접 설치했다면 켜져 있는지만 확인)
+1. (백엔드만) **Docker Desktop** 켜기 (PostgreSQL을 직접 설치했다면 켜져 있는지만 확인)
 2. 최신 코드 받기
    ```bash
    git switch develop
    git pull
    npm install          # 다른 사람이 라이브러리를 추가했을 수 있음
-   npm run db:migrate   # 백엔드가 테이블을 바꿨을 수 있음
+   npm run db:migrate   # (서버를 켜는 사람만) 백엔드가 테이블을 바꿨을 수 있음
    ```
 3. 작업 브랜치 만들기 (규칙은 [CONTRIBUTING.md](../CONTRIBUTING.md))
    ```bash
    git switch -c feat/12-ingredient-list
    ```
-4. 터미널 1: `npm run dev:server` / 터미널 2: `npm run dev:web`
+4. 프론트: `npm run dev:web` / 백엔드: `npm run dev:server` (서버와 웹을 같이 보려면 터미널 2개)
 5. PR 올리기 전: `npm run typecheck && npm run lint && npm test`
 6. 하루 끝엔 완성이 안 됐어도 `git push -u origin HEAD`
 
@@ -222,7 +278,7 @@ npm run dev:server
 ### 지우면 안 되는 것
 | 프로그램 | 이유 |
 |---|---|
-| **Docker Desktop** (또는 직접 설치한 PostgreSQL) | 앱 때문이 아니라 **서버의 DB** 때문에 설치한 것이다. 웹에서도 그대로 필요하다 |
+| **Docker Desktop** (또는 직접 설치한 PostgreSQL) | 앱 때문이 아니라 **서버의 DB** 때문에 설치한 것이다. 백엔드와 내 PC에서 서버를 켜 볼 사람은 그대로 둔다. 프론트만 한다면 지워도 개발에는 문제없다 |
 | Node.js, npm 11, Git, VS Code | 웹 개발에 그대로 쓴다 |
 | VS Code 확장 ESLint, Prettier, Prisma | 그대로 쓴다 |
 

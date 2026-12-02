@@ -17,9 +17,11 @@
 4. **기능 순서:** ① 재료 등록·목록 → ② 레시피 데이터 → ③ 추천 → ④ 레시피 상세 → ⑤ 장보기 → ⑥ 홈
 
 ### 1일차 전원이 함께 할 것
-- [ ] 각자 PC에서 `npm run dev:server`, `npm run dev:web` 실행 확인
+- [ ] 각자 PC에서 `npm run dev:web` 실행 확인 (프론트는 Docker 없이, 백엔드는 `npm run dev:server`까지)
 - [ ] 폰 브라우저에서 `http://<PC IP>:5173`으로 웹이 열리는지 확인 (같은 와이파이)
 - [ ] 아래 [API 목록](#api-목록-1일차에-확정)과 `packages/shared` 타입 확정
+- [ ] 웹 배포: Vercel 연결, PR 미리보기 주소 확인 (팀장, [deploy.md](deploy.md))
+- [ ] 서버 배포: Neon DB + Render (백엔드, 재료 API가 나온 뒤 1주차 안, [deploy.md](deploy.md))
 - [ ] 재료 입력 방식 확정: 자유 입력 대신 **자동완성 선택**을 기본으로 한다 (추천 정확도 때문)
 
 ---

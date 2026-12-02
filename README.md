@@ -175,11 +175,13 @@ WhatEaToday/
 ├── docs/
 │   ├── roles.md              # 역할 분담·2주 일정
 │   ├── tasks.md              # 역할별 개발 할 일
-│   ├── setup.md              # 개발 환경 세팅 가이드
+│   ├── setup.md              # 개발 환경 세팅 가이드 (프론트·백엔드)
+│   ├── deploy.md             # 배포 (Vercel·Neon·Render)
 │   ├── backend.md            # 백엔드 개발 계획 (데이터 모델, 재료 이름 정규화, 추천 규칙)
 │   ├── decisions/            # 기술 의사결정 기록 (ADR)
 │   └── troubleshooting/      # 트러블슈팅 기록
-├── docker-compose.yml        # 로컬 PostgreSQL
+├── docker-compose.yml        # 로컬 PostgreSQL (백엔드)
+├── render.yaml               # 서버 배포 설정 (Render)
 ├── .env.example              # 필요한 환경변수 이름
 ├── CONTRIBUTING.md           # 협업 규칙
 └── README.md
@@ -189,7 +191,7 @@ WhatEaToday/
 
 ## 시작하기
 
-> **처음이면 [개발 환경 세팅 가이드](docs/setup.md)를 따라 하세요.** Windows·Mac 설치부터 자주 나는 오류 해결까지 단계별로 있습니다.
+> **처음이면 [개발 환경 세팅 가이드](docs/setup.md)를 따라 하세요.** 프론트엔드는 Docker 없이 5~10분이면 됩니다. 웹·서버 배포는 [배포 가이드](docs/deploy.md)를 봅니다.
 
 ### 준비물
 - Node.js 22 이상, **npm 11 이상** (`npm install -g npm@11`, npm 10은 설치 중 오류가 납니다)
