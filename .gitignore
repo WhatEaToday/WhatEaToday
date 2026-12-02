@@ -4,12 +4,6 @@ dist/
 coverage/
 *.tsbuildinfo
 
-# Expo
-.expo/
-web-build/
-expo-env.d.ts
-apps/mobile/ios/
-apps/mobile/android/
 
 # Prisma가 만드는 클라이언트 코드
 apps/server/src/generated/

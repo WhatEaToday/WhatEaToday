@@ -1,0 +1,33 @@
+import type { ReactNode } from 'react';
+import { useNavigate } from 'react-router';
+import styles from './Page.module.css';
+
+type Props = {
+  title: string;
+  /** 제목 오른쪽 (예: 홈의 로그인·회원가입 버튼, 검색 버튼) */
+  right?: ReactNode;
+  /** 뒤로 가기 버튼 표시 (레시피 상세, 로그인처럼 탭이 없는 화면) */
+  back?: boolean;
+  children: ReactNode;
+};
+
+/** 화면 하나의 기본 틀: 제목 줄 + 내용 (좌우 여백 16) */
+export function Page({ title, right, back, children }: Props) {
+  const navigate = useNavigate();
+  return (
+    <div className={styles.page}>
+      <header className={styles.header}>
+        <div className={styles.titleRow}>
+          {back ? (
+            <button type="button" className={styles.back} onClick={() => navigate(-1)} aria-label="뒤로 가기">
+              ‹
+            </button>
+          ) : null}
+          <h1 className={styles.title}>{title}</h1>
+        </div>
+        {right}
+      </header>
+      {children}
+    </div>
+  );
+}

@@ -1,0 +1,10 @@
+.owner {
+  font-size: var(--font-caption);
+  color: var(--color-text-muted);
+  margin-bottom: var(--space-md);
+}
+.list {
+  margin: 0;
+  padding-left: 20px;
+  line-height: 1.8;
+}

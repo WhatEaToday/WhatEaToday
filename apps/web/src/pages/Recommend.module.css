@@ -1,0 +1,64 @@
+/* 프론트 B의 추천 화면(#10)을 웹으로 옮긴 것. 모양은 피그마 디자인에 맞춰 프론트 B가 바꾼다. */
+.sectionTitle {
+  font-size: var(--font-title);
+  font-weight: 700;
+  margin: var(--space-md) 0 var(--space-xs);
+}
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  width: 100%;
+  text-align: left;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-md);
+  cursor: pointer;
+}
+.card:active {
+  opacity: 0.6;
+}
+.cardHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+.cardTitle {
+  font-size: var(--font-body);
+  font-weight: 700;
+}
+.badge {
+  font-size: var(--font-caption);
+  color: var(--color-on-primary);
+  background: var(--color-warning);
+  padding: 2px var(--space-sm);
+  border-radius: var(--radius-sm);
+  white-space: nowrap;
+}
+.caption {
+  font-size: var(--font-caption);
+  color: var(--color-text-muted);
+}
+.have {
+  color: var(--color-primary);
+  font-weight: 700;
+}
+.missing {
+  color: var(--color-danger);
+  font-weight: 700;
+}
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-xl) 0;
+  text-align: center;
+}

@@ -2,7 +2,7 @@
 
 # WhatEatToday
 
-**냉장고에 있는 재료로 오늘 뭐 먹을지 정해 주는 앱**
+**냉장고에 있는 재료로 오늘 뭐 먹을지 정해 주는 웹**
 
 가진 재료를 입력하면 지금 바로 만들 수 있는 요리를 추천하고,<br/>
 조금만 더 사면 만들 수 있는 요리와 부족한 재료까지 알려 줍니다.
@@ -37,7 +37,7 @@
 | 항목 | 내용 |
 | --- | --- |
 | 앱 이름 | WhatEatToday (오늘 뭐 먹지) |
-| 플랫폼 | 안드로이드 · iOS (웹 미리보기 가능) |
+| 플랫폼 | 웹 (휴대폰 브라우저 우선, PC에서도 사용) |
 | 핵심 기능 | 검색으로 재료 입력 · 재료 기반 요리 추천 · 부족한 재료 표시 (사진 입력은 추후) |
 | 주 사용자 | 자취생, 맞벌이 가정처럼 장 본 재료를 다 못 쓰고 버리는 사람 |
 | 시연 | 추가 예정 |
@@ -140,7 +140,7 @@ sequenceDiagram
 | 분야 | 기술 |
 | --- | --- |
 | 언어 | TypeScript (앱·서버 공통) |
-| 앱 | React Native + Expo (Expo Router) |
+| 웹 (모바일 우선) | React + Vite, React Router, TanStack Query |
 | 백엔드 | NestJS |
 | DB | PostgreSQL + Prisma |
 | 레시피 데이터 | 식품안전나라 조리식품 레시피 DB (공공 API) |
@@ -155,14 +155,13 @@ sequenceDiagram
 ```
 WhatEaToday/
 ├── apps/
-│   ├── mobile/               # 앱 (Expo)
+│   ├── web/                  # 웹 (React + Vite, 휴대폰 화면 기준)
 │   │   └── src/
-│   │       ├── app/          # 화면. 파일 하나 = 화면 하나 (Expo Router)
-│   │       │   ├── (tabs)/   # 하단 탭: 홈·내 냉장고·추천·장보기
-│   │       │   └── recipe/   # 레시피 상세
-│   │       ├── components/   # 공통 컴포넌트
-│   │       ├── api/          # 서버 API 호출
-│   │       └── theme/        # 디자인 토큰 (피그마 Variables와 맞춤)
+│   │       ├── pages/        # 화면 (홈·내 냉장고·추천·장보기·레시피 상세)
+│   │       ├── router.tsx    # 화면 주소
+│   │       ├── components/   # 공통 컴포넌트(ui/), 하단 탭·화면 틀(layout/)
+│   │       ├── api/          # 서버 API 호출, 가짜 데이터, 데이터 훅
+│   │       └── styles/       # 디자인 토큰 tokens.css (피그마 Variables와 맞춤)
 │   └── server/               # 서버 (NestJS)
 │       ├── prisma/           # DB 스키마·마이그레이션
 │       └── src/              # 기능별 모듈
@@ -194,7 +193,7 @@ WhatEaToday/
 ### 준비물
 - Node.js 22 이상, **npm 11 이상** (`npm install -g npm@11`, npm 10은 설치 중 오류가 납니다)
 - Docker Desktop (로컬 DB용)
-- 휴대폰에 **Expo Go** 앱 (앱 테스트용)
+- 브라우저 (PC의 크롬이나 휴대폰 브라우저)
 
 ### 처음 한 번
 ```bash
@@ -209,10 +208,10 @@ npm run db:migrate                  # DB 테이블 만들기
 ### 매일
 ```bash
 npm run dev:server    # 서버 → http://localhost:3000/health 에서 {"status":"ok"} 확인, API 목록은 /docs
-npm run dev:mobile    # 앱 → 터미널의 QR 코드를 Expo Go로 찍기 (w 누르면 웹으로 열림)
+npm run dev:web       # 웹 → http://localhost:5173 (폰은 같은 와이파이에서 http://<PC IP>:5173)
 ```
 
-실제 폰에서 서버에 붙으려면 `apps/mobile/.env`에 `EXPO_PUBLIC_API_URL=http://<PC의 IP>:3000`을 적습니다.
+웹은 기본으로 가짜 데이터를 씁니다. 실제 서버에 붙이려면 `apps/web/.env`에 `VITE_USE_MOCK=false`, 폰에서는 `VITE_API_URL=http://<PC의 IP>:3000`을 적습니다.
 
 ### PR 올리기 전
 ```bash
@@ -249,7 +248,8 @@ API 키 같은 비밀값은 커밋하지 않고 `.env.example`에 이름만 적�
 ### 기술 의사결정 (ADR) — [`docs/decisions`](docs/decisions)
 | # | 제목 | 상태 | 날짜 |
 | --- | --- | --- | --- |
-| 001 | [기술 스택: TypeScript 풀스택](docs/decisions/001-tech-stack.md) | 채택 | 2026-11-30 |
+| 001 | [기술 스택: TypeScript 풀스택](docs/decisions/001-tech-stack.md) | 일부 대체(ADR-003) | 2026-11-30 |
+| 003 | [앱에서 모바일 우선 웹으로 전환](docs/decisions/003-mobile-web.md) | 채택 | 2026-12-02 |
 
 ---
 

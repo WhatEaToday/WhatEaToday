@@ -1,7 +1,7 @@
 # 개발 환경 세팅
 
 처음 한 번만 하면 된다. 30분~1시간 걸린다(Docker 설치와 재시작 포함).
-끝나면 내 PC에서 서버와 앱이 모두 돌아가고, 브라우저에서 http://localhost:3000/health 가 `{"status":"ok"}`를 보여 준다.
+끝나면 내 PC에서 서버와 웹이 모두 돌아가고, 브라우저에서 http://localhost:3000/health 가 `{"status":"ok"}`를 보여 준다.
 
 - [Windows](#windows)
 - [Mac](#mac)
@@ -164,10 +164,10 @@ npm run dev:server
 2. http://localhost:3000/docs → API 목록(Swagger)
 3. 터미널 오른쪽 위 **+** 로 새 터미널을 열고(서버는 켜 둔 채):
    ```bash
-   npm run dev:mobile
+   npm run dev:web
    ```
-   QR 코드가 나오면 **w** → 브라우저에 탭 4개(홈·내 냉장고·추천·장보기)가 보이면 끝.
-4. 폰으로 보려면 폰에 **Expo Go**를 설치하고 QR 코드를 찍는다(PC와 같은 와이파이).
+   브라우저에서 http://localhost:5173 → 탭 4개(홈·내 냉장고·추천·장보기)가 보이면 끝.
+4. 폰으로 보려면 PC와 **같은 와이파이**에서 폰 브라우저로 `http://<PC IP>:5173`을 연다. 터미널에 `Network:`로 나오는 주소다. 처음에 윈도우 방화벽이 Node.js 허용을 물으면 **개인 네트워크 허용**.
 5. VS Code **파일 → 폴더 열기**로 `WhatEaToday` 폴더를 연다.
 
 ---
@@ -187,7 +187,8 @@ npm run dev:server
 | `port 5432 ... already in use` | PC에 PostgreSQL이 따로 설치돼 있음 | 그 PostgreSQL을 그대로 쓰려면 [Docker 없이](#docker-없이-postgresql-직접-설치)의 2단계로 사용자·DB를 만들고 `db:up`은 건너뛴다 |
 | Mac에서 Docker가 설치·실행되지 않음 | 오래된 macOS, 회사 기기 정책 등 | [Docker 없이: PostgreSQL 직접 설치](#docker-없이-postgresql-직접-설치) |
 | `password authentication failed for user "whateatoday"` | 직접 설치한 PostgreSQL에 사용자가 없거나 비밀번호가 다름 | [Docker 없이](#docker-없이-postgresql-직접-설치)의 2단계 다시 |
-| 폰에서 서버 연결 안 됨 | 폰의 `localhost`는 폰 자신 | `apps/mobile/.env`에 `EXPO_PUBLIC_API_URL=http://<PC IP>:3000`, PC와 폰 같은 와이파이 |
+| 폰 브라우저에서 `http://<PC IP>:5173`이 안 열림 | 다른 와이파이, 윈도우 방화벽, 학교·카페 와이파이의 기기 간 차단 | 같은 와이파이인지 확인, 방화벽에서 Node.js 허용. 안 되면 PC 브라우저 개발자 도구의 휴대폰 화면 모드(F12 → 📱)로 확인 |
+| 폰에서 실제 서버 데이터가 안 나옴 | 폰의 `localhost`는 폰 자신 | `apps/web/.env`에 `VITE_USE_MOCK=false`, `VITE_API_URL=http://<PC IP>:3000` |
 
 위에 없는 오류는 **터미널에 나온 빨간 글자를 그대로 복사**해서 팀즈 개발 채널에 올린다.
 
@@ -207,6 +208,6 @@ npm run dev:server
    ```bash
    git switch -c feat/12-ingredient-list
    ```
-4. 터미널 1: `npm run dev:server` / 터미널 2: `npm run dev:mobile`
+4. 터미널 1: `npm run dev:server` / 터미널 2: `npm run dev:web`
 5. PR 올리기 전: `npm run typecheck && npm run lint && npm test`
 6. 하루 끝엔 완성이 안 됐어도 `git push -u origin HEAD`
