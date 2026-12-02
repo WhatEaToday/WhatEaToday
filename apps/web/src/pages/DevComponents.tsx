@@ -13,6 +13,7 @@ const day = (n: number) => {
 
 /**
  * 공통 컴포넌트 모아 보기 (개발용). 화면에는 링크가 없고 주소로만 연다: /dev/components
+ * 개발 서버(npm run dev:web)에서만 열리고 배포된 웹에는 빠진다 (router.tsx)
  */
 export default function DevComponentsPage() {
   const [name, setName] = useState('');
@@ -94,6 +95,9 @@ export default function DevComponentsPage() {
         </div>
         <div className={styles.box}>
           <ErrorState onRetry={() => {}} />
+        </div>
+        <div className={styles.box}>
+          <ErrorState message="레시피를 찾을 수 없어요" description="목록에서 다시 골라 주세요" />
         </div>
       </Section>
     </Page>

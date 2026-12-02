@@ -12,7 +12,7 @@ export function Badge({ children, tone = 'neutral' }: { children: string; tone?:
 }
 
 const LEVEL_TONE: Record<ExpiryLevel, BadgeTone> = {
-  expired: 'neutral',
+  expired: 'danger',
   soon: 'danger',
   warning: 'warning',
   ok: 'success',
@@ -21,7 +21,7 @@ const LEVEL_TONE: Record<ExpiryLevel, BadgeTone> = {
 
 /**
  * 유통기한 배지. 날짜만 넘기면 글자와 색을 알아서 정한다.
- * D-0~1 빨강, D-2~3 주황, D-4 이상 초록, 기한 없음·지남 회색
+ * 지남·D-0~1 빨강, D-2~3 주황, D-4 이상 초록, 기한 없음 회색
  * 예: <ExpiryBadge expiryDate={ingredient.expiryDate} />
  */
 export function ExpiryBadge({ expiryDate, today }: { expiryDate: string | null; today?: string }) {

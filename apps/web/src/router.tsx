@@ -1,8 +1,8 @@
 import { createBrowserRouter } from 'react-router';
 import { TabLayout } from './components/layout/TabLayout';
-import DevComponentsPage from './pages/DevComponents';
 import FridgePage from './pages/Fridge';
 import HomePage from './pages/Home';
+import NotFoundPage from './pages/NotFound';
 import RecipeDetailPage from './pages/RecipeDetail';
 import RecommendPage from './pages/Recommend';
 import ShoppingPage from './pages/Shopping';
@@ -23,5 +23,9 @@ export const router = createBrowserRouter([
     ],
   },
   { path: 'recipe/:id', element: <RecipeDetailPage /> },
-  { path: 'dev/components', element: <DevComponentsPage /> },
+  // 공통 컴포넌트 미리보기: 개발 중(npm run dev:web)에만 열린다. 배포된 웹에는 주소도 코드도 들어가지 않는다.
+  ...(import.meta.env.DEV
+    ? [{ path: 'dev/components', lazy: () => import('./pages/DevComponents').then((m) => ({ Component: m.default })) }]
+    : []),
+  { path: '*', element: <NotFoundPage /> },
 ]);
