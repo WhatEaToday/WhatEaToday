@@ -52,6 +52,7 @@ npm run typecheck && npm run lint && npm test   # PR 올리기 전
 
 ## 배포 (`docs/deploy.md`)
 - 웹 Vercel(`apps/web/vercel.json`, Root Directory `apps/web`, Production Branch `develop`, PR 미리보기), DB Neon, 서버 Render(`render.yaml`)
+- 웹 주소: https://what-ea-today.vercel.app (2026-12-04 연결, Vercel 환경변수에 가짜 `DATABASE_URL` 필요)
 
 ## Claude에게
 - 팀원 대부분이 개발 입문자다. **한국어로, 짧고 쉽게**, 명령은 복사해서 바로 쓸 수 있게 한 줄씩 준다
@@ -61,5 +62,6 @@ npm run typecheck && npm run lint && npm test   # PR 올리기 전
 
 ## 지금 상태 (2026-12-02 기준, 바뀌면 고친다)
 - 완료: 웹 전환(#14), 공통 컴포넌트 A2(웹), 추천 화면 F3(가짜 데이터), API 클라이언트·훅 F1·F2, 백엔드 스키마 B1(#5)
-- 다음: Vercel 연결(팀장), 디자인 토큰·글씨체 A1, 탭 아이콘 A3, 내 냉장고 A4, 재료 추가 A5
+- 완료(12-04): Vercel 연결(팀장)
+- 다음: 디자인 토큰·글씨체 A1, 탭 아이콘 A3, 내 냉장고 A4, 재료 추가 A5
 - Notion 기능명세서는 팀 워크스페이스에 있다 (A·F·B 표기)
