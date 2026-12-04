@@ -1,0 +1,87 @@
+import { buildRecipe, selectRecipes, type CookRow } from './import-recipes.js';
+
+const aliases = new Map([
+  ['계란', { name: '계란', category: '알·유제품' }],
+  ['달걀', { name: '계란', category: '알·유제품' }],
+  ['대파', { name: '대파', category: '채소' }],
+  ['소금', { name: '소금', category: '양념' }],
+  ['두부', { name: '두부', category: '콩·두부' }],
+]);
+
+let seq = 0;
+const row = (over: Partial<CookRow> = {}): CookRow => ({
+  RCP_SEQ: String(++seq),
+  RCP_NM: '계란찜',
+  RCP_PAT2: '반찬',
+  RCP_PARTS_DTLS: '달걀 50g, 대파 5g, 소금 약간',
+  ATT_FILE_NO_MAIN: 'http://www.foodsafetykorea.go.kr/a.png',
+  MANUAL01: '1. 섞는다.a',
+  ...over,
+});
+
+describe('buildRecipe', () => {
+  it('원문 한 줄을 저장할 모양으로: 표준 이름, 원문 조각, https 사진', () => {
+    const r = buildRecipe(row({ RCP_SEQ: '28' }), aliases);
+    expect(r).toMatchObject({
+      sourceId: '28',
+      title: '계란찜',
+      category: '반찬',
+      imageUrl: 'https://www.foodsafetykorea.go.kr/a.png',
+      steps: ['섞는다.'],
+      failed: [],
+    });
+    expect(r.ingredients[0]).toEqual({
+      name: '계란',
+      amount: '50g',
+      raw: '달걀 50g',
+    });
+  });
+
+  it('마스터에 없는 이름은 그대로 둔다', () => {
+    const r = buildRecipe(row({ RCP_PARTS_DTLS: '고수 5g' }), aliases);
+    expect(r.ingredients[0].name).toBe('고수');
+  });
+});
+
+describe('selectRecipes', () => {
+  const build = (over: Partial<CookRow>) => buildRecipe(row(over), aliases);
+
+  it('요리 종류마다 정한 개수까지만 고른다', () => {
+    const recipes = [
+      ...Array.from({ length: 5 }, () => build({ RCP_PAT2: '반찬' })),
+      ...Array.from({ length: 5 }, () => build({ RCP_PAT2: '밥' })),
+    ];
+    const picked = selectRecipes(recipes, { 반찬: 2, 밥: 3 });
+    expect(picked.filter((r) => r.category === '반찬')).toHaveLength(2);
+    expect(picked.filter((r) => r.category === '밥')).toHaveLength(3);
+  });
+
+  it('사진·조리 순서가 없거나, 실패 조각이 있거나, 재료가 2개 미만이면 뺀다', () => {
+    const recipes = [
+      build({ ATT_FILE_NO_MAIN: '' }),
+      build({ MANUAL01: '' }),
+      build({ RCP_PARTS_DTLS: '달걀 50g, 12g' }),
+      build({ RCP_PARTS_DTLS: '달걀 50g' }),
+      build({ RCP_PARTS_DTLS: '3가지색 파프리카 10g, 대파 5g' }),
+    ];
+    expect(selectRecipes(recipes, { 반찬: 10 })).toEqual([]);
+  });
+
+  it('기본 양념을 뺀 주재료 중 마스터에 있는 비율이 높은 순', () => {
+    const known = build({
+      RCP_NM: '아는 재료',
+      RCP_PARTS_DTLS: '달걀 50g, 두부 10g, 고수 1g, 소금 1g',
+    });
+    const unknown = build({
+      RCP_NM: '모르는 재료',
+      RCP_PARTS_DTLS: '고수 5g, 바질 3g, 소금 1g',
+    });
+    const picked = selectRecipes([unknown, known], { 반찬: 1 });
+    expect(picked.map((r) => r.title)).toEqual(['아는 재료']);
+  });
+
+  it('같은 레시피 번호는 한 번만', () => {
+    const a = build({ RCP_SEQ: '9' });
+    expect(selectRecipes([a, { ...a }], { 반찬: 5 })).toHaveLength(1);
+  });
+});

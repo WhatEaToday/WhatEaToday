@@ -208,6 +208,7 @@ npm install                         # 앱·서버·공용 패키지를 한 번�
 npm run db:up                       # PostgreSQL 실행 (Docker)
 npm run db:migrate                  # DB 테이블 만들기
 npm run db:seed                     # 마스터 재료(계란·대파 …) 넣기, 여러 번 돌려도 같음
+npm run recipes:import -w server     # 레시피 200개 받기 (apps/server/.env에 FOOD_SAFETY_API_KEY 필요)
 ```
 
 ### 매일

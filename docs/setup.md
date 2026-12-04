@@ -180,6 +180,7 @@ npm run db:up
 sleep 5
 npm run db:migrate
 npm run db:seed
+npm run recipes:import -w server   # 식품안전나라 키가 있을 때만
 npm run typecheck
 npm run dev:server
 ```
