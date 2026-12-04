@@ -23,6 +23,8 @@
     "db:migrate": "prisma migrate dev",
     "db:generate": "prisma generate",
     "db:seed": "prisma db seed",
+    "recipes:import": "tsx scripts/import-recipes.ts",
+    "recipes:renormalize": "tsx scripts/renormalize.ts",
     "postinstall": "prisma generate"
   },
   "dependencies": {

@@ -207,7 +207,8 @@ cp .env.example apps/server/.env    # 서버 환경변수 (npm install보다 먼
 npm install                         # 앱·서버·공용 패키지를 한 번에 설치
 npm run db:up                       # PostgreSQL 실행 (Docker)
 npm run db:migrate                  # DB 테이블 만들기
-npm run db:seed                     # 마스터 재료(계란·대파 …) 넣기, 여러 번 돌려도 같음
+npm run db:seed                     # 마스터 재료와 레시피 200개 넣기 (키 필요 없음), 여러 번 돌려도 같음
+# (백엔드만) npm run recipes:import -w server  # 식품안전나라에서 레시피를 새로 받아 recipes.json 갱신, 키 필요
 ```
 
 ### 매일
