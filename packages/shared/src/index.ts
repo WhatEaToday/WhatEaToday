@@ -100,6 +100,8 @@ export interface IngredientMaster {
   name: string;
   /** 채소, 육류 등. 없으면 null */
   category: string | null;
+  /** 냉장 기준 보통 보관 일수. 재료 추가 때 유통기한 기본값(오늘 + shelfDays)으로 쓴다. 모르면 null */
+  shelfDays: number | null;
   /** 같은 재료의 다른 이름 (예: 달걀). name 자신은 넣지 않는다. 검색어가 별칭에 맞아도 결과에 나온다 */
   aliases: string[];
 }

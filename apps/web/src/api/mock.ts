@@ -98,14 +98,14 @@ const recipes: Recipe[] = [
 ];
 
 const masters: IngredientMaster[] = [
-  { id: 'm1', name: '계란', category: '알류', aliases: ['달걀'] },
-  { id: 'm2', name: '대파', category: '채소', aliases: ['파'] },
-  { id: 'm3', name: '김치', category: '반찬', aliases: ['배추김치'] },
-  { id: 'm4', name: '두부', category: '콩류', aliases: [] },
-  { id: 'm5', name: '돼지고기', category: '육류', aliases: ['돼지 앞다리살', '삼겹살'] },
-  { id: 'm6', name: '양파', category: '채소', aliases: [] },
-  { id: 'm7', name: '밥', category: '곡류', aliases: ['쌀밥', '공기밥'] },
-  { id: 'm8', name: '감자', category: '채소', aliases: [] },
+  { id: 'm1', name: '계란', category: '알류', shelfDays: null, aliases: ['달걀'] },
+  { id: 'm2', name: '대파', category: '채소', shelfDays: null, aliases: ['파'] },
+  { id: 'm3', name: '김치', category: '반찬', shelfDays: null, aliases: ['배추김치'] },
+  { id: 'm4', name: '두부', category: '콩류', shelfDays: null, aliases: [] },
+  { id: 'm5', name: '돼지고기', category: '육류', shelfDays: null, aliases: ['돼지 앞다리살', '삼겹살'] },
+  { id: 'm6', name: '양파', category: '채소', shelfDays: null, aliases: [] },
+  { id: 'm7', name: '밥', category: '곡류', shelfDays: null, aliases: ['쌀밥', '공기밥'] },
+  { id: 'm8', name: '감자', category: '채소', shelfDays: null, aliases: [] },
 ];
 
 let shopping: ShoppingItem[] = [{ id: 's1', name: '우유', checked: false, fromRecipeId: null }];

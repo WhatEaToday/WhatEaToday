@@ -179,6 +179,7 @@ npm install
 npm run db:up
 sleep 5
 npm run db:migrate
+npm run db:seed
 npm run typecheck
 npm run dev:server
 ```
@@ -260,6 +261,7 @@ npm run dev:server
    git pull
    npm install          # 다른 사람이 라이브러리를 추가했을 수 있음
    npm run db:migrate   # (서버를 켜는 사람만) 백엔드가 테이블을 바꿨을 수 있음
+   npm run db:seed      # (서버를 켜는 사람만) 마스터 재료 목록이 바뀌었을 수 있음
    ```
 3. 작업 브랜치 만들기 (규칙은 [CONTRIBUTING.md](../CONTRIBUTING.md))
    ```bash

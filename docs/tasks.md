@@ -105,7 +105,7 @@
 | POST | `/ingredients` | `IngredientInput` | `Ingredient` | B4 |
 | PATCH | `/ingredients/:id` | `Partial<IngredientInput>` | `Ingredient` | B4 |
 | DELETE | `/ingredients/:id` | | | B4 |
-| GET | `/ingredient-masters?q=` | | `IngredientMaster[]` | B6 |
+| GET | `/ingredient-masters?q=` | | `IngredientMaster[]` (게스트 ID 없이 부를 수 있음, 최대 20개, 정확히 맞는 것 먼저) | B6 |
 | GET | `/recommendations` | | `RecommendResponse` | B7 |
 | GET | `/recipes/:id` | | `Recipe` | B8 |
 | GET | `/shopping-items` | | `ShoppingItem[]` | B9 |
