@@ -53,6 +53,12 @@
   flex-direction: column;
   gap: var(--space-xs);
 }
+.titleRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-width: 0;
+}
 .title {
   font-size: var(--font-body);
   font-weight: 700;
@@ -88,10 +94,4 @@
   padding: 1px var(--space-sm);
   border-radius: var(--radius-pill);
   flex: none;
-}
-/* 줄이 좁으면 부족한 재료 대신 이 글이 잘린다 */
-.expiring {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }

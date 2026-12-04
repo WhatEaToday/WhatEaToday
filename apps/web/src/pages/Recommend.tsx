@@ -4,7 +4,7 @@ import { useRecommendations } from '../api/hooks';
 import checkIcon from '../assets/icons/check.svg';
 import chevronIcon from '../assets/icons/chevron.svg';
 import { Page } from '../components/layout/Page';
-import { EmptyState, ErrorState, Loading } from '../components/ui';
+import { Badge, EmptyState, ErrorState, Loading } from '../components/ui';
 import styles from './Recommend.module.css';
 
 // 추천 (F3). 모양은 피그마 페이지 2 홈의 "이것도 만들 수 있어요" 목록(70:84)을 따른다.
@@ -60,7 +60,10 @@ function RecommendRow({ item }: { item: Recommendation }) {
           </span>
         )}
         <span className={styles.text}>
-          <span className={styles.title}>{title}</span>
+          <span className={styles.titleRow}>
+            <span className={styles.title}>{title}</span>
+            {item.usesExpiringSoon ? <Badge tone="warning">유통기한 임박 재료</Badge> : null}
+          </span>
           <span className={styles.meta}>
             {item.missing.length === 0 ? (
               <span className={styles.ready}>
@@ -70,7 +73,6 @@ function RecommendRow({ item }: { item: Recommendation }) {
             ) : (
               <span className={styles.missing}>{item.missing.join('·')} 없음</span>
             )}
-            {item.usesExpiringSoon ? <span className={styles.expiring}>· 곧 상하는 재료를 써요</span> : null}
           </span>
         </span>
         <img src={chevronIcon} alt="" width={20} height={20} />
