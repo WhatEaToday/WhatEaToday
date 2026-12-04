@@ -1,0 +1,81 @@
+.form {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-md);
+}
+/* 추가 버튼을 입력창과 같은 높이로 */
+.form > button {
+  flex: none;
+  height: var(--size-input);
+}
+.input {
+  flex: 1;
+  min-width: 0;
+}
+.error {
+  font-size: var(--font-small);
+  color: var(--color-danger);
+  margin: 0 0 var(--space-sm);
+}
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-height: var(--size-touch);
+  border-bottom: 1px solid var(--color-divider, var(--color-border));
+}
+.check {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-height: var(--size-touch);
+  cursor: pointer;
+}
+.check input {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  margin: 0;
+  accent-color: var(--color-primary);
+}
+.name,
+.done {
+  font-size: var(--font-body);
+  overflow-wrap: anywhere;
+}
+.done {
+  color: var(--color-text-muted);
+  text-decoration: line-through;
+}
+.from {
+  flex: none;
+  font-size: var(--font-caption);
+  color: var(--color-primary);
+  background: var(--color-primary-soft);
+  padding: 2px var(--space-sm);
+  border-radius: var(--radius-pill);
+  text-decoration: none;
+}
+.delete {
+  flex: none;
+  width: var(--size-touch);
+  height: var(--size-touch);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: none;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+.delete:hover {
+  color: var(--color-danger);
+}
