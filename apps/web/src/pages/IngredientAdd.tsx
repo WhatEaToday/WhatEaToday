@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router';
+import { useLocation, useNavigate } from 'react-router';
 import { useAddIngredient, useIngredientMasters } from '../api/hooks';
 import { IngredientForm } from '../components/fridge/IngredientForm';
 import { Page } from '../components/layout/Page';
@@ -24,7 +24,9 @@ function Highlight({ text, q }: { text: string; q: string }) {
 /** 재료 추가 (A5): 이름 검색 → 수량·보관·유통기한 → 냉장고에 넣기 */
 export default function IngredientAddPage() {
   const [q, setQ] = useState('');
-  const [name, setName] = useState<string | null>(null);
+  // 홈의 "눌러서 바로 넣기"에서 오면 이름을 고른 채로 시작한다
+  const location = useLocation();
+  const [name, setName] = useState<string | null>((location.state as { name?: string } | null)?.name ?? null);
   const query = q.trim();
   // ponytail: 글자마다 검색한다. 서버가 느리면 잠깐 기다렸다 검색(디바운스)으로 바꾼다.
   const masters = useIngredientMasters(query);
