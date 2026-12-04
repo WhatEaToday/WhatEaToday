@@ -2,12 +2,15 @@ import 'dotenv/config';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '../src/generated/prisma/client.js';
 import { loadAliasMap } from '../src/ingredient-masters/alias-map.js';
+import { writeFileSync } from 'node:fs';
 import {
   buildRecipe,
   type CookRow,
-  saveRecipes,
+  type RecipeSnapshot,
   selectRecipes,
+  syncRecipes,
 } from '../src/recipes/import-recipes.js';
+import { RECIPES_FILE } from '../prisma/recipes-file.js';
 
 // 식품안전나라 레시피를 받아 시연용 200개를 골라 저장한다. 몇 번 돌려도 같은 결과(sourceId로 덮어씀).
 // 실행: npm run recipes:import (마스터 재료 시드를 먼저: npm run db:seed)
@@ -57,17 +60,18 @@ try {
   const rows = await fetchAll();
   const built = rows.map((r) => buildRecipe(r, aliases));
   const picked = selectRecipes(built, QUOTA);
-  // 아래에서 목록에 없는 레시피를 지우므로, API가 이상하게 응답해 너무 적게 골랐으면 아무것도 바꾸지 않는다
-  if (picked.length < 100)
-    throw new Error(
-      `고른 레시피가 ${picked.length}개뿐이라 저장을 멈춥니다 (100개 이상 필요)`,
-    );
-  await saveRecipes(prisma, picked);
-  // 이번에 고르지 않은 예전 레시피는 지운다 (DB = 이번 목록). 재료는 cascade로 같이 지워진다
-  // shortcut: 장보기의 fromRecipeId는 FK가 없어 지운 레시피를 가리킬 수 있다, 장보기 API(B9) 때 null 처리
-  const removed = await prisma.recipe.deleteMany({
-    where: { sourceId: { notIn: picked.map((r) => r.sourceId) } },
-  });
+  const snapshot: RecipeSnapshot[] = picked.map(
+    ({ sourceId, title, imageUrl, steps, ingredients }) => ({
+      sourceId,
+      title,
+      imageUrl,
+      steps,
+      ingredients,
+    }),
+  );
+  const removed = await syncRecipes(prisma, snapshot);
+  // 팀원·배포 DB가 키 없이 같은 레시피를 받도록 파일로도 남긴다 (npm run db:seed가 읽는다)
+  writeFileSync(RECIPES_FILE, JSON.stringify(snapshot, null, 1) + '\n');
 
   const byCategory = Object.fromEntries(
     Object.keys(QUOTA).map((c) => [
@@ -84,7 +88,7 @@ try {
     `받은 레시피 ${rows.length}개, 못 읽은 조각이 있는 레시피 ${built.filter((r) => r.failed.length).length}개`,
   );
   console.log(
-    `저장 ${picked.length}개, 예전 레시피 ${removed.count}개 지움:`,
+    `저장 ${picked.length}개, 예전 레시피 ${removed.removed}개 지움, prisma/recipes.json 저장:`,
     byCategory,
   );
   console.log(

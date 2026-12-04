@@ -1,4 +1,21 @@
-import { buildRecipe, selectRecipes, type CookRow } from './import-recipes.js';
+import type { PrismaClient } from '../generated/prisma/client.js';
+import {
+  buildRecipe,
+  selectRecipes,
+  syncRecipes,
+  type CookRow,
+} from './import-recipes.js';
+
+describe('syncRecipes', () => {
+  it('100개 미만이면 DB를 건드리지 않고 멈춘다 (목록에 없는 레시피를 지우므로)', async () => {
+    const prisma = new Proxy({} as PrismaClient, {
+      get: () => {
+        throw new Error('DB를 건드리면 안 된다');
+      },
+    });
+    await expect(syncRecipes(prisma, [])).rejects.toThrow('100개');
+  });
+});
 
 const aliases = new Map([
   ['계란', { name: '계란', category: '알·유제품' }],

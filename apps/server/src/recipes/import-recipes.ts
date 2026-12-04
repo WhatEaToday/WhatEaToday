@@ -100,7 +100,7 @@ export function selectRecipes(
 /** sourceId 기준으로 덮어쓴다. 레시피마다 재료를 지우고 다시 넣어 몇 번 돌려도 같은 결과 */
 export async function saveRecipes(
   prisma: PrismaClient,
-  recipes: BuiltRecipe[],
+  recipes: RecipeSnapshot[],
 ): Promise<void> {
   for (const r of recipes) {
     const data = { title: r.title, imageUrl: r.imageUrl, steps: r.steps };
@@ -121,6 +121,34 @@ export async function saveRecipes(
       });
     });
   }
+}
+
+/** 저장소에 넣는 레시피 파일(prisma/recipes.json) 한 줄. 키 없이 시드로 같은 레시피를 넣으려고 쓴다 */
+export type RecipeSnapshot = Pick<
+  BuiltRecipe,
+  'sourceId' | 'title' | 'imageUrl' | 'steps' | 'ingredients'
+>;
+
+const MIN_RECIPES = 100;
+
+/**
+ * DB 레시피를 이 목록과 똑같이 맞춘다: 저장하고, 목록에 없는 예전 레시피는 지운다(재료는 cascade).
+ * 목록이 100개 미만이면 API 이상 응답·빈 파일로 보고 아무것도 바꾸지 않는다.
+ * shortcut: 장보기의 fromRecipeId는 FK가 없어 지운 레시피를 가리킬 수 있다, 장보기 API(B9) 때 null 처리
+ */
+export async function syncRecipes(
+  prisma: PrismaClient,
+  recipes: RecipeSnapshot[],
+): Promise<{ removed: number }> {
+  if (recipes.length < MIN_RECIPES)
+    throw new Error(
+      `레시피가 ${recipes.length}개뿐이라 저장을 멈춥니다 (${MIN_RECIPES}개 이상 필요)`,
+    );
+  await saveRecipes(prisma, recipes);
+  const { count } = await prisma.recipe.deleteMany({
+    where: { sourceId: { notIn: recipes.map((r) => r.sourceId) } },
+  });
+  return { removed: count };
 }
 
 type Change = { from: string; to: string };
