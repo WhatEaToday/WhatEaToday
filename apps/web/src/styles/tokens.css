@@ -6,19 +6,23 @@
 :root {
   /* 색 */
   --color-primary: #22a06b;
-  --color-primary-soft: #e8f6ef;
+  --color-primary-soft: #e6f4ec;
+  --color-primary-strong: #157a51; /* 누르고 있을 때 */
   --color-primary-disabled: #bfe5d3;
   --color-on-primary: #ffffff;
   --color-danger: #e5484d;
   --color-danger-soft: #fdecec;
-  --color-warning: #f5a524;
-  --color-warning-soft: #fef4e2;
-  --color-warning-text: #b7791f; /* 연한 주황 바탕 위 글자 */
-  --color-text: #1c1c1e;
-  --color-text-muted: #6b6b70;
-  --color-border: #e4e4e7;
+  --color-danger-strong: #c62e33;
+  --color-warning: #f08c2e;
+  --color-warning-soft: #fff1dc;
+  --color-warning-text: #a35f00; /* 연한 주황 바탕 위 글자 */
+  --color-text: #16201b;
+  --color-text-muted: #5b6660;
+  --color-text-faint: #6a746f; /* 날짜·보조 설명 */
+  --color-border: #e3e8e5;
+  --color-divider: #eef1ef; /* 목록 사이 줄 */
   --color-background: #ffffff;
-  --color-surface: #f6f6f7;
+  --color-surface: #f3f6f4;
 
   /* 간격 */
   --space-xs: 4px;
@@ -30,7 +34,7 @@
   /* 글자 크기 */
   --font-caption: 12px;
   --font-small: 13px;
-  --font-body: 15px;
+  --font-body: 16px;
   --font-button: 16px;
   --font-section: 18px;
   --font-title: 20px;
@@ -52,6 +56,6 @@
   /* 화면 폭: 휴대폰 기준으로 디자인하고, 넓은 화면에서는 가운데에 이 폭으로 보여 준다 */
   --app-max-width: 480px;
 
-  /* 글씨체 (피그마에서 정하면 바꾼다) */
-  --font-family: -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+  /* 글씨체: Noto Sans KR (피그마와 같음). index.html에서 400·500·700 굵기를 불러온다 */
+  --font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
 }
