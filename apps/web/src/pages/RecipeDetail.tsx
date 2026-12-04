@@ -17,6 +17,7 @@ export default function RecipeDetailPage() {
       <Page title="레시피" back>
         <ErrorState
           message="레시피를 불러오지 못했어요"
+          description="없는 레시피일 수 있어요. 목록에서 다시 골라 주세요"
           onRetry={() => {
             recipe.refetch();
             fridge.refetch();
