@@ -81,3 +81,4 @@ Vercel을 연결하면 **PR마다 미리보기 주소**가 자동으로 생기�
 ## 나중에 할 일
 - 서버 CORS를 Vercel 주소만 허용하게 좁히기 (지금은 모두 허용)
 - 로그인을 붙이면 JWT 서명 키를 Render 환경변수에 추가
+- 실제 서버 연결(F6) 때 Vercel 환경변수에 `VITE_USE_MOCK=false`, `VITE_API_URL`(Render 주소) 넣고 Redeploy (위 4단계). 그 전까지 배포 사이트는 가짜 데이터로 보이는 게 맞다
