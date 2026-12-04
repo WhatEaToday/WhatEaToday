@@ -36,8 +36,9 @@
 }
 .badge {
   font-size: var(--font-caption);
-  color: var(--color-on-primary);
-  background: var(--color-warning);
+  font-weight: 700;
+  color: var(--color-warning-text);
+  background: var(--color-warning-soft);
   padding: 2px var(--space-sm);
   border-radius: var(--radius-sm);
   white-space: nowrap;
