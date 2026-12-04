@@ -3,6 +3,7 @@ import { ConfigModule } from '@nestjs/config';
 import { APP_FILTER, APP_GUARD } from '@nestjs/core';
 import { HttpErrorFilter } from './common/http-error.filter.js';
 import { HealthController } from './health/health.controller.js';
+import { IngredientMastersModule } from './ingredient-masters/ingredient-masters.module.js';
 import { IngredientsModule } from './ingredients/ingredients.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { RecipesModule } from './recipes/recipes.module.js';
@@ -17,6 +18,7 @@ import { UsersModule } from './users/users.module.js';
     PrismaModule,
     UsersModule,
     IngredientsModule,
+    IngredientMastersModule,
     RecipesModule,
     RecommendationsModule,
     ShoppingModule,

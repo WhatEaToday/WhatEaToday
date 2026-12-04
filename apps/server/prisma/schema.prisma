@@ -71,6 +71,8 @@ model IngredientMaster {
   name     String            @unique
   /// 채소, 육류 등. 자동완성 묶음·정렬용
   category String?
+  /// 냉장 기준 보통 보관 일수. 재료 추가 화면이 유통기한 기본값으로 쓴다
+  shelfDays Int?
   aliases  IngredientAlias[]
 }
 

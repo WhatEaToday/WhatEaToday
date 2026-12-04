@@ -207,6 +207,7 @@ cp .env.example apps/server/.env    # 서버 환경변수 (npm install보다 먼
 npm install                         # 앱·서버·공용 패키지를 한 번에 설치
 npm run db:up                       # PostgreSQL 실행 (Docker)
 npm run db:migrate                  # DB 테이블 만들기
+npm run db:seed                     # 마스터 재료(계란·대파 …) 넣기, 여러 번 돌려도 같음
 ```
 
 ### 매일
