@@ -1,13 +1,12 @@
 import type { StorageType } from '@whateatoday/shared';
-import { useState } from 'react';
-import { useNavigate } from 'react-router';
-import { useIngredients } from '../api/hooks';
+import { useEffect, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router';
+import { useDeleteIngredient, useIngredients } from '../api/hooks';
 import { Button, EmptyState, ErrorState, ExpiryBadge, Loading } from '../components/ui';
 import { expiryLabel, todayString } from '../lib/expiry';
-import { expiringSoon, ingredientDetail, monthDay, sortByExpiry, STORAGES } from '../lib/fridge';
+import { expiringSoon, ingredientDetail, josa, monthDay, sortByExpiry, STORAGES } from '../lib/fridge';
 import styles from './Fridge.module.css';
 
-// ponytail: 재료 추가 화면은 A5에서 이 주소로 만든다.
 const ADD_PATH = '/fridge/add';
 
 // 보관 위치 아이콘 (피그마 내 냉장고 화면)
@@ -21,6 +20,18 @@ export default function FridgePage() {
   const { data, isPending, isError, refetch } = useIngredients();
   const [filter, setFilter] = useState<StorageType | 'ALL'>('ALL');
   const navigate = useNavigate();
+  const location = useLocation();
+  const remove = useDeleteIngredient();
+  // 재료 추가 화면에서 넘어오면 "OO를 냉장고에 넣었어요 · 되돌리기"를 4초 보여 준다
+  const [added, setAdded] = useState<{ id: string; name: string } | undefined>(
+    (location.state as { added?: { id: string; name: string } } | null)?.added,
+  );
+  useEffect(() => {
+    if (!added) return;
+    navigate('.', { replace: true, state: null }); // 새로고침하면 다시 뜨지 않게
+    const t = setTimeout(() => setAdded(undefined), 4000);
+    return () => clearTimeout(t);
+  }, [added, navigate]);
 
   if (isPending) return <Loading message="냉장고를 여는 중이에요" />;
   if (!data) return <ErrorState onRetry={() => refetch()} />;
@@ -116,7 +127,8 @@ export default function FridgePage() {
           </h2>
           <ul className={styles.list}>
             {g.items.map((i) => (
-              <li key={i.id} className={styles.row}>
+              <li key={i.id}>
+                <button type="button" className={styles.row} onClick={() => navigate(`/fridge/${i.id}`)}>
                 {/* ponytail: 재료 사진이 데이터에 없어서 첫 글자로 대신한다. 사진이 생기면 여기서 바꾼다 */}
                 <span className={styles.avatar} aria-hidden>
                   {i.name.slice(0, 1)}
@@ -125,7 +137,8 @@ export default function FridgePage() {
                   <p className={styles.name}>{i.name}</p>
                   <p className={styles.detail}>{ingredientDetail(i)}</p>
                 </div>
-                <ExpiryBadge expiryDate={i.expiryDate} />
+                  <ExpiryBadge expiryDate={i.expiryDate} />
+                </button>
               </li>
             ))}
           </ul>
@@ -138,6 +151,25 @@ export default function FridgePage() {
         </svg>
         재료 추가
       </button>
+
+      {added ? (
+        <div className={styles.toast} role="status">
+          <span>
+            {added.name}
+            {josa(added.name, '을', '를')} 냉장고에 넣었어요
+          </span>
+          <button
+            type="button"
+            className={styles.toastUndo}
+            onClick={() => {
+              remove.mutate(added.id);
+              setAdded(undefined);
+            }}
+          >
+            되돌리기
+          </button>
+        </div>
+      ) : null}
     </div>
   );
 }

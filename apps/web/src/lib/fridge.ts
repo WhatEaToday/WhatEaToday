@@ -36,3 +36,17 @@ export function ingredientDetail(i: Ingredient): string {
   const amount = `${i.quantity}${i.unit}`;
   return i.expiryDate ? `${amount} · ${monthDay(i.expiryDate)}까지` : amount;
 }
+
+/** '2026-12-04' + n일 → '2026-12-11' */
+export function addDays(date: string, days: number): string {
+  const [y, m, d] = date.split('-').map(Number);
+  const next = new Date(Date.UTC(y, m - 1, d + days));
+  return next.toISOString().slice(0, 10);
+}
+
+/** 받침에 맞는 조사: josa('대파', '을', '를') → '를' */
+export function josa(word: string, withFinal: string, withoutFinal: string): string {
+  const code = word.charCodeAt(word.length - 1) - 0xac00;
+  if (code < 0 || code > 11171) return withoutFinal; // 한글이 아니면 받침 없는 쪽
+  return code % 28 === 0 ? withoutFinal : withFinal;
+}

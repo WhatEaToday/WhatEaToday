@@ -1,0 +1,226 @@
+/* 재료 추가·수정 화면 */
+.muted {
+  font-size: var(--font-small);
+  color: var(--color-text-muted);
+}
+.avatar {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--color-surface);
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--color-text-muted);
+}
+.big {
+  width: 88px;
+  height: 88px;
+  font-size: 32px;
+}
+.plus {
+  background: var(--color-primary-soft);
+  color: var(--color-primary-strong);
+}
+
+/* 검색 */
+.search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 48px;
+  padding: 0 12px;
+  border: 1.5px solid var(--color-primary);
+  border-radius: var(--radius-md);
+  color: var(--color-text-muted);
+}
+.search input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: none;
+  font-size: 16px; /* 16 미만이면 아이폰이 화면을 확대한다 */
+  color: var(--color-text);
+}
+.search input::-webkit-search-cancel-button {
+  display: none;
+}
+.clear {
+  width: 32px;
+  height: 32px;
+  border: none;
+  background: none;
+  font-size: 22px;
+  color: var(--color-text-faint);
+  cursor: pointer;
+}
+.results {
+  list-style: none;
+  margin: var(--space-sm) 0 0;
+  padding: 0;
+}
+.results li + li {
+  border-top: 1px solid var(--color-divider);
+}
+.result {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 64px;
+  border: none;
+  background: none;
+  text-align: left;
+  color: var(--color-text-faint);
+  cursor: pointer;
+}
+.resultText {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.resultName {
+  font-weight: 700;
+  color: var(--color-text);
+}
+.mark {
+  background: none;
+  color: var(--color-primary);
+}
+.useAsIsText {
+  font-weight: 700;
+  color: var(--color-primary-strong);
+}
+.noResult {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: var(--space-xl) 0 var(--space-sm);
+  text-align: center;
+}
+.noResultTitle {
+  font-size: 18px;
+  font-weight: 700;
+}
+.useAsIs {
+  width: 100%;
+  height: var(--size-button);
+  margin-top: var(--space-md);
+  border: none;
+  border-radius: var(--radius-button);
+  background: var(--color-primary-soft);
+  font-weight: 700;
+  color: var(--color-primary-strong);
+  cursor: pointer;
+}
+.sectionLabel {
+  margin: var(--space-lg) 0 var(--space-sm);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--color-text-muted);
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+.chip {
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-background);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+/* 고른 재료 카드 */
+.picked {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+.pickedName {
+  flex: 1;
+  font-size: 18px;
+  font-weight: 700;
+}
+.textButton {
+  min-height: var(--size-touch);
+  border: none;
+  background: none;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--color-primary-strong);
+  cursor: pointer;
+}
+
+/* 수정 화면 위쪽 */
+.summary {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.summaryName {
+  font-size: 24px;
+  font-weight: 700;
+}
+.summaryMeta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--font-small);
+  color: var(--color-text-muted);
+}
+.trash {
+  display: grid;
+  place-items: center;
+  width: var(--size-touch);
+  height: var(--size-touch);
+  border: none;
+  background: none;
+  color: var(--color-danger-strong);
+  cursor: pointer;
+}
+
+/* 삭제 확인 */
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgb(0 0 0 / 0.5);
+}
+.sheet {
+  width: 100%;
+  max-width: var(--app-max-width);
+  padding: 24px var(--space-md) calc(24px + env(safe-area-inset-bottom));
+  border-radius: 20px 20px 0 0;
+  background: var(--color-background);
+}
+.sheetTitle {
+  margin-bottom: 4px;
+  font-size: 18px;
+  font-weight: 700;
+}
+.errorText {
+  margin-top: 8px;
+  font-size: var(--font-small);
+  color: var(--color-danger-strong);
+}
+.sheetActions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: var(--space-md);
+}

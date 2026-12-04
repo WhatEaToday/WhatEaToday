@@ -1,0 +1,145 @@
+import { useState } from 'react';
+import { useNavigate } from 'react-router';
+import { useAddIngredient, useIngredientMasters } from '../api/hooks';
+import { IngredientForm } from '../components/fridge/IngredientForm';
+import { Page } from '../components/layout/Page';
+import { josa } from '../lib/fridge';
+import styles from './Ingredient.module.css';
+
+const FREQUENT = ['계란', '두부', '양파', '김치', '밥'];
+
+/** 검색어 부분만 초록으로 */
+function Highlight({ text, q }: { text: string; q: string }) {
+  const at = text.indexOf(q);
+  if (!q || at < 0) return <>{text}</>;
+  return (
+    <>
+      {text.slice(0, at)}
+      <mark className={styles.mark}>{q}</mark>
+      {text.slice(at + q.length)}
+    </>
+  );
+}
+
+/** 재료 추가 (A5): 이름 검색 → 수량·보관·유통기한 → 냉장고에 넣기 */
+export default function IngredientAddPage() {
+  const [q, setQ] = useState('');
+  const [name, setName] = useState<string | null>(null);
+  const query = q.trim();
+  // ponytail: 글자마다 검색한다. 서버가 느리면 잠깐 기다렸다 검색(디바운스)으로 바꾼다.
+  const masters = useIngredientMasters(query);
+  const add = useAddIngredient();
+  const navigate = useNavigate();
+
+  if (name) {
+    return (
+      <Page title="재료 추가" back small>
+        <IngredientForm
+          initial={{ quantity: 1, unit: '개', storage: 'FRIDGE', expiryDate: null }}
+          submitLabel="냉장고에 넣기"
+          saving={add.isPending}
+          error={add.isError ? '넣지 못했어요. 다시 눌러 주세요' : undefined}
+          onSubmit={(v) =>
+            add.mutate(
+              { name, ...v },
+              { onSuccess: (item) => navigate('/fridge', { replace: true, state: { added: { id: item.id, name: item.name } } }) },
+            )
+          }
+        >
+          <div className={styles.picked}>
+            <span className={styles.avatar} aria-hidden>
+              {name.slice(0, 1)}
+            </span>
+            <p className={styles.pickedName}>{name}</p>
+            <button type="button" className={styles.textButton} onClick={() => setName(null)}>
+              바꾸기
+            </button>
+          </div>
+        </IngredientForm>
+      </Page>
+    );
+  }
+
+  const results = query ? (masters.data ?? []) : [];
+  const exact = results.some((m) => m.name === query);
+
+  return (
+    <Page title="재료 추가" back small>
+      <div className={styles.search}>
+        <svg width="20" height="20" viewBox="0 0 22 22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden>
+          <path d="M16 10a6 6 0 1 1-12 0 6 6 0 0 1 12 0ZM18.3 18.3l-3.8-3.8" />
+        </svg>
+        <input
+          autoFocus
+          type="search"
+          placeholder="재료 이름을 적어 주세요"
+          aria-label="재료 이름"
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' && query) setName(results[0]?.name ?? query);
+          }}
+        />
+        {q ? (
+          <button type="button" className={styles.clear} aria-label="지우기" onClick={() => setQ('')}>
+            ×
+          </button>
+        ) : null}
+      </div>
+
+      {query && masters.isSuccess && results.length === 0 ? (
+        <div className={styles.noResult}>
+          <p className={styles.noResultTitle}>‘{query}’{josa(query, '은', '는')} 목록에 없어요</p>
+          <p className={styles.muted}>목록에 없어도 그대로 넣을 수 있어요</p>
+          <button type="button" className={styles.useAsIs} onClick={() => setName(query)}>
+            ‘{query}’ 그대로 쓰기
+          </button>
+        </div>
+      ) : null}
+
+      {results.length > 0 ? (
+        <ul className={styles.results}>
+          {results.map((m) => {
+            // 별칭으로 찾았으면 별칭을 보여 주고, 표준 이름으로 저장된다고 알려 준다 (달걀 → 계란)
+            const alias = m.name.includes(query) ? null : m.aliases.find((a) => a.includes(query));
+            return (
+              <li key={m.id}>
+                <button type="button" className={styles.result} onClick={() => setName(m.name)}>
+                  <span className={styles.avatar} aria-hidden>
+                    {m.name.slice(0, 1)}
+                  </span>
+                  <span className={styles.resultText}>
+                    <span className={styles.resultName}>
+                      <Highlight text={alias ?? m.name} q={query} />
+                    </span>
+                    <span className={styles.muted}>{alias ? `‘${m.name}’ 이름으로 저장돼요` : m.category}</span>
+                  </span>
+                  <span aria-hidden>›</span>
+                </button>
+              </li>
+            );
+          })}
+          {!exact ? (
+            <li>
+              <button type="button" className={styles.result} onClick={() => setName(query)}>
+                <span className={`${styles.avatar} ${styles.plus}`} aria-hidden>
+                  ＋
+                </span>
+                <span className={styles.useAsIsText}>‘{query}’ 그대로 쓰기</span>
+              </button>
+            </li>
+          ) : null}
+        </ul>
+      ) : null}
+
+      <h2 className={styles.sectionLabel}>자주 넣는 재료</h2>
+      <div className={styles.chips}>
+        {FREQUENT.map((n) => (
+          <button key={n} type="button" className={styles.chip} onClick={() => setName(n)}>
+            {n}
+          </button>
+        ))}
+      </div>
+    </Page>
+  );
+}
