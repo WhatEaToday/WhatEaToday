@@ -30,12 +30,9 @@ export const MASTER_SEED: MasterSeed[] = [
     aliases: ['요거트', '플레인요구르트'],
   },
   // 채소
-  {
-    name: '대파',
-    category: '채소',
-    shelfDays: 7,
-    aliases: ['파', '쪽파', '실파'],
-  },
+  { name: '대파', category: '채소', shelfDays: 7, aliases: ['파'] },
+  // 쪽파는 대파와 다른 재료다: 별칭으로 묶으면 대파만 있어도 쪽파 레시피가 "다 있어요"가 된다 (PR #27 리뷰)
+  { name: '쪽파', category: '채소', shelfDays: 5, aliases: ['실파'] },
   { name: '양파', category: '채소', shelfDays: 30, aliases: [] },
   {
     name: '마늘',

@@ -23,6 +23,14 @@ describe('마스터 재료 시드 데이터', () => {
     expect(new Set(names).size).toBe(names.length);
   });
 
+  it('다른 재료를 별칭으로 묶지 않는다: 대파만 있는데 쪽파 레시피가 "다 있어요"가 되면 안 된다 (PR #27 리뷰)', () => {
+    const masterOf = (n: string) =>
+      MASTER_SEED.find((m) => m.name === n || m.aliases.includes(n))?.name;
+    expect(masterOf('쪽파')).toBe('쪽파');
+    expect(masterOf('실파')).toBe('쪽파');
+    expect(masterOf('파')).toBe('대파');
+  });
+
   it('보관 일수는 null이거나 1~365 정수', () => {
     const bad = MASTER_SEED.filter(
       (m) =>
