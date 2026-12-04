@@ -57,6 +57,11 @@ try {
   const rows = await fetchAll();
   const built = rows.map((r) => buildRecipe(r, aliases));
   const picked = selectRecipes(built, QUOTA);
+  // 아래에서 목록에 없는 레시피를 지우므로, API가 이상하게 응답해 너무 적게 골랐으면 아무것도 바꾸지 않는다
+  if (picked.length < 100)
+    throw new Error(
+      `고른 레시피가 ${picked.length}개뿐이라 저장을 멈춥니다 (100개 이상 필요)`,
+    );
   await saveRecipes(prisma, picked);
   // 이번에 고르지 않은 예전 레시피는 지운다 (DB = 이번 목록). 재료는 cascade로 같이 지워진다
   // shortcut: 장보기의 fromRecipeId는 FK가 없어 지운 레시피를 가리킬 수 있다, 장보기 API(B9) 때 null 처리

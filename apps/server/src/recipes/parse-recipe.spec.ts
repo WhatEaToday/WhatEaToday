@@ -103,6 +103,20 @@ describe('parseParts: 재료 원문 나누기', () => {
     expect(parseParts('소금 1g, 12g').failed).toEqual(['12g']);
   });
 
+  it('쉼표만 있는 줄에서 멈추지 않는다 (Neon 리뷰)', () => {
+    expect(parseParts('양파 10g\n, ,\n: ,').items.map((i) => i.name)).toEqual([
+      '양파',
+    ]);
+  });
+
+  it('소제목 콜론만 지우고 뒤쪽 비율(1:1)은 남긴다 (Neon 리뷰)', () => {
+    expect(names('양념장 : 간장 1큰술, 물 1컵(비율 1:1)')).toEqual([
+      '간장',
+      '물',
+    ]);
+    expect(names('•재료 : 고기 밑간 : 돼지고기 100g')).toEqual(['돼지고기']);
+  });
+
   it('이름이 너무 길면(문장) 실패로 모은다', () => {
     const r = parseParts(
       '기호에 따라 다른 채소를 넣어도 맛있게 즐길 수 있어요',
@@ -145,5 +159,6 @@ describe('toHttps', () => {
     );
     expect(toHttps('')).toBeNull();
     expect(toHttps(undefined)).toBeNull();
+    expect(toHttps('  ')).toBeNull();
   });
 });

@@ -80,12 +80,13 @@ export function parseParts(
   const lines = text.replace(/<br\s*\/?>|\[[^\]]*\]/gi, '\n').split(/\r?\n/);
   for (let line of lines) {
     line = line.trim().replace(/^[•·\-*▶◆■●○]\s*/, '');
-    if (line.includes(':')) line = line.slice(line.lastIndexOf(':') + 1);
-    line = line.trim();
+    // 소제목 콜론("양념장 :", "재료 : 고기 밑간 :")은 첫 쉼표·괄호 앞에만 있다. 뒤쪽 "(비율 1:1)"은 남긴다
+    line = line.replace(/^[^,(]*:/, '').trim();
     if (!line || HEADER_ONLY.test(line)) continue;
     if (title && squash(line) === squash(title)) continue;
 
     const pieces = splitTopLevel(line);
+    if (pieces.length === 0) continue; // ", ," 처럼 쉼표만 있는 줄
     pieces[0] = pieces[0].replace(HEADER, '') || pieces[0];
     for (const piece of pieces) {
       const p = parsePiece(piece);
@@ -114,4 +115,4 @@ export function parseSteps(row: Record<string, string | undefined>): string[] {
 
 /** 이미지 주소를 https로: 모바일 웹이 https면 http 이미지는 막힌다(mixed content). 같은 주소가 https로도 열린다(2026-12-02 확인) */
 export const toHttps = (url: string | undefined): string | null =>
-  url ? url.replace(/^http:\/\//, 'https://') : null;
+  url?.trim() ? url.trim().replace(/^http:\/\//, 'https://') : null;
