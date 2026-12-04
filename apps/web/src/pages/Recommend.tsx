@@ -1,16 +1,24 @@
 import type { Recommendation } from '@whateatoday/shared';
-import { useNavigate } from 'react-router';
+import { Link } from 'react-router';
 import { useRecommendations } from '../api/hooks';
+import checkIcon from '../assets/icons/check.svg';
+import chevronIcon from '../assets/icons/chevron.svg';
 import { Page } from '../components/layout/Page';
-import { ErrorState, Loading } from '../components/ui';
+import { EmptyState, ErrorState, Loading } from '../components/ui';
 import styles from './Recommend.module.css';
 
-// 프론트 B의 추천 화면(#10)을 웹으로 옮긴 것. 동작은 같고, 모양은 피그마에 맞춰 바꾼다.
+// 추천 (F3). 모양은 피그마 페이지 2 홈의 "이것도 만들 수 있어요" 목록(70:84)을 따른다.
 export default function RecommendPage() {
   const { data, isPending, isError, refetch } = useRecommendations();
 
   if (isPending) return <Loading message="추천을 불러오는 중" />;
-  if (isError) return <ErrorState message="추천을 불러오지 못했어요" onRetry={() => refetch()} />;
+  if (isError) {
+    return (
+      <Page title="추천">
+        <ErrorState message="추천을 불러오지 못했어요" onRetry={() => refetch()} />
+      </Page>
+    );
+  }
 
   const sections = [
     { title: '지금 만들 수 있어요', items: data.readyNow },
@@ -20,19 +28,18 @@ export default function RecommendPage() {
   return (
     <Page title="추천">
       {sections.length === 0 ? (
-        <div className={styles.empty}>
-          <p>만들 수 있는 요리가 아직 없어요</p>
-          <p className={styles.caption}>내 냉장고에 재료를 더 추가해 보세요</p>
-        </div>
+        <EmptyState icon="🍳" title="만들 수 있는 요리가 아직 없어요" description="내 냉장고에 재료를 더 추가해 보세요" />
       ) : (
         sections.map((section) => (
           <section key={section.title}>
-            <h2 className={styles.sectionTitle}>{section.title}</h2>
-            <div className={styles.list}>
+            <h2 className={styles.head}>
+              {section.title} <span className={styles.count}>{section.items.length}</span>
+            </h2>
+            <ul className={styles.list}>
               {section.items.map((item) => (
-                <RecommendCard key={item.recipe.id} item={item} />
+                <RecommendRow key={item.recipe.id} item={item} />
               ))}
-            </div>
+            </ul>
           </section>
         ))
       )}
@@ -40,29 +47,34 @@ export default function RecommendPage() {
   );
 }
 
-function RecommendCard({ item }: { item: Recommendation }) {
-  const navigate = useNavigate();
+function RecommendRow({ item }: { item: Recommendation }) {
+  const { id, title, imageUrl } = item.recipe;
   return (
-    <button
-      type="button"
-      className={styles.card}
-      onClick={() => navigate(`/recipe/${item.recipe.id}`)}
-      aria-label={`${item.recipe.title} 레시피 보기`}
-    >
-      <div className={styles.cardHeader}>
-        <span className={styles.cardTitle}>{item.recipe.title}</span>
-        {item.usesExpiringSoon && <span className={styles.badge}>유통기한 임박 재료</span>}
-      </div>
-      <span className={styles.caption}>
-        <span className={styles.have}>있음 </span>
-        {item.have.join(', ') || '없음'}
-      </span>
-      {item.missing.length > 0 && (
-        <span className={styles.caption}>
-          <span className={styles.missing}>부족 </span>
-          {item.missing.join(', ')}
+    <li>
+      <Link className={styles.row} to={`/recipe/${id}`}>
+        {imageUrl ? (
+          <img className={styles.dish} src={imageUrl} alt="" />
+        ) : (
+          <span className={styles.dish} aria-hidden>
+            {title[0]}
+          </span>
+        )}
+        <span className={styles.text}>
+          <span className={styles.title}>{title}</span>
+          <span className={styles.meta}>
+            {item.missing.length === 0 ? (
+              <span className={styles.ready}>
+                <img src={checkIcon} alt="" width={14} height={14} />
+                재료 다 있어요
+              </span>
+            ) : (
+              <span className={styles.missing}>{item.missing.join('·')} 없음</span>
+            )}
+            {item.usesExpiringSoon ? <span className={styles.expiring}>· 곧 상하는 재료를 써요</span> : null}
+          </span>
         </span>
-      )}
-    </button>
+        <img src={chevronIcon} alt="" width={20} height={20} />
+      </Link>
+    </li>
   );
 }

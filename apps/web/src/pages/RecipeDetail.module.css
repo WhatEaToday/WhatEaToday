@@ -1,48 +1,92 @@
+/* 요리 사진. 사진이 없으면 첫 글자 */
 .image {
   width: 100%;
   aspect-ratio: 4 / 3;
   object-fit: cover;
   border-radius: var(--radius-lg);
   background: var(--color-surface);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--font-heading);
+  font-weight: 700;
+  color: var(--color-text-muted);
 }
-.sectionTitle {
+.summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  margin: var(--space-sm) 0 0;
+  font-size: var(--font-small);
+  line-height: 18px;
+  color: var(--color-text-muted);
+}
+.ready {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  font-weight: 700;
+  color: var(--color-primary-strong);
+}
+.missing {
+  font-size: var(--font-caption);
+  font-weight: 700;
+  line-height: 16px;
+  color: var(--color-warning-text);
+  background: var(--color-warning-soft);
+  padding: 1px var(--space-sm);
+  border-radius: var(--radius-pill);
+}
+/* 피그마 섹션 제목 (Heading 18) */
+.head {
   font-size: var(--font-section);
   font-weight: 700;
-  margin: var(--space-lg) 0 var(--space-sm);
+  line-height: 26px;
+  margin: var(--space-lg) 0 var(--space-xs);
 }
 .list {
   list-style: none;
   margin: 0;
   padding: 0;
 }
+/* 내 냉장고 목록 줄(70:175): 동그라미 48, 이름·양, 배지 */
 .row {
   display: flex;
   align-items: center;
-  gap: var(--space-sm);
-  padding: var(--space-sm) 0;
-  border-bottom: 1px solid var(--color-border);
+  gap: var(--space-md);
+  min-height: 68px;
+  border-bottom: 1px solid var(--color-divider);
+}
+.row:last-child {
+  border-bottom: 0;
+}
+.avatar {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  color: var(--color-text-muted);
+}
+.text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
 }
 .name {
   font-size: var(--font-body);
+  font-weight: 700;
+  line-height: 24px;
 }
 .amount {
-  margin-left: auto;
   font-size: var(--font-small);
-  color: var(--color-text-muted);
-}
-.action {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-sm);
-  margin-top: var(--space-md);
-}
-.caption {
-  font-size: var(--font-small);
-  color: var(--color-text-muted);
-  text-align: center;
-}
-.error {
-  color: var(--color-danger);
+  line-height: 18px;
+  color: var(--color-text-faint);
 }
 .step {
   display: flex;
@@ -57,10 +101,31 @@
   height: 24px;
   border-radius: var(--radius-pill);
   background: var(--color-primary-soft);
-  color: var(--color-primary);
+  color: var(--color-primary-strong);
   font-size: var(--font-small);
   font-weight: 700;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+}
+/* 아래 고정 버튼 (재료 수정 71:311): 윗줄 + 홈 바 여백 */
+.bottom {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  margin: var(--space-lg) calc(-1 * var(--space-md)) calc(-1 * var(--space-lg));
+  padding: var(--space-md) var(--space-md) max(var(--space-md), env(safe-area-inset-bottom));
+  background: var(--color-background);
+  border-top: 1px solid var(--color-divider);
+}
+.caption {
+  margin: 0;
+  font-size: var(--font-small);
+  color: var(--color-text-muted);
+  text-align: center;
+}
+.error {
+  color: var(--color-danger);
 }
