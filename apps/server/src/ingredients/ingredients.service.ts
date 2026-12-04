@@ -67,9 +67,10 @@ export class IngredientsService {
       data,
     });
     if (count === 0) throw notFound();
-    return toIngredient(
-      await this.prisma.ingredient.findUniqueOrThrow({ where: { id } }),
-    );
+    // 바꾼 뒤 다시 읽기 전에 다른 요청이 지웠을 수 있다: 그때도 500이 아니라 404
+    const row = await this.prisma.ingredient.findUnique({ where: { id } });
+    if (!row) throw notFound();
+    return toIngredient(row);
   }
 
   async remove(userId: string, id: string): Promise<void> {
