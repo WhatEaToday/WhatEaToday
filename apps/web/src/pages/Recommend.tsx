@@ -11,11 +11,15 @@ import styles from './Recommend.module.css';
 export default function RecommendPage() {
   const { data, isPending, isError, refetch } = useRecommendations();
 
-  if (isPending) return <Loading message="추천을 불러오는 중" />;
-  if (isError) {
+  // 불러오는 중·오류도 Page 안에 넣어 제목이 깜빡이지 않게 한다
+  if (isPending || isError) {
     return (
       <Page title="추천">
-        <ErrorState message="추천을 불러오지 못했어요" onRetry={() => refetch()} />
+        {isPending ? (
+          <Loading message="추천을 불러오는 중" />
+        ) : (
+          <ErrorState message="추천을 불러오지 못했어요" onRetry={() => refetch()} />
+        )}
       </Page>
     );
   }

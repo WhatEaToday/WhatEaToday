@@ -22,20 +22,31 @@ export default function ShoppingPage() {
   });
   const recipeTitle = new Map(recipeIds.map((id, i) => [id, recipes[i].data?.title]));
 
-  if (items.isPending) return <Loading message="장보기 목록을 불러오는 중" />;
-  if (items.isError) {
+  // 불러오는 중·오류도 Page 안에 넣어 제목이 깜빡이지 않게 한다
+  if (items.isPending || items.isError) {
     return (
       <Page title="장보기">
-        <ErrorState message="장보기 목록을 불러오지 못했어요" onRetry={() => items.refetch()} />
+        {items.isPending ? (
+          <Loading message="장보기 목록을 불러오는 중" />
+        ) : (
+          <ErrorState message="장보기 목록을 불러오지 못했어요" onRetry={() => items.refetch()} />
+        )}
       </Page>
     );
   }
 
   const trimmed = name.trim();
   const duplicate = items.data.some((i) => !i.checked && i.name === trimmed);
+  // 저장 실패 알림은 바로 다음 동작을 하면 지운다 (앞 실패가 계속 남지 않게)
+  const clearErrors = () => {
+    add.reset();
+    setChecked.reset();
+    remove.reset();
+  };
   const submit = (e: FormEvent) => {
     e.preventDefault();
     if (!trimmed || duplicate) return;
+    clearErrors();
     add.mutate({ name: trimmed }, { onSuccess: () => setName('') });
   };
 
@@ -77,7 +88,10 @@ export default function ShoppingPage() {
                 <input
                   type="checkbox"
                   checked={item.checked}
-                  onChange={(e) => setChecked.mutate({ id: item.id, checked: e.target.checked })}
+                  onChange={(e) => {
+                    clearErrors();
+                    setChecked.mutate({ id: item.id, checked: e.target.checked });
+                  }}
                 />
                 <span className={item.checked ? styles.done : styles.name}>{item.name}</span>
               </label>
@@ -90,7 +104,10 @@ export default function ShoppingPage() {
                 type="button"
                 className={styles.delete}
                 aria-label={`${item.name} 삭제`}
-                onClick={() => remove.mutate(item.id)}
+                onClick={() => {
+                  clearErrors();
+                  remove.mutate(item.id);
+                }}
               >
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                   <path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
