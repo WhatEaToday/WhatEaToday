@@ -21,6 +21,8 @@
 3. 설정 화면에서
    - **Root Directory: `apps/web`** (Edit를 눌러 고른다)
    - Framework, 설치·빌드 명령은 `apps/web/vercel.json`에 적혀 있어서 건드리지 않는다.
+   - **Environment Variables**에 `DATABASE_URL` = `postgresql://whateatoday:whateatoday@localhost:5432/whateatoday`를 넣는다 (Production, Preview).
+     설치할 때 서버의 `postinstall`(`prisma generate`)이 이 값을 읽는다. DB에 접속하지 않고 웹도 쓰지 않는 가짜 값이다(`.env.example`과 같음). 없으면 설치가 `Failed to load config file`로 실패한다.
 4. **Deploy**. 1~2분 뒤 `https://<프로젝트>.vercel.app` 주소가 나온다.
 5. **Settings → Git → Production Branch**를 `develop`으로 바꾼다. develop에 머지될 때마다 이 주소가 새로 배포된다.
 
@@ -72,8 +74,11 @@ Vercel을 연결하면 **PR마다 미리보기 주소**가 자동으로 생기�
 ## 확인한 것과 아직 안 한 것
 
 - 서버 배포 명령(`npm run build -w server` → `prisma migrate deploy` → `node dist/main.js`)과 웹 빌드(`npm run build`)는 로컬에서 그대로 돌려 `/health`, 화면이 뜨는 것까지 확인했다.
-- Vercel, Neon, Render 화면에서의 실제 연결은 아직 안 했다. 처음 연결할 때 막히는 부분이 있으면 여기에 고쳐 적는다.
+- **Vercel 연결 완료 (2026-12-04)**: https://what-ea-today.vercel.app (develop 자동 배포). `/`, `/fridge`를 주소로 바로 열어도 화면이 뜨는 것까지 확인했다.
+  - 처음 배포는 `DATABASE_URL`이 없어 설치 중 실패했다. 위 1단계의 가짜 값을 넣고 다시 배포해 해결했다.
+- Neon, Render 화면에서의 실제 연결은 아직 안 했다. 처음 연결할 때 막히는 부분이 있으면 여기에 고쳐 적는다.
 
 ## 나중에 할 일
 - 서버 CORS를 Vercel 주소만 허용하게 좁히기 (지금은 모두 허용)
 - 로그인을 붙이면 JWT 서명 키를 Render 환경변수에 추가
+- 실제 서버 연결(F6) 때 Vercel 환경변수에 `VITE_USE_MOCK=false`, `VITE_API_URL`(Render 주소) 넣고 Redeploy (위 4단계). 그 전까지 배포 사이트는 가짜 데이터로 보이는 게 맞다
