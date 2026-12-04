@@ -56,7 +56,7 @@ Vercel을 연결하면 **PR마다 미리보기 주소**가 자동으로 생기�
    - `FOOD_SAFETY_API_KEY`: 식품안전나라 API 키 (아직 없으면 비워 둔다)
 4. **Apply**. 배포가 끝나면 `https://whateatoday-server.onrender.com/health`가 `{"status":"ok"}`를 보여 준다.
    - 시작할 때마다 DB 마이그레이션(`prisma migrate deploy`)이 자동으로 돈다.
-   - develop에 머지될 때마다 다시 배포된다.
+   - develop에 머지될 때마다 다시 배포된다. 단, Render GitHub 앱이 `WhatEaToday` 조직에 설치돼 있어야 한다(조직 Owner가 Render **Account Settings → Git Providers**에서 설치). 앱이 없으면 자동 배포가 안 되고 Render 화면의 **Manual Deploy → Deploy latest commit**으로 올린다.
 
 **무료 플랜 주의:** 15분 동안 요청이 없으면 서버가 잠든다. 잠든 뒤 첫 요청은 **30~60초** 걸린다. 시연 직전에는 `/health`를 한 번 열어서 깨워 둔다.
 
@@ -74,6 +74,26 @@ Vercel을 연결하면 **PR마다 미리보기 주소**가 자동으로 생기�
 - `VITE_`로 시작하는 값은 빌드할 때 웹 코드에 들어가서 누구나 볼 수 있다. 비밀값은 넣지 않는다.
 - 미리보기(Preview)에서 가짜 데이터를 계속 쓰고 싶으면 Preview에는 넣지 않는다.
 
+**바꾸기 전에 필요한 것**
+- 웹이 `POST /users/guest`로 받은 ID를 `X-User-Id`로 보내야 한다(F6). 지금 웹은 `demo-user` 고정값을 보내서 서버가 401을 준다.
+- 서버의 추천(B7)·레시피 상세(B8)·장보기(B9) API가 있어야 그 화면이 404 없이 뜬다.
+
+### 내 컴퓨터에서 실제 서버로 미리 써 보기 (누구나)
+
+Vercel을 바꾸지 않고, 내 컴퓨터의 웹만 실제 서버(공용 Neon DB)에 붙인다. 서버·DB를 내 컴퓨터에 띄울 필요가 없다.
+
+1. `apps/web/.env.local` 파일을 만들고 두 줄을 넣는다 (커밋되지 않는 파일).
+   ```
+   VITE_API_URL=https://whateatoday-server.onrender.com
+   VITE_USE_MOCK=false
+   ```
+2. `npm run dev:web` → http://localhost:5173
+3. 가짜 데이터로 돌아가려면 `.env.local`을 지우고 다시 켠다.
+
+- 서버가 잠들어 있으면 첫 화면이 30~60초 걸린다. 먼저 https://whateatoday-server.onrender.com/health 를 열어 깨운다.
+- 위 "바꾸기 전에 필요한 것"이 끝나기 전에는 일부 화면이 오류로 보이는 게 맞다.
+- API만 확인할 때는 브라우저나 `curl`로 바로 부른다. 예: https://whateatoday-server.onrender.com/ingredient-masters?q=계란
+
 ---
 
 ## 확인한 것과 아직 안 한 것
@@ -83,6 +103,7 @@ Vercel을 연결하면 **PR마다 미리보기 주소**가 자동으로 생기�
   - 처음 배포는 `DATABASE_URL`이 없어 설치 중 실패했다. 위 1단계의 가짜 값을 넣고 다시 배포해 해결했다.
 - **Neon·Render 연결 완료 (2026-12-04)**: 서버 https://whateatoday-server.onrender.com (`/health` ok, 게스트 발급·재료 추가·조회·삭제 확인). Neon production 브랜치에 마이그레이션 3개(B6 `master_shelf_days` 포함)와 시드(마스터 재료·레시피 200개)를 넣었다.
   - Render 서비스는 Blueprint가 아니라 Render API로 만들었다. `render.yaml`을 고쳐도 자동으로 반영되지 않으니 환경변수는 Render 화면에서 고친다.
+  - **자동 배포가 안 된다 (2026-12-05 확인)**: 설정은 "develop 커밋 시 자동 배포"인데, 12-04 수동 배포 이후 #27·#30 머지가 배포되지 않았다. Render GitHub 앱이 조직에 없어서로 보인다. 앱 설치 전까지는 develop 머지 후 수동 배포한다.
   - 지금 Render의 `DATABASE_URL`은 직결 주소다. 이 문서 변경이 머지되면 `DATABASE_URL`을 풀링 주소로 바꾸고 `DATABASE_URL_UNPOOLED`(직결)를 추가한다.
   - 서버 로그에 `sslmode=require` 관련 pg 경고가 나온다. 다음 pg 버전에서 뜻이 바뀐다는 안내이고 지금 접속은 정상이다.
 
