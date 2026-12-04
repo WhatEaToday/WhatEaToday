@@ -31,7 +31,8 @@ export default function RecipeDetailPage() {
   // ponytail: 이름으로 냉장고와 비교. 서버 상세 API(B8)가 재료마다 have를 주면 그걸 쓴다.
   const owned = new Set(fridge.data.map((i) => i.name));
   const { title, imageUrl, ingredients, steps } = recipe.data;
-  const missingCount = ingredients.filter((i) => !owned.has(i.name)).length;
+  // 같은 재료가 두 줄일 수 있어서(국물용·고명용 대파) 이름으로 한 번만 센다
+  const missingCount = new Set(ingredients.filter((i) => !owned.has(i.name)).map((i) => i.name)).size;
 
   return (
     <Page title={title} back>
@@ -51,15 +52,15 @@ export default function RecipeDetailPage() {
         ) : (
           <span className={styles.missing}>재료 {missingCount}개 없음</span>
         )}
-        <span>· 재료 {ingredients.length}개</span>
+        <span>· 재료 {new Set(ingredients.map((i) => i.name)).size}개</span>
       </p>
 
       <h2 className={styles.head}>재료</h2>
       <ul className={styles.list}>
-        {ingredients.map((item) => {
+        {ingredients.map((item, i) => {
           const have = owned.has(item.name);
           return (
-            <li key={item.name} className={styles.row}>
+            <li key={i} className={styles.row}>
               <span className={styles.avatar} aria-hidden>
                 {item.name[0]}
               </span>

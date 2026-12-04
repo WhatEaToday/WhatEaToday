@@ -66,6 +66,8 @@ const recipes: Recipe[] = [
       { name: '두부', amount: '1/2모' },
       { name: '돼지고기', amount: '150g' },
       { name: '대파', amount: '1/2대' },
+      // 실제 레시피(식품안전나라)처럼 같은 재료가 두 줄인 경우
+      { name: '대파', amount: '약간 (고명)' },
     ],
     steps: ['돼지고기와 김치를 볶는다.', '물을 붓고 끓인다.', '두부와 대파를 넣고 한소끔 더 끓인다.'],
   },
@@ -121,7 +123,8 @@ export function recommend(fridge: Ingredient[], list: Recipe[], today = dayFromT
 
   const result: RecommendResponse = { readyNow: [], almost: [] };
   for (const recipe of list) {
-    const names = recipe.ingredients.map((i) => i.name);
+    // 같은 재료가 두 줄이어도(국물용·고명용 대파) 한 번만 센다. 서버 추천(B7)과 같음
+    const names = [...new Set(recipe.ingredients.map((i) => i.name))];
     const have = names.filter((n) => owned.has(n));
     const missing = names.filter((n) => !owned.has(n));
     const usesExpiringSoon = have.some((n) => expiring.has(n));
@@ -194,9 +197,12 @@ export const mockApi: Api = {
     const recipe = recipes.find((r) => r.id === recipeId);
     if (!recipe) return notFound('레시피');
     const skip = new Set([...ingredients, ...shopping].map((i) => i.name));
-    const added = recipe.ingredients
-      .filter((i) => !skip.has(i.name))
-      .map((i): ShoppingItem => ({ id: newId(), name: i.name, checked: false, fromRecipeId: recipeId }));
+    const added: ShoppingItem[] = [];
+    for (const { name } of recipe.ingredients) {
+      if (skip.has(name)) continue;
+      skip.add(name); // 같은 재료가 두 줄이어도 한 번만 담는다
+      added.push({ id: newId(), name, checked: false, fromRecipeId: recipeId });
+    }
     shopping.push(...added);
     return ok(added);
   },
