@@ -7,6 +7,7 @@ export default defineConfig({
     path: 'prisma/migrations',
   },
   datasource: {
-    url: env('DATABASE_URL'),
+    // Neon: 마이그레이션은 풀러(PgBouncer)를 거치지 않는 직결 주소로 한다. 없으면(로컬·CI) DATABASE_URL
+    url: process.env.DATABASE_URL_UNPOOLED || env('DATABASE_URL'),
   },
 });
