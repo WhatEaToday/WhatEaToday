@@ -158,5 +158,5 @@ function Hero({ item, soonNames }: { item: Recommendation; soonNames: Set<string
 /** 오늘의 추천 판: "✓ 재료 다 있어요" 또는 "돼지고기 없음" */
 function Ready({ item }: { item: Recommendation }) {
   if (item.missing.length === 0) return <span className={styles.readyLight}>✓ 재료 다 있어요</span>;
-  return <span className={styles.missing}>{item.missing.join(', ')} 없음</span>;
+  return <span className={styles.missing}>{item.missing.join('·')} 없음</span>;
 }
