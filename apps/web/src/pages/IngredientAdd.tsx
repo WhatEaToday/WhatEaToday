@@ -90,6 +90,16 @@ export default function IngredientAddPage() {
         ) : null}
       </div>
 
+      {query && masters.isError ? (
+        <div className={styles.noResult} role="alert">
+          <p className={styles.noResultTitle}>목록을 불러오지 못했어요</p>
+          <p className={styles.muted}>적은 이름 그대로 넣을 수 있어요</p>
+          <button type="button" className={styles.useAsIs} onClick={() => setName(query)}>
+            ‘{query}’ 그대로 쓰기
+          </button>
+        </div>
+      ) : null}
+
       {query && masters.isSuccess && results.length === 0 ? (
         <div className={styles.noResult}>
           <p className={styles.noResultTitle}>‘{query}’{josa(query, '은', '는')} 목록에 없어요</p>
