@@ -100,11 +100,12 @@
 
 | 메서드 | 경로 | 요청 | 응답 | 담당 |
 |---|---|---|---|---|
+| POST | `/users/guest` | | `GuestResponse` (`{ id }`) | B3 |
 | GET | `/ingredients` | | `Ingredient[]` | B4 |
 | POST | `/ingredients` | `IngredientInput` | `Ingredient` | B4 |
 | PATCH | `/ingredients/:id` | `Partial<IngredientInput>` | `Ingredient` | B4 |
 | DELETE | `/ingredients/:id` | | | B4 |
-| GET | `/ingredient-masters?q=` | | `IngredientMaster[]` | B6 |
+| GET | `/ingredient-masters?q=` | | `IngredientMaster[]` (게스트 ID 없이 부를 수 있음, 최대 20개, 정확히 맞는 것 먼저) | B6 |
 | GET | `/recommendations` | | `RecommendResponse` | B7 |
 | GET | `/recipes/:id` | | `Recipe` | B8 |
 | GET | `/shopping-items` | | `ShoppingItem[]` | B9 |
@@ -116,6 +117,7 @@
 | POST | `/auth/login` | `LoginInput` (이메일, 비밀번호) | `AuthResponse` | B10 |
 | GET | `/auth/me` | | 사용자 | B10 |
 
+게스트 ID는 웹이 처음 열릴 때 `POST /users/guest`로 **한 번만** 받아 저장한다(동시에 여러 번 부르지 않게 한 곳에서). 헤더가 없거나 서버가 모르는 ID면 401이 오므로 그때 다시 발급받는다. 에러는 모두 `{ message }` 모양이다.
 게스트는 `X-User-Id` 헤더(B3), 로그인한 사용자는 `Authorization: Bearer <토큰>`(B10)을 붙인다. 로그인은 선택이라 두 방식이 함께 쓰인다. 서버를 띄우면 http://localhost:3000/docs (Swagger)에서 실제 API를 확인할 수 있다.
 
 ---

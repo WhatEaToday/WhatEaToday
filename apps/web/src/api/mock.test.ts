@@ -31,3 +31,9 @@ test('유통기한 3일 이내 재료를 쓰면 +20점, 점수 높은 순', () =
     ['tofu', 100, false],
   ]);
 });
+
+test('같은 재료가 두 줄이어도 한 번만 센다', () => {
+  const res = recommend([item('계란')], [recipe('dup', ['계란', '대파', '대파'])], '2026-12-01');
+  assert.deepEqual(res.almost[0].missing, ['대파']);
+  assert.deepEqual(res.almost[0].have, ['계란']);
+});

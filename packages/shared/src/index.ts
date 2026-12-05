@@ -81,6 +81,15 @@ export interface ShoppingItemInput {
 }
 
 /**
+ * 게스트 발급 응답 (`POST /users/guest`).
+ * 웹이 처음 열릴 때 한 번 받아 브라우저에 저장하고, 모든 요청에 `X-User-Id: <id>` 헤더로 보낸다.
+ * 서버가 401을 주면(게스트가 없어짐) 다시 발급받는다.
+ */
+export interface GuestResponse {
+  id: string;
+}
+
+/**
  * 재료 자동완성 결과 한 건 (`GET /ingredient-masters?q=대`).
  * 재료를 등록할 때 이 name을 고르게 하면 레시피 재료와 이름이 맞아 추천이 정확해진다.
  * 목록에 없는 이름도 등록할 수 있다.
@@ -91,6 +100,8 @@ export interface IngredientMaster {
   name: string;
   /** 채소, 육류 등. 없으면 null */
   category: string | null;
+  /** 냉장 기준 보통 보관 일수. 재료 추가 때 유통기한 기본값(오늘 + shelfDays)으로 쓴다. 모르면 null */
+  shelfDays: number | null;
   /** 같은 재료의 다른 이름 (예: 달걀). name 자신은 넣지 않는다. 검색어가 별칭에 맞아도 결과에 나온다 */
   aliases: string[];
 }
