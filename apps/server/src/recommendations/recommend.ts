@@ -1,0 +1,83 @@
+import type { Recommendation, RecommendResponse } from '@whateatoday/shared';
+
+export interface FridgeItem {
+  name: string;
+  /** 'YYYY-MM-DD' */
+  expiryDate: string | null;
+}
+
+export interface RecipeRow {
+  id: string;
+  title: string;
+  imageUrl: string | null;
+  ingredients: { name: string }[];
+}
+
+/** 집에 늘 있다고 보는 기본 재료. 부족으로 세지 않고 점수에도 넣지 않는다. 고추장·카레가루처럼 없을 수 있는 건 넣지 않는다 */
+export const BASIC_INGREDIENTS = new Set([
+  '물',
+  '소금',
+  '후추',
+  '설탕',
+  '식용유',
+  '간장',
+  '참기름',
+  '참깨',
+  '식초',
+  '고춧가루',
+]);
+
+const EXPIRING_DAYS = 3;
+const EXPIRING_BONUS = 20;
+
+const daysBetween = (from: string, to: string) =>
+  (Date.parse(to) - Date.parse(from)) / 86_400_000;
+
+/** 추천 규칙 (tasks.md B7). 웹 가짜 데이터의 recommend()와 같은 규칙에 기본 재료 제외만 더했다 */
+export function recommend(
+  fridge: FridgeItem[],
+  recipes: RecipeRow[],
+  today: string,
+): RecommendResponse {
+  const owned = new Set(fridge.map((i) => i.name));
+  // 이미 지난 재료는 가산점을 주지 않는다: 상한 재료로 요리하라고 밀어주지 않게
+  const expiring = new Set(
+    fridge
+      .filter((i) => {
+        if (!i.expiryDate) return false;
+        const d = daysBetween(today, i.expiryDate);
+        return d >= 0 && d <= EXPIRING_DAYS;
+      })
+      .map((i) => i.name),
+  );
+
+  const result: RecommendResponse = { readyNow: [], almost: [] };
+  for (const recipe of recipes) {
+    // 같은 재료가 두 줄이어도(국물용·고명용 대파) 한 번만 센다
+    const names = [...new Set(recipe.ingredients.map((i) => i.name))].filter(
+      (n) => !BASIC_INGREDIENTS.has(n),
+    );
+    if (names.length === 0) continue;
+    const have = names.filter((n) => owned.has(n));
+    const missing = names.filter((n) => !owned.has(n));
+    // 빈 냉장고에 재료 2개짜리 요리가 "조금 부족"으로 뜨지 않게, 하나는 가져야 한다
+    if (have.length === 0 || missing.length > 2) continue;
+    const usesExpiringSoon = have.some((n) => expiring.has(n));
+    const rec: Recommendation = {
+      recipe: { id: recipe.id, title: recipe.title, imageUrl: recipe.imageUrl },
+      have,
+      missing,
+      usesExpiringSoon,
+      score:
+        Math.round((have.length / names.length) * 100) +
+        (usesExpiringSoon ? EXPIRING_BONUS : 0),
+    };
+    (missing.length === 0 ? result.readyNow : result.almost).push(rec);
+  }
+  // 동점이면 제목 순: DB가 주는 순서에 따라 매번 바뀌지 않게
+  const byScore = (a: Recommendation, b: Recommendation) =>
+    b.score - a.score || a.recipe.title.localeCompare(b.recipe.title, 'ko');
+  result.readyNow.sort(byScore);
+  result.almost.sort(byScore);
+  return result;
+}
