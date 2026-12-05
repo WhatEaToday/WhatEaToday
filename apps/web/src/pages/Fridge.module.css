@@ -1,0 +1,220 @@
+.page {
+  padding: max(var(--space-sm), env(safe-area-inset-top)) var(--space-md) 96px; /* 아래: 재료 추가 버튼 자리 */
+}
+
+.header {
+  padding: 12px 0 4px;
+}
+.title {
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 36px;
+  letter-spacing: -0.03em;
+}
+.sub {
+  font-size: 14px;
+  color: var(--color-text-muted);
+}
+
+.offline,
+.alert {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: var(--space-md);
+  padding: 12px 14px;
+  border-radius: var(--radius-lg);
+}
+.offline {
+  background: var(--color-surface);
+  border-radius: var(--radius-md);
+}
+.offlineTitle {
+  font-size: 14px;
+  font-weight: 700;
+}
+.offlineSub,
+.alertSub {
+  font-size: var(--font-small);
+  color: var(--color-text-muted);
+}
+.textButton {
+  flex-shrink: 0;
+  min-height: var(--size-touch);
+  border: none;
+  background: none;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--color-primary-strong);
+  cursor: pointer;
+}
+
+.alert {
+  background: var(--color-danger-soft);
+}
+.alertTitle {
+  font-weight: 700;
+  color: var(--color-danger-strong);
+}
+.pill {
+  flex-shrink: 0;
+  min-height: 34px;
+  padding: 0 12px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: var(--color-background);
+  font: inherit;
+  font-size: var(--font-small);
+  font-weight: 700;
+  color: var(--color-danger-strong);
+  cursor: pointer;
+}
+
+.segmented {
+  display: flex;
+  gap: 4px;
+  margin-top: var(--space-md);
+  padding: 4px;
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+.seg {
+  flex: 1;
+  height: 36px;
+  border: none;
+  border-radius: 9px;
+  background: none;
+  font: inherit;
+  font-size: 14px;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+.seg[aria-pressed='true'] {
+  background: var(--color-background);
+  color: var(--color-text);
+  font-weight: 700;
+  box-shadow: 0 1px 3px rgb(22 32 27 / 0.08);
+}
+
+.groupTitle {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 20px 0 4px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--color-text-muted);
+}
+.groupCount {
+  font-weight: 400;
+  color: var(--color-text-faint);
+}
+.none {
+  padding: var(--space-xl) 0;
+  text-align: center;
+  color: var(--color-text-faint);
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 68px;
+  padding: 0;
+  border: none;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+.list li + li {
+  border-top: 1px solid var(--color-divider);
+}
+.avatar {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--color-surface);
+  font-size: var(--font-section);
+  font-weight: 700;
+  color: var(--color-text-muted);
+}
+.text {
+  flex: 1;
+  min-width: 0;
+}
+.name {
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.detail {
+  font-size: var(--font-small);
+  color: var(--color-text-muted);
+}
+
+.fab {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--size-tab-bar) + env(safe-area-inset-bottom) + var(--space-md));
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: var(--size-button);
+  padding: 0 22px 0 18px;
+  border: none;
+  border-radius: 26px;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font: inherit;
+  font-size: 17px;
+  font-weight: 700;
+  box-shadow: 0 6px 16px rgb(34 160 107 / 0.3);
+  cursor: pointer;
+  z-index: 5;
+}
+.fab:active {
+  background: var(--color-primary-strong);
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--size-tab-bar) + env(safe-area-inset-bottom) + 84px);
+  transform: translateX(-50%);
+  width: calc(100% - 32px);
+  max-width: calc(var(--app-max-width) - 32px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 8px 6px 16px;
+  border-radius: var(--radius-md);
+  background: var(--color-text);
+  color: var(--color-on-primary);
+  font-size: 14px;
+  z-index: 6;
+}
+.toastUndo {
+  min-height: var(--size-touch);
+  padding: 0 8px;
+  border: none;
+  background: none;
+  font: inherit;
+  font-weight: 700;
+  color: var(--color-primary-soft); /* 어두운 바탕 위라 연한 초록 */
+  cursor: pointer;
+}

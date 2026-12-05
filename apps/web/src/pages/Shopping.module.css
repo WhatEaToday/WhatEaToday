@@ -23,11 +23,14 @@
   margin: 0;
   padding: 0;
 }
+.row:last-child {
+  border-bottom: 0;
+}
 .row {
   display: flex;
   align-items: center;
   gap: var(--space-sm);
-  min-height: var(--size-touch);
+  min-height: 68px; /* 내 냉장고 목록 줄(70:175)과 같은 높이 */
   border-bottom: 1px solid var(--color-divider);
 }
 .check {
@@ -49,18 +52,23 @@
 .name,
 .done {
   font-size: var(--font-body);
+  font-weight: 700;
+  line-height: 24px;
   overflow-wrap: anywhere;
 }
 .done {
-  color: var(--color-text-muted);
+  font-weight: 400;
+  color: var(--color-text-faint);
   text-decoration: line-through;
 }
 .from {
   flex: none;
   font-size: var(--font-caption);
-  color: var(--color-primary);
+  font-weight: 700;
+  line-height: 16px;
+  color: var(--color-primary-strong);
   background: var(--color-primary-soft);
-  padding: 2px var(--space-sm);
+  padding: 1px var(--space-sm);
   border-radius: var(--radius-pill);
   text-decoration: none;
 }
