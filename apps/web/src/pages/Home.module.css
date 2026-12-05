@@ -187,9 +187,9 @@
   flex-shrink: 0;
   display: grid;
   place-items: center;
-  width: 56px;
-  height: 56px;
-  border-radius: var(--radius-md);
+  width: 64px;
+  height: 64px;
+  border-radius: var(--radius-lg);
   background: var(--color-surface);
   color: var(--color-text-faint);
   object-fit: cover;
@@ -212,10 +212,10 @@
 }
 .missing {
   padding: 2px 8px;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-pill);
   background: var(--color-warning-soft);
   color: var(--color-warning-text);
-  font-size: var(--font-small);
+  font-size: var(--font-caption);
   font-weight: 700;
 }
 .chevron {

@@ -66,7 +66,12 @@ export default function HomePage() {
           <Hero item={top} soonNames={soonNames} />
         </section>
       ) : (
-        header
+        <>
+          {header}
+          {/* 추천을 못 받으면 초록 판 자리에 이유를 보여 준다 (서버 붙이면 생김) */}
+          {recs.isPending ? <Loading message="추천 요리를 고르는 중이에요" /> : null}
+          {recs.isError ? <ErrorState message="추천을 불러오지 못했어요" onRetry={() => recs.refetch()} /> : null}
+        </>
       )}
       {top ? (
         <div className={styles.heroActions}>
