@@ -97,6 +97,15 @@ describe('recommend', () => {
     ]);
   });
 
+  it('냉장고에 같은 재료가 기한 없음·임박으로 두 개면 임박으로 본다', () => {
+    const res = recommend(
+      [item('우유'), item('우유', '2026-12-06')],
+      [recipe('r', ['우유'])],
+      TODAY,
+    );
+    expect(res.readyNow[0].usesExpiringSoon).toBe(true);
+  });
+
   it('응답에 레시피 id·제목·사진 주소를 담는다', () => {
     const res = recommend([item('계란')], [recipe('r', ['계란'])], TODAY);
     expect(res.readyNow[0].recipe).toEqual({
