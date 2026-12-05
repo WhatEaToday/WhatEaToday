@@ -34,6 +34,9 @@
   /* 16px 미만이면 아이폰 사파리가 입력할 때 화면을 확대한다 */
   font-size: 16px;
 }
+.input:focus-visible {
+  outline: none; /* 바깥 .box 초록 테두리가 포커스를 보여 준다. global.css :focus-visible보다 우선 */
+}
 .input::placeholder {
   color: var(--color-text-muted);
 }
