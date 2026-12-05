@@ -2,6 +2,7 @@ import type { Recommendation } from '@whateatoday/shared';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useIngredients, useRecommendations } from '../api/hooks';
+import { RecipeRow } from '../components/recipe/RecipeRow';
 import { Button, ErrorState, Loading } from '../components/ui';
 import { expiryLabel, expiryLevel } from '../lib/expiry';
 import { expiringSoon, josa } from '../lib/fridge';
@@ -125,18 +126,7 @@ export default function HomePage() {
           </div>
           <ul className={styles.recipeList}>
             {others.map((r) => (
-              <li key={r.recipe.id}>
-                <button type="button" className={styles.recipeRow} onClick={() => navigate(`/recipe/${r.recipe.id}`)}>
-                  <Thumb item={r} />
-                  <span className={styles.recipeText}>
-                    <span className={styles.recipeTitle}>{r.recipe.title}</span>
-                    <Ready item={r} />
-                  </span>
-                  <span className={styles.chevron} aria-hidden>
-                    ›
-                  </span>
-                </button>
-              </li>
+              <RecipeRow key={r.recipe.id} item={r} />
             ))}
           </ul>
         </section>
@@ -160,26 +150,13 @@ function Hero({ item, soonNames }: { item: Recommendation; soonNames: Set<string
         <br />
         {item.recipe.title} 어때요?
       </h1>
-      <Ready item={item} light />
+      <Ready item={item} />
     </div>
   );
 }
 
-/** "✓ 재료 다 있어요" 또는 "돼지고기 없음" */
-function Ready({ item, light }: { item: Recommendation; light?: boolean }) {
-  if (item.missing.length === 0) {
-    return <span className={light ? styles.readyLight : styles.ready}>✓ 재료 다 있어요</span>;
-  }
-  return <span className={styles.missing}>{item.missing.join(', ')} 없음</span>;
-}
-
-function Thumb({ item }: { item: Recommendation }) {
-  if (item.recipe.imageUrl) return <img className={styles.thumb} src={item.recipe.imageUrl} alt="" />;
-  return (
-    <span className={styles.thumb} aria-hidden>
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
-        <path d="M4 11h16a8 8 0 0 1-16 0ZM10 8c0-1 1-1.2 1-2.2M14 8c0-1 1-1.2 1-2.2" />
-      </svg>
-    </span>
-  );
+/** 오늘의 추천 판: "✓ 재료 다 있어요" 또는 "돼지고기 없음" */
+function Ready({ item }: { item: Recommendation }) {
+  if (item.missing.length === 0) return <span className={styles.readyLight}>✓ 재료 다 있어요</span>;
+  return <span className={styles.missing}>{item.missing.join('·')} 없음</span>;
 }
