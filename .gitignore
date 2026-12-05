@@ -35,3 +35,4 @@ Thumbs.db
 # 로컬 도구
 .remember/
 supertool
+.neon
