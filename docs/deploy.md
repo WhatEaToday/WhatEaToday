@@ -42,7 +42,7 @@ Vercel을 연결하면 **PR마다 미리보기 주소**가 자동으로 생기�
 4. 주소는 두 가지다. `npx neon@latest env pull`로 받으면 `.env.local`(커밋 안 됨)에 둘 다 들어온다.
    - `DATABASE_URL`: 주소에 `-pooler`가 있는 풀링 주소. 서버가 평소 쿼리에 쓴다.
    - `DATABASE_URL_UNPOOLED`: `-pooler` 없는 직결 주소. 마이그레이션이 쓴다(`apps/server/prisma.config.ts`). 풀링 주소로 마이그레이션하면 잠금이 안 걸리거나 `prepared statement already exists` 같은 오류가 날 수 있다.
-5. 마스터 재료·레시피 넣기(백엔드, 처음 한 번과 시드가 바뀔 때): `apps/server`에서 `DATABASE_URL=<직결 주소> npx tsx prisma/seed.ts`. 레시피는 저장소의 `prisma/recipes.json`에서 읽어서 식품안전나라 키가 필요 없다.
+5. 마스터 재료·레시피 넣기(백엔드, 처음 한 번과 시드가 바뀔 때): `apps/server`에서 `DATABASE_URL=<직결 주소> npx tsx prisma/seed.ts` (PowerShell: `$env:DATABASE_URL="<직결 주소>"; npx tsx prisma/seed.ts`). 레시피는 저장소의 `prisma/recipes.json`에서 읽어서 식품안전나라 키가 필요 없다.
 
 ---
 
