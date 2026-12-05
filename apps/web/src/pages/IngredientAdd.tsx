@@ -3,7 +3,9 @@ import { useLocation, useNavigate } from 'react-router';
 import { useAddIngredient, useIngredientMasters } from '../api/hooks';
 import { IngredientForm } from '../components/fridge/IngredientForm';
 import { Page } from '../components/layout/Page';
-import { josa } from '../lib/fridge';
+import { Loading } from '../components/ui';
+import { todayString } from '../lib/expiry';
+import { addDays, josa } from '../lib/fridge';
 import styles from './Ingredient.module.css';
 
 const FREQUENT = ['계란', '두부', '양파', '김치', '밥'];
@@ -30,14 +32,26 @@ export default function IngredientAddPage() {
   const query = q.trim();
   // ponytail: 글자마다 검색한다. 서버가 느리면 잠깐 기다렸다 검색(디바운스)으로 바꾼다.
   const masters = useIngredientMasters(query);
+  // 고른 재료의 마스터 (보통 보관 일수로 유통기한 기본값을 채운다). 자주 넣는 재료·홈에서 와도 이름으로 찾는다
+  const picked = useIngredientMasters(name ?? '');
   const add = useAddIngredient();
   const navigate = useNavigate();
 
   if (name) {
+    // 폼은 처음 값만 쓰니까, 마스터를 다 불러온 뒤 그린다 (실패해도 기본값 없이 그린다)
+    if (picked.isPending) {
+      return (
+        <Page title="재료 추가" back small>
+          <Loading />
+        </Page>
+      );
+    }
+    const shelfDays = picked.data?.find((m) => m.name === name || m.aliases.includes(name))?.shelfDays ?? null;
     return (
       <Page title="재료 추가" back small>
         <IngredientForm
-          initial={{ quantity: 1, unit: '개', storage: 'FRIDGE', expiryDate: null }}
+          initial={{ quantity: 1, unit: '개', storage: 'FRIDGE', expiryDate: shelfDays ? addDays(todayString(), shelfDays) : null }}
+          shelfDays={shelfDays}
           submitLabel="냉장고에 넣기"
           saving={add.isPending}
           error={add.isError ? '넣지 못했어요. 다시 눌러 주세요' : undefined}

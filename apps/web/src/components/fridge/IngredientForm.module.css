@@ -23,6 +23,12 @@
   color: var(--color-text-muted);
 }
 
+.hint {
+  margin-top: 2px;
+  font-size: var(--font-small);
+  color: var(--color-text-muted);
+}
+
 .stepper {
   display: flex;
   align-items: center;
