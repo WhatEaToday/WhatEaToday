@@ -4,6 +4,7 @@
  * 기본은 mock.ts의 가짜 데이터. VITE_USE_MOCK=false로 적었을 때만 실제 서버를 쓴다.
  */
 import type {
+  GuestResponse,
   Ingredient,
   IngredientInput,
   IngredientMaster,
@@ -12,25 +13,50 @@ import type {
   ShoppingItem,
   ShoppingItemInput,
 } from '@whateatoday/shared';
+import { forgetGuestId, getGuestId } from './guest';
 import { mockApi } from './mock';
 
 const BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:3000';
-// ponytail: 임시 사용자 고정값. 서버의 임시 사용자 발급(B3)이 생기면 그 id로 바꾼다.
-const USER_ID = 'demo-user';
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
+class ApiError extends Error {
+  status: number;
+  constructor(status: number, message: string) {
+    super(message);
+    this.status = status;
+  }
+}
+
+async function call<T>(path: string, init: RequestInit = {}, userId?: string): Promise<T> {
   const res = await fetch(`${BASE_URL}${path}`, {
     ...init,
-    headers: { 'Content-Type': 'application/json', 'X-User-Id': USER_ID, ...init?.headers },
+    headers: {
+      'Content-Type': 'application/json',
+      ...(userId ? { 'X-User-Id': userId } : {}),
+      ...init.headers,
+    },
   });
   if (!res.ok) {
     // 서버 에러 응답은 { message } 형식 (tasks.md B2)
     const body = (await res.json().catch(() => null)) as { message?: string } | null;
-    throw new Error(body?.message ?? `API ${res.status}: ${path}`);
+    throw new ApiError(res.status, body?.message ?? `API ${res.status}: ${path}`);
   }
   // DELETE처럼 본문이 없는 응답
   const text = await res.text();
   return (text ? JSON.parse(text) : undefined) as T;
+}
+
+const issueGuest = () => call<GuestResponse>('/users/guest', { method: 'POST' }).then((r) => r.id);
+
+// 게스트 ID를 붙여 부른다. 서버가 모르는 ID(401)면 한 번만 새로 받아 다시 부른다.
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const userId = await getGuestId(issueGuest);
+  try {
+    return await call<T>(path, init, userId);
+  } catch (e) {
+    if (!(e instanceof ApiError && e.status === 401)) throw e;
+    forgetGuestId(userId);
+    return call<T>(path, init, await getGuestId(issueGuest));
+  }
 }
 
 const send = (method: string, body?: unknown): RequestInit => ({
