@@ -49,6 +49,10 @@
   color: var(--color-text);
   border: 1px solid var(--color-border);
 }
+.danger {
+  background: var(--color-danger-strong);
+  color: var(--color-on-primary);
+}
 .outline:disabled,
 .ghost:disabled {
   opacity: 0.4;

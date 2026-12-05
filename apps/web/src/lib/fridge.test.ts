@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Ingredient } from '@whateatoday/shared';
-import { expiringSoon, ingredientDetail, sortByExpiry } from './fridge.ts';
+import { addDays, expiringSoon, ingredientDetail, josa, sortByExpiry } from './fridge.ts';
 
 const item = (name: string, expiryDate: string | null): Ingredient => ({
   id: name, name, quantity: 1, unit: '개', storage: 'FRIDGE', expiryDate, createdAt: '2026-12-01',
@@ -21,4 +21,13 @@ test('3일 이내·지난 재료만 임박', () => {
 test('아래 줄 글자', () => {
   assert.equal(ingredientDetail(item('대파', '2026-12-05')), '1개 · 12월 5일까지');
   assert.equal(ingredientDetail(item('김치', null)), '1개');
+});
+
+test('날짜 더하기는 달을 넘어간다', () => {
+  assert.equal(addDays('2026-12-28', 7), '2027-01-04');
+});
+
+test('조사', () => {
+  assert.equal(`대파${josa('대파', '을', '를')}`, '대파를');
+  assert.equal(`계란${josa('계란', '을', '를')}`, '계란을');
 });
