@@ -1,7 +1,7 @@
 import type { IngredientInput, StorageType } from '@whateatoday/shared';
-import { useRef, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { todayString } from '../../lib/expiry';
-import { addDays, monthDay, STORAGES } from '../../lib/fridge';
+import { addDays, monthDay, STORAGE_ICON, STORAGES } from '../../lib/fridge';
 import { Button, ExpiryBadge } from '../ui';
 import styles from './IngredientForm.module.css';
 
@@ -29,7 +29,6 @@ type Props = {
 /** 재료 추가·수정 공통 입력: 수량·단위, 보관 위치, 유통기한 (피그마 재료 추가 · 고른 뒤 / 재료 수정) */
 export function IngredientForm({ initial, submitLabel, saving, error, onSubmit, children }: Props) {
   const [v, setV] = useState(initial);
-  const dateRef = useRef<HTMLInputElement>(null);
   const today = todayString();
   const set = (patch: Partial<IngredientValues>) => setV((prev) => ({ ...prev, ...patch }));
   const units = UNITS.includes(v.unit) ? UNITS : [...UNITS, v.unit];
@@ -92,6 +91,9 @@ export function IngredientForm({ initial, submitLabel, saving, error, onSubmit, 
               aria-pressed={v.storage === s.type}
               onClick={() => set({ storage: s.type as StorageType })}
             >
+              <svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                <path d={STORAGE_ICON[s.type]} />
+              </svg>
               {s.label}
             </button>
           ))}
@@ -121,19 +123,20 @@ export function IngredientForm({ initial, submitLabel, saving, error, onSubmit, 
           <button type="button" className={styles.chip} aria-pressed={v.expiryDate === null} onClick={() => set({ expiryDate: null })}>
             모름
           </button>
-          <button type="button" className={`${styles.chip} ${styles.pick}`} onClick={() => dateRef.current?.showPicker?.()}>
-            📅 날짜 고르기
-          </button>
-          {/* 휴대폰 기본 달력을 띄우기 위한 숨은 날짜 입력 */}
-          <input
-            ref={dateRef}
-            type="date"
-            className={styles.hiddenDate}
-            tabIndex={-1}
-            aria-hidden
-            value={v.expiryDate ?? ''}
-            onChange={(e) => set({ expiryDate: e.target.value || null })}
-          />
+          {/* 투명한 날짜 입력을 버튼 위에 겹쳐서, 누르면 휴대폰 기본 달력이 바로 뜬다 (showPicker 없는 옛 iOS도) */}
+          <label className={`${styles.chip} ${styles.pick}`}>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <path d="M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1ZM4 10h16M8 3v4M16 3v4" />
+            </svg>
+            날짜 고르기
+            <input
+              type="date"
+              className={styles.dateInput}
+              aria-label="유통기한 날짜 고르기"
+              value={v.expiryDate ?? ''}
+              onChange={(e) => set({ expiryDate: e.target.value || null })}
+            />
+          </label>
         </div>
       </section>
 
