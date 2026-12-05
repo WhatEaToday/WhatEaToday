@@ -63,7 +63,8 @@ export default function IngredientAddPage() {
   }
 
   const results = query ? (masters.data ?? []) : [];
-  const exact = results.some((m) => m.name === query);
+  // 표준 이름이나 별칭과 똑같이 적었으면 '그대로 쓰기'는 필요 없다
+  const exact = results.some((m) => m.name === query || m.aliases.includes(query));
 
   return (
     <Page title="재료 추가" back small>

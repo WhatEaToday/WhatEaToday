@@ -8,6 +8,13 @@ export const STORAGES: { type: StorageType; label: string }[] = [
   { type: 'ROOM', label: '실온' },
 ];
 
+// 보관 위치 아이콘 (피그마 내 냉장고 화면)
+export const STORAGE_ICON: Record<StorageType, string> = {
+  FRIDGE: 'M5.6 2.25h6.8a1.5 1.5 0 0 1 1.5 1.5v10.5a1.5 1.5 0 0 1-1.5 1.5H5.6a1.5 1.5 0 0 1-1.5-1.5V3.75a1.5 1.5 0 0 1 1.5-1.5ZM4.1 7.5h9.8M6.75 4.5v1.1M6.75 9.75V12',
+  FREEZER: 'M9 2.25v13.5M3.15 5.6l11.7 6.8M3.15 12.4l11.7-6.8',
+  ROOM: 'M9 15l6-3V6L9 3 3 6v6l6 3ZM3 6l6 3M15 6 9 9M9 15V9',
+};
+
 /** 유통기한 빠른 순. 기한 없는 재료는 맨 뒤, 같으면 이름순 */
 export function sortByExpiry(list: Ingredient[]): Ingredient[] {
   return [...list].sort((a, b) => {

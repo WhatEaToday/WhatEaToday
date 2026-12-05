@@ -1,64 +1,97 @@
-/* 프론트 B의 추천 화면(#10)을 웹으로 옮긴 것. 모양은 피그마 디자인에 맞춰 프론트 B가 바꾼다. */
-.sectionTitle {
-  font-size: var(--font-title);
+/* 피그마 페이지 2 홈 "이것도 만들 수 있어요" 목록(70:80, 70:84) */
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  font-size: var(--font-section);
   font-weight: 700;
+  line-height: 26px;
   margin: var(--space-md) 0 var(--space-xs);
 }
-.list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-sm);
+.count {
+  color: var(--color-primary);
 }
-.card {
+.list {
+  list-style: none;
+  margin: 0 0 var(--space-md);
+  padding: 0;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  height: 88px;
+  border-bottom: 1px solid var(--color-divider);
+  color: inherit;
+  text-decoration: none;
+}
+.list li:last-child .row {
+  border-bottom: 0;
+}
+.row:active {
+  opacity: 0.6;
+}
+/* 요리 사진. 사진이 없으면 첫 글자 */
+.dish {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  border-radius: var(--radius-lg);
+  object-fit: cover;
+  background: var(--color-surface);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--font-title);
+  font-weight: 700;
+  color: var(--color-text-muted);
+}
+.text {
+  flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: var(--space-xs);
-  width: 100%;
-  text-align: left;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  padding: var(--space-md);
-  cursor: pointer;
 }
-.card:active {
-  opacity: 0.6;
-}
-.cardHeader {
+.titleRow {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: var(--space-sm);
+  min-width: 0;
 }
-.cardTitle {
+.title {
   font-size: var(--font-body);
   font-weight: 700;
-}
-.badge {
-  font-size: var(--font-caption);
-  color: var(--color-on-primary);
-  background: var(--color-warning);
-  padding: 2px var(--space-sm);
-  border-radius: var(--radius-sm);
+  line-height: 24px;
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
-.caption {
-  font-size: var(--font-caption);
+.meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  font-size: var(--font-small);
+  line-height: 18px;
   color: var(--color-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
 }
-.have {
-  color: var(--color-primary);
+.ready {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
   font-weight: 700;
+  color: var(--color-primary-strong);
 }
 .missing {
-  color: var(--color-danger);
+  font-size: var(--font-caption);
   font-weight: 700;
-}
-.empty {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-sm);
-  padding: var(--space-xl) 0;
-  text-align: center;
+  line-height: 16px;
+  color: var(--color-warning-text);
+  background: var(--color-warning-soft);
+  padding: 1px var(--space-sm);
+  border-radius: var(--radius-pill);
+  flex: none;
 }

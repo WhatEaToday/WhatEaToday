@@ -88,14 +88,30 @@
   font-weight: 700;
 }
 .pick {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   color: var(--color-primary-strong);
 }
-.hiddenDate {
+.pick:focus-within {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+.dateInput {
   position: absolute;
-  width: 1px;
-  height: 1px;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   opacity: 0;
-  pointer-events: none;
+  cursor: pointer;
+}
+.dateInput::-webkit-calendar-picker-indicator {
+  position: absolute;
+  inset: 0;
+  width: auto;
+  height: auto;
+  cursor: pointer;
 }
 
 .segmented {
@@ -107,6 +123,10 @@
 }
 .seg {
   flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   height: 36px;
   border: none;
   border-radius: 9px;
