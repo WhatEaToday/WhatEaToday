@@ -91,7 +91,13 @@ export function IngredientForm({ initial, submitLabel, saving, error, onSubmit, 
               type="button"
               className={styles.seg}
               aria-pressed={v.storage === s.type}
-              onClick={() => set({ storage: s.type as StorageType })}
+              onClick={() =>
+                set({
+                  storage: s.type as StorageType,
+                  // 냉장 기준 기본 날짜는 실온에선 너무 늦다. 사용자가 안 바꿨을 때만 '모름'으로
+                  ...(s.type === 'ROOM' && shelfDays && v.expiryDate === initial.expiryDate ? { expiryDate: null } : {}),
+                })
+              }
             >
               <svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                 <path d={STORAGE_ICON[s.type]} />

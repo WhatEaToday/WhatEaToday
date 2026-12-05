@@ -39,7 +39,13 @@ export default function IngredientAddPage() {
 
   if (name) {
     // 폼은 처음 값만 쓰니까, 마스터를 다 불러온 뒤 그린다 (실패해도 기본값 없이 그린다)
-    if (picked.isPending) return <Loading />;
+    if (picked.isPending) {
+      return (
+        <Page title="재료 추가" back small>
+          <Loading />
+        </Page>
+      );
+    }
     const shelfDays = picked.data?.find((m) => m.name === name || m.aliases.includes(name))?.shelfDays ?? null;
     return (
       <Page title="재료 추가" back small>
