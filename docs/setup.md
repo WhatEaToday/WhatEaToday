@@ -219,7 +219,7 @@ npm run dev:server
 
 ## 백엔드 세팅 확인
 
-1. 브라우저에서 http://localhost:3000/health → `{"status":"ok"}` 이면 서버·DB 정상
+1. 브라우저에서 http://localhost:3000/ingredient-masters?q=계란 → 계란이 나오면 서버·DB 정상 (로그인 없이 되는 자동완성 API)
 2. http://localhost:3000/docs → API 목록(Swagger)
 3. 터미널 오른쪽 위 **+** 로 새 터미널을 열고(서버는 켜 둔 채):
    ```bash
@@ -242,7 +242,7 @@ npm run dev:server
 | `Set-Location : ... 경로를 찾을 수 없습니다` | 폴더 없음 | 위 5단계 명령은 폴더를 자동으로 만든다. 예전 명령을 썼다면 5단계를 다시 붙여 넣기 |
 | `npm install` 중 `Cannot read properties of null (reading 'edgesOut')` | npm 10 버그 | `npm install -g npm@11` |
 | `npm install` 중 `PrismaConfigEnvError` | `.env` 없음 | `apps/server/.env`를 먼저 만든다 (`.env.example` 복사) |
-| `DB 실행 실패` / `/health`가 500 | DB가 안 켜짐 | Docker Desktop을 켜고 Engine running 확인 → `npm run db:up` |
+| `DB 실행 실패` / 자동완성(`/ingredient-masters`)이 500 | DB가 안 켜짐 | Docker Desktop을 켜고 Engine running 확인 → `npm run db:up` |
 | `port 5432 ... already in use` | PC에 PostgreSQL이 따로 설치돼 있음 | 그 PostgreSQL을 그대로 쓰려면 [Docker 없이](#docker-없이-postgresql-직접-설치)의 2단계로 사용자·DB를 만들고 `db:up`은 건너뛴다 |
 | Mac에서 Docker가 설치·실행되지 않음 | 오래된 macOS, 회사 기기 정책 등 | [Docker 없이: PostgreSQL 직접 설치](#docker-없이-postgresql-직접-설치) |
 | `password authentication failed for user "whateatoday"` | 직접 설치한 PostgreSQL에 사용자가 없거나 비밀번호가 다름 | [Docker 없이](#docker-없이-postgresql-직접-설치)의 2단계 다시 |

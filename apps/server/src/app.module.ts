@@ -2,7 +2,6 @@ import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { APP_FILTER, APP_GUARD } from '@nestjs/core';
 import { HttpErrorFilter } from './common/http-error.filter.js';
-import { HealthController } from './health/health.controller.js';
 import { IngredientMastersModule } from './ingredient-masters/ingredient-masters.module.js';
 import { IngredientsModule } from './ingredients/ingredients.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
@@ -23,7 +22,6 @@ import { UsersModule } from './users/users.module.js';
     RecommendationsModule,
     ShoppingModule,
   ],
-  controllers: [HealthController],
   providers: [
     // 모든 API가 기본으로 게스트 ID를 요구한다. 예외는 @Public()
     { provide: APP_GUARD, useClass: CurrentUserGuard },

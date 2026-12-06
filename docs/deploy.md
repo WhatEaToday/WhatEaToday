@@ -54,11 +54,11 @@ Vercel을 연결하면 **PR마다 미리보기 주소**가 자동으로 생기�
    - `DATABASE_URL`: 2단계의 Neon 풀링 주소
    - `DATABASE_URL_UNPOOLED`: 2단계의 Neon 직결 주소
    - `FOOD_SAFETY_API_KEY`: 식품안전나라 API 키 (아직 없으면 비워 둔다)
-4. **Apply**. 배포가 끝나면 `https://whateatoday-server.onrender.com/health`가 `{"status":"ok"}`를 보여 준다.
+4. **Apply**. 배포가 끝나면 `https://whateatoday-server.onrender.com/ingredient-masters?q=계란`에 계란이 나온다(서버·DB 정상). 상태 확인용 `/health`는 2026-12-06에 없앴고, Render는 포트가 열리는지로만 확인한다.
    - 시작할 때마다 DB 마이그레이션(`prisma migrate deploy`)이 자동으로 돈다.
    - develop에 머지될 때마다 다시 배포된다. 단, Render GitHub 앱이 `WhatEaToday` 조직에 설치돼 있어야 한다(조직 Owner가 Render **Account Settings → Git Providers**에서 설치). 앱이 없으면 자동 배포가 안 되고 Render 화면의 **Manual Deploy → Deploy latest commit**으로 올린다.
 
-**무료 플랜 주의:** 15분 동안 요청이 없으면 서버가 잠든다. 잠든 뒤 첫 요청은 **30~60초** 걸린다. 시연 직전에는 `/health`를 한 번 열어서 깨워 둔다.
+**무료 플랜 주의:** 15분 동안 요청이 없으면 서버가 잠든다. 잠든 뒤 첫 요청은 **30~60초** 걸린다. 시연 직전에는 위 자동완성 주소를 한 번 열어서 깨워 둔다.
 
 ---
 
@@ -90,7 +90,7 @@ Vercel을 바꾸지 않고, 내 컴퓨터의 웹만 실제 서버(공용 Neon DB
 2. `npm run dev:web` → http://localhost:5173
 3. 가짜 데이터로 돌아가려면 `.env.local`을 지우고 다시 켠다.
 
-- 서버가 잠들어 있으면 첫 화면이 30~60초 걸린다. 먼저 https://whateatoday-server.onrender.com/health 를 열어 깨운다.
+- 서버가 잠들어 있으면 첫 화면이 30~60초 걸린다. 먼저 https://whateatoday-server.onrender.com/ingredient-masters?q=계란 을 열어 깨운다.
 - 위 "바꾸기 전에 필요한 것"이 끝나기 전에는 일부 화면이 오류로 보이는 게 맞다.
 - API만 확인할 때는 브라우저나 `curl`로 바로 부른다. 예: https://whateatoday-server.onrender.com/ingredient-masters?q=계란
 
@@ -98,10 +98,10 @@ Vercel을 바꾸지 않고, 내 컴퓨터의 웹만 실제 서버(공용 Neon DB
 
 ## 확인한 것과 아직 안 한 것
 
-- 서버 배포 명령(`npm run build -w server` → `prisma migrate deploy` → `node dist/main.js`)과 웹 빌드(`npm run build`)는 로컬에서 그대로 돌려 `/health`, 화면이 뜨는 것까지 확인했다.
+- 서버 배포 명령(`npm run build -w server` → `prisma migrate deploy` → `node dist/main.js`)과 웹 빌드(`npm run build`)는 로컬에서 그대로 돌려 서버 응답과 화면이 뜨는 것까지 확인했다.
 - **Vercel 연결 완료 (2026-12-04)**: https://what-ea-today.vercel.app (develop 자동 배포). `/`, `/fridge`를 주소로 바로 열어도 화면이 뜨는 것까지 확인했다.
   - 처음 배포는 `DATABASE_URL`이 없어 설치 중 실패했다. 위 1단계의 가짜 값을 넣고 다시 배포해 해결했다.
-- **Neon·Render 연결 완료 (2026-12-04)**: 서버 https://whateatoday-server.onrender.com (`/health` ok, 게스트 발급·재료 추가·조회·삭제 확인). Neon production 브랜치에 마이그레이션 3개(B6 `master_shelf_days` 포함)와 시드(마스터 재료·레시피 200개)를 넣었다.
+- **Neon·Render 연결 완료 (2026-12-04)**: 서버 https://whateatoday-server.onrender.com (서버 정상, 게스트 발급·재료 추가·조회·삭제 확인). Neon production 브랜치에 마이그레이션 3개(B6 `master_shelf_days` 포함)와 시드(마스터 재료·레시피 200개)를 넣었다.
   - Render 서비스는 Blueprint가 아니라 Render API로 만들었다. `render.yaml`을 고쳐도 자동으로 반영되지 않으니 환경변수는 Render 화면에서 고친다.
   - **자동 배포 동작 (2026-12-05)**: 조직에 Render GitHub 앱을 설치한 뒤 develop 머지마다 자동 배포된다 (#34).
   - **DB 주소 전환 완료 (2026-12-05)**: Render `DATABASE_URL`은 풀링 주소(`-pooler`), `DATABASE_URL_UNPOOLED`는 직결 주소다. 배포 때 마이그레이션은 직결로 돈다(`prisma.config.ts`).

@@ -67,9 +67,6 @@ describe('게스트와 재료 API (e2e)', () => {
         .get('/ingredients')
         .set(as('00000000-0000-4000-8000-000000000000'))
         .expect(401));
-
-    it('/health는 헤더 없이 된다', () =>
-      request(app.getHttpServer()).get('/health').expect(200));
   });
 
   describe('재료 (B4)', () => {
