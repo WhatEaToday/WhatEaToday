@@ -87,6 +87,16 @@
 - 모자란 재료 0개 → `readyNow`, 1~2개 → `almost`, 3개 이상은 뺀다. 가진 재료가 0개인 요리와 기본 재료뿐인 요리도 뺀다
 - 점수 높은 순, 같으면 제목 순
 
+## 장보기 (B9)
+
+`GET/POST /shopping-items`, `PATCH/DELETE /shopping-items/:id`, `POST /shopping-items/from-recipe/:recipeId`
+
+- 이름은 저장할 때 표준 이름으로 (달걀 → 계란). 한 사람이 같은 재료를 두 줄 담지 못하게 `(userId, name)` 유일 제약
+- 이미 있는 재료를 다시 담으면 새 줄 대신 체크를 푼다 (산 것을 또 사야 할 때)
+- 부족한 재료 담기: 같은 재료 두 줄은 한 번만, 기본 재료·냉장고에 있는 것·이미 목록에 있는 것은 뺀다. 새로 담은 것만 돌려준다. 두 번 빨리 눌러도 DB 제약으로 한 번만 담긴다
+- 레시피가 지워지면 장보기 줄은 남기고 `fromRecipeId`만 null (`onDelete: SetNull`)
+- 남의 항목은 체크·삭제할 수 없다 (404)
+
 ## 할 일 (roles.md 일정)
 
 | 날 | 할 일 | 상태 |
@@ -97,7 +107,8 @@
 | 4 (목) | 마스터 재료 시드(`npm run db:seed`, 보관 일수 `shelfDays` 포함), 자동완성 API (B6) | 완료 |
 | 4 (목) | 재정규화 스크립트 `npm run recipes:renormalize -w server` (기본은 미리보기, `-- --apply`로 적용) (B5) | 완료 |
 | 5 (금) | 추천 API `GET /recommendations` (B7) | 완료 |
-| 6 (월) | 장보기 API, 레시피 상세 API | 예정 |
+| 6 (월) | 장보기 API `/shopping-items` (B9) | 완료 |
+| 6 (월) | 레시피 상세 API (B8) | 예정 |
 | 7 (화) | 추천 점수 조정 (임박 재료 가산점) | 예정 |
 
 ## 로컬 실행 주의
