@@ -103,8 +103,8 @@ Vercel을 바꾸지 않고, 내 컴퓨터의 웹만 실제 서버(공용 Neon DB
   - 처음 배포는 `DATABASE_URL`이 없어 설치 중 실패했다. 위 1단계의 가짜 값을 넣고 다시 배포해 해결했다.
 - **Neon·Render 연결 완료 (2026-12-04)**: 서버 https://whateatoday-server.onrender.com (`/health` ok, 게스트 발급·재료 추가·조회·삭제 확인). Neon production 브랜치에 마이그레이션 3개(B6 `master_shelf_days` 포함)와 시드(마스터 재료·레시피 200개)를 넣었다.
   - Render 서비스는 Blueprint가 아니라 Render API로 만들었다. `render.yaml`을 고쳐도 자동으로 반영되지 않으니 환경변수는 Render 화면에서 고친다.
-  - **자동 배포가 안 된다 (2026-12-05 확인)**: 설정은 "develop 커밋 시 자동 배포"인데, 12-04 수동 배포 이후 #27·#30 머지가 배포되지 않았다. Render GitHub 앱이 조직에 없어서로 보인다. 앱 설치 전까지는 develop 머지 후 수동 배포한다.
-  - 지금 Render의 `DATABASE_URL`은 직결 주소다. 이 문서 변경이 머지되면 `DATABASE_URL`을 풀링 주소로 바꾸고 `DATABASE_URL_UNPOOLED`(직결)를 추가한다.
+  - **자동 배포 동작 (2026-12-05)**: 조직에 Render GitHub 앱을 설치한 뒤 develop 머지마다 자동 배포된다 (#34).
+  - **DB 주소 전환 완료 (2026-12-05)**: Render `DATABASE_URL`은 풀링 주소(`-pooler`), `DATABASE_URL_UNPOOLED`는 직결 주소다. 배포 때 마이그레이션은 직결로 돈다(`prisma.config.ts`).
   - 서버 로그에 `sslmode=require` 관련 pg 경고가 나온다. 다음 pg 버전에서 뜻이 바뀐다는 안내이고 지금 접속은 정상이다.
 
 ## 나중에 할 일

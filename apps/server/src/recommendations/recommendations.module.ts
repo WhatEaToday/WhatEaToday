@@ -1,5 +1,7 @@
 import { Module } from '@nestjs/common';
+import { RecommendationsController } from './recommendations.controller.js';
 
-/** 추천 (B7). 컨트롤러·서비스는 그 작업 때 채운다 (tasks.md B2 모듈 뼈대). */
-@Module({})
+@Module({
+  controllers: [RecommendationsController],
+})
 export class RecommendationsModule {}
