@@ -72,6 +72,13 @@ export default function HomePage() {
           {/* 추천을 못 받으면 초록 판 자리에 이유를 보여 준다 (서버 붙이면 생김) */}
           {recs.isPending ? <Loading message="추천 요리를 고르는 중이에요" /> : null}
           {recs.isError ? <ErrorState message="추천을 불러오지 못했어요" onRetry={() => recs.refetch()} /> : null}
+          {recs.isSuccess ? (
+            <div className={styles.noRecipe}>
+              <p className={styles.noRecipeTitle}>지금 재료로 만들 요리가 아직 없어요</p>
+              <p className={styles.noRecipeSub}>재료를 몇 개 더 넣으면 찾아 드릴게요</p>
+              <Button title="재료 더 넣기" variant="outline" onClick={() => navigate('/fridge/add')} />
+            </div>
+          ) : null}
         </>
       )}
       {top ? (

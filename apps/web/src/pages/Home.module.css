@@ -105,6 +105,28 @@
   cursor: pointer;
 }
 
+/* 추천 0개: 초록 판 자리에 들어가는 안내 카드 */
+.noRecipe {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-xs);
+  margin-top: var(--space-md);
+  padding: var(--space-lg) var(--space-md);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  text-align: center;
+}
+.noRecipeTitle {
+  font-size: var(--font-body);
+  font-weight: 700;
+}
+.noRecipeSub {
+  margin-bottom: var(--space-sm);
+  font-size: var(--font-small);
+  color: var(--color-text-muted);
+}
+
 /* 곧 상하는 재료: 가로로 넘기는 동그라미 */
 .soonList {
   display: flex;
@@ -146,6 +168,10 @@
   border-color: var(--color-warning);
 }
 .soonName {
+  max-width: 72px; /* 동그라미 폭쯤. 긴 이름은 한 줄로 줄인다 */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-size: 14px;
   font-weight: 500;
 }
