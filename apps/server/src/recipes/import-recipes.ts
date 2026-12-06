@@ -117,7 +117,11 @@ export async function saveRecipes(
       });
       await tx.recipeIngredient.deleteMany({ where: { recipeId: saved.id } });
       await tx.recipeIngredient.createMany({
-        data: ingredients.map((i) => ({ ...i, recipeId: saved.id })),
+        data: ingredients.map((i, position) => ({
+          ...i,
+          position,
+          recipeId: saved.id,
+        })),
       });
     });
   }

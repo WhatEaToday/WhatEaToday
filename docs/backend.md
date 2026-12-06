@@ -87,6 +87,12 @@
 - 모자란 재료 0개 → `readyNow`, 1~2개 → `almost`, 3개 이상은 뺀다. 가진 재료가 0개인 요리와 기본 재료뿐인 요리도 뺀다
 - 점수 높은 순, 같으면 제목 순
 
+## 레시피 상세 (B8)
+
+`GET /recipes/:id` → `Recipe`. 재료 줄마다 `have`(냉장고에 있거나 기본 재료면 true, 같은 재료 두 줄은 같은 값)를 붙인다. 재료는 원문 순서(`RecipeIngredient.position`)대로 준다.
+
+- `position`은 B8에서 추가했다. 그 전에 넣은 레시피는 모두 0이라 `npm run db:seed`를 한 번 다시 돌려야 순서가 맞는다 (레시피 id는 그대로)
+
 ## 할 일 (roles.md 일정)
 
 | 날 | 할 일 | 상태 |
@@ -97,7 +103,8 @@
 | 4 (목) | 마스터 재료 시드(`npm run db:seed`, 보관 일수 `shelfDays` 포함), 자동완성 API (B6) | 완료 |
 | 4 (목) | 재정규화 스크립트 `npm run recipes:renormalize -w server` (기본은 미리보기, `-- --apply`로 적용) (B5) | 완료 |
 | 5 (금) | 추천 API `GET /recommendations` (B7) | 완료 |
-| 6 (월) | 장보기 API, 레시피 상세 API | 예정 |
+| 6 (월) | 레시피 상세 API `GET /recipes/:id` (B8, 재료마다 `have`, 원문 순서 `position`) | 완료 |
+| 6 (월) | 장보기 API (B9) | 예정 |
 | 7 (화) | 추천 점수 조정 (임박 재료 가산점) | 예정 |
 
 ## 로컬 실행 주의
