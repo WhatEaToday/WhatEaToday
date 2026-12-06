@@ -15,7 +15,7 @@ import type { AuthResponse, AuthUser } from '@whateatoday/shared';
 import type { Request } from 'express';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { Public, UserId } from '../users/current-user.guard.js';
-import { LoginLimiter } from './login-limiter.js';
+import { LoginLimiter, rateLimitIp } from './login-limiter.js';
 import { hashPassword, verifyPassword } from './password.js';
 import { jwtSecret, signToken } from './token.js';
 
@@ -51,7 +51,7 @@ const parsePassword = (body: unknown) => {
 export class AuthController {
   private readonly secret = jwtSecret();
   private readonly limiter = new LoginLimiter(5);
-  private readonly ipLimiter = new LoginLimiter(30);
+  private readonly ipLimiter = new LoginLimiter(100);
   // 없는 이메일일 때도 같은 scrypt 계산을 해서, 응답 시간으로 가입 여부를 알 수 없게 한다
   private readonly dummyHash = hashPassword('dummy-password-for-timing');
 
@@ -100,7 +100,7 @@ export class AuthController {
     const email = parseEmail(body);
     const p = field(body, 'password');
     const password = typeof p === 'string' && p.length <= 72 ? p : '';
-    const ip = req.ip ?? 'unknown';
+    const ip = rateLimitIp(req.ip);
     const key = `${ip}|${email}`;
     if (this.limiter.isBlocked(key) || this.ipLimiter.isBlocked(ip)) {
       throw new HttpException(
@@ -108,6 +108,9 @@ export class AuthController {
         HttpStatus.TOO_MANY_REQUESTS,
       );
     }
+    // 확인(비동기) 전에 실패로 먼저 센다: 동시에 여러 번 보내 검사 사이를 빠져나가지 못하게. 성공하면 되돌린다
+    this.limiter.fail(key);
+    this.ipLimiter.fail(ip);
 
     const user = await this.prisma.user.findUnique({
       where: { email },
@@ -117,14 +120,12 @@ export class AuthController {
       password,
       user?.passwordHash ?? (await this.dummyHash),
     );
-    const ok = !!user?.passwordHash && checked;
-    if (!user || !ok) {
-      this.limiter.fail(key);
-      this.ipLimiter.fail(ip);
+    if (!user?.passwordHash || !checked) {
       // 이메일이 없는지 비밀번호가 틀렸는지 알려 주지 않는다 (가입 여부 노출 방지)
       throw new UnauthorizedException('이메일 또는 비밀번호가 맞지 않아요');
     }
     this.limiter.succeed(key);
+    this.ipLimiter.release(ip);
     return this.respond({
       id: user.id,
       email: user.email,

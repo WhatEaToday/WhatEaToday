@@ -1,4 +1,4 @@
-import { LoginLimiter } from './login-limiter.js';
+import { LoginLimiter, rateLimitIp } from './login-limiter.js';
 import { hashPassword, verifyPassword } from './password.js';
 import { jwtSecret, signToken, TOKEN_DAYS, verifyToken } from './token.js';
 
@@ -61,6 +61,19 @@ describe('password', () => {
   });
 });
 
+describe('rateLimitIp', () => {
+  it('IPv6는 /64로 묶고, IPv4를 담은 주소는 IPv4로', () => {
+    expect(rateLimitIp('2001:db8:1:2:aaaa::1')).toBe('2001:db8:1:2::/64');
+    expect(rateLimitIp('2001:db8:1:2:bbbb:cccc:dddd:eeee')).toBe(
+      '2001:db8:1:2::/64',
+    );
+    expect(rateLimitIp('2001:DB8::5')).toBe('2001:db8:0:0::/64');
+    expect(rateLimitIp('::ffff:1.2.3.4')).toBe('1.2.3.4');
+    expect(rateLimitIp('1.2.3.4')).toBe('1.2.3.4');
+    expect(rateLimitIp(undefined)).toBe('unknown');
+  });
+});
+
 describe('LoginLimiter', () => {
   it('10분 안에 5번 틀리면 막고, 10분이 지나거나 성공하면 풀린다', () => {
     const limiter = new LoginLimiter();
@@ -79,6 +92,14 @@ describe('LoginLimiter', () => {
     for (let i = 0; i < 5; i++) limiter.fail('victim', NOW);
     for (let i = 0; i < 10_001; i++) limiter.fail(`flood-${i}`, NOW);
     expect(limiter.isBlocked('victim', NOW)).toBe(true);
+  });
+
+  it('release는 미리 센 1번을 되돌린다 (성공한 로그인)', () => {
+    const limiter = new LoginLimiter(2);
+    limiter.fail('ip', NOW);
+    limiter.fail('ip', NOW);
+    limiter.release('ip');
+    expect(limiter.isBlocked('ip', NOW)).toBe(false);
   });
 
   it('허용 횟수를 정할 수 있다 (IP 전체 제한용)', () => {
