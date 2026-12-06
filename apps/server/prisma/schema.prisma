@@ -18,11 +18,15 @@ enum StorageType {
 }
 
 model User {
-  id          String         @id @default(uuid())
-  nickname    String
-  createdAt   DateTime       @default(now())
-  ingredients Ingredient[]
-  shopping    ShoppingItem[]
+  id           String         @id @default(uuid())
+  nickname     String
+  /// 가입한 사용자만 있다 (게스트는 null). 소문자로 저장 (ADR-002)
+  email        String?        @unique
+  /// scrypt 해시. 평문 비밀번호는 저장하지 않는다. 있으면 X-User-Id만으로는 들어올 수 없다
+  passwordHash String?
+  createdAt    DateTime       @default(now())
+  ingredients  Ingredient[]
+  shopping     ShoppingItem[]
 }
 
 /// 사용자 냉장고에 있는 재료
@@ -67,13 +71,13 @@ model RecipeIngredient {
 /// 표준 재료 이름. 사용자 재료·레시피 재료를 저장할 때 이름을 여기 name으로 바꿔 둔다 (docs/backend.md 재료 이름 정규화).
 /// FK는 걸지 않는다: 마스터에 없는 재료도 그대로 저장·매칭할 수 있게.
 model IngredientMaster {
-  id       String            @id @default(uuid())
-  name     String            @unique
+  id        String            @id @default(uuid())
+  name      String            @unique
   /// 채소, 육류 등. 자동완성 묶음·정렬용
-  category String?
+  category  String?
   /// 냉장 기준 보통 보관 일수. 재료 추가 화면이 유통기한 기본값으로 쓴다
   shelfDays Int?
-  aliases  IngredientAlias[]
+  aliases   IngredientAlias[]
 }
 
 /// 다른 이름 → 표준 이름 (달걀 → 계란, 파 → 대파). alias가 유일해야 변환 결과가 하나로 정해진다.

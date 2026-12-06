@@ -8,6 +8,7 @@ import {
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import type { Request } from 'express';
+import { jwtSecret, verifyToken } from '../auth/token.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 
 type RequestWithUser = Request & { userId?: string };
@@ -41,12 +42,14 @@ export function readUserIdHeader(
 }
 
 /**
- * "이 요청은 누구 것인가"를 정하는 곳은 여기 하나뿐이다 (tasks.md B3).
- * 지금은 게스트(X-User-Id)만 본다. 로그인(B10)이 들어오면 토큰을 먼저 보고,
- * 비밀번호가 있는 계정은 X-User-Id로 받지 않게 이 가드에 더한다 (ADR-002, PR #11 리뷰).
+ * "이 요청은 누구 것인가"를 정하는 곳은 여기 하나뿐이다 (tasks.md B3, ADR-002).
+ * 1. Authorization: Bearer <토큰>이 있으면 토큰의 사용자 (틀린 토큰은 게스트로 넘기지 않고 401)
+ * 2. 없으면 X-User-Id(게스트). 단 가입한 계정은 id를 알아도 헤더만으로는 못 들어온다 (PR #11 리뷰)
  */
 @Injectable()
 export class CurrentUserGuard implements CanActivate {
+  private readonly secret = jwtSecret();
+
   constructor(
     private readonly reflector: Reflector,
     private readonly prisma: PrismaService,
@@ -60,6 +63,24 @@ export class CurrentUserGuard implements CanActivate {
     if (isPublic) return true;
 
     const req = ctx.switchToHttp().getRequest<RequestWithUser>();
+    const auth = req.headers.authorization;
+    if (auth !== undefined) {
+      const token = auth.startsWith('Bearer ') ? auth.slice(7) : '';
+      const userId = verifyToken(token, this.secret);
+      const user =
+        userId &&
+        (await this.prisma.user.findUnique({
+          where: { id: userId },
+          select: { id: true },
+        }));
+      if (!user)
+        throw new UnauthorizedException(
+          '로그인이 만료됐어요. 다시 로그인해 주세요',
+        );
+      req.userId = user.id;
+      return true;
+    }
+
     const id = readUserIdHeader(req.headers['x-user-id']);
     if (!id)
       throw new UnauthorizedException(
@@ -68,12 +89,14 @@ export class CurrentUserGuard implements CanActivate {
 
     const user = await this.prisma.user.findUnique({
       where: { id },
-      select: { id: true },
+      select: { id: true, passwordHash: true },
     });
     if (!user)
       throw new UnauthorizedException(
         '게스트 정보가 없습니다. 게스트를 다시 발급해 주세요',
       );
+    if (user.passwordHash)
+      throw new UnauthorizedException('가입한 계정은 로그인해 주세요');
 
     req.userId = id;
     return true;

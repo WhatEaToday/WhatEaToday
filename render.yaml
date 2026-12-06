@@ -22,3 +22,6 @@ services:
         sync: false
       - key: FOOD_SAFETY_API_KEY
         sync: false
+      # 로그인 토큰 서명 키. Render가 만들어 준다 (없으면 서버가 시작하지 않음)
+      - key: JWT_SECRET
+        generateValue: true
