@@ -105,7 +105,7 @@
   cursor: pointer;
 }
 
-/* 곧 상하는 재료: 가로로 넘기는 동그라미 */
+/* 추천 0개: 초록 판 자리에 들어가는 안내 카드 */
 .noRecipe {
   display: flex;
   flex-direction: column;
@@ -127,6 +127,7 @@
   color: var(--color-text-muted);
 }
 
+/* 곧 상하는 재료: 가로로 넘기는 동그라미 */
 .soonList {
   display: flex;
   gap: 12px;
