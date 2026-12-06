@@ -25,6 +25,8 @@ export const BASIC_INGREDIENTS = new Set([
   '참깨',
   '식초',
   '고춧가루',
+  // B11(2026-12-06): 한국 가정에 거의 늘 있어서 추가. 마늘은 사서 쓰는 채소라 넣지 않는다
+  '된장',
 ]);
 
 const EXPIRING_DAYS = 3;

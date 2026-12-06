@@ -52,7 +52,7 @@ describe('recommend', () => {
   it('기본 양념·물은 have·missing·점수에서 뺀다', () => {
     const res = recommend(
       [item('계란')],
-      [recipe('r', ['계란', '소금', '물', '간장', '고추장'])],
+      [recipe('r', ['계란', '소금', '물', '간장', '된장', '고추장'])],
       TODAY,
     );
     expect(res.almost[0].have).toEqual(['계란']);
