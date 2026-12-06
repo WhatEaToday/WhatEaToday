@@ -13,6 +13,7 @@ import type {
   ShoppingItem,
   ShoppingItemInput,
 } from '@whateatoday/shared';
+import { isBasicIngredient } from '../lib/basicIngredients.ts';
 import { daysUntil, todayString } from '../lib/expiry.ts';
 import type { Api } from './client';
 
@@ -54,6 +55,9 @@ const recipes: Recipe[] = [
     ingredients: [
       { name: '계란', amount: '3개' },
       { name: '대파', amount: '약간' },
+      // 실제 레시피처럼 기본 재료도 적혀 있다 (추천·부족 수·장보기에서는 빼고 셈)
+      { name: '물', amount: '1/2컵' },
+      { name: '소금', amount: '약간' },
     ],
     steps: ['계란을 풀고 물을 섞는다.', '대파를 넣고 약불에서 찐다.'],
   },
@@ -112,22 +116,28 @@ const masters: IngredientMaster[] = [
 let shopping: ShoppingItem[] = [{ id: 's1', name: '우유', checked: false, fromRecipeId: null }];
 
 /**
- * 추천 규칙 (tasks.md 추천 로직과 같게):
- * 점수 = 가진 재료 비율 × 100 + 유통기한 3일 이내 재료를 쓰면 20
- * 부족 0개 → readyNow, 1~2개 → almost, 3개 이상 → 제외
+ * 추천 규칙. 서버 B7(apps/server/src/recommendations/recommend.ts)과 같게 둔다:
+ * - 기본 재료(물·소금 등)는 세지 않는다. 같은 재료가 두 줄이어도(국물용·고명용 대파) 한 번만 센다
+ * - 가진 재료가 0개면 뺀다. 부족 0개 → readyNow, 1~2개 → almost, 3개 이상 → 뺀다
+ * - 점수 = 가진 재료 비율 × 100 + 유통기한 0~3일 남은 재료를 쓰면 20 (이미 지난 재료는 가산점 없음)
+ * - 점수가 같으면 제목 순
  */
 export function recommend(fridge: Ingredient[], list: Recipe[], today = dayFromToday(0)): RecommendResponse {
-  const isSoon = (date: string) => daysUntil(date, today) <= 3;
+  const isSoon = (date: string) => {
+    const d = daysUntil(date, today);
+    return d >= 0 && d <= 3;
+  };
 
   const owned = new Set(fridge.map((i) => i.name));
   const expiring = new Set(fridge.filter((i) => i.expiryDate && isSoon(i.expiryDate)).map((i) => i.name));
 
   const result: RecommendResponse = { readyNow: [], almost: [] };
   for (const recipe of list) {
-    // 같은 재료가 두 줄이어도(국물용·고명용 대파) 한 번만 센다. 서버 추천(B7)과 같음
-    const names = [...new Set(recipe.ingredients.map((i) => i.name))];
+    const names = [...new Set(recipe.ingredients.map((i) => i.name))].filter((n) => !isBasicIngredient(n));
+    if (names.length === 0) continue;
     const have = names.filter((n) => owned.has(n));
     const missing = names.filter((n) => !owned.has(n));
+    if (have.length === 0 || missing.length > 2) continue;
     const usesExpiringSoon = have.some((n) => expiring.has(n));
     const rec: Recommendation = {
       recipe: { id: recipe.id, title: recipe.title, imageUrl: recipe.imageUrl },
@@ -136,11 +146,12 @@ export function recommend(fridge: Ingredient[], list: Recipe[], today = dayFromT
       usesExpiringSoon,
       score: Math.round((have.length / names.length) * 100) + (usesExpiringSoon ? 20 : 0),
     };
-    if (missing.length === 0) result.readyNow.push(rec);
-    else if (missing.length <= 2) result.almost.push(rec);
+    (missing.length === 0 ? result.readyNow : result.almost).push(rec);
   }
-  result.readyNow.sort((a, b) => b.score - a.score);
-  result.almost.sort((a, b) => b.score - a.score);
+  const byScore = (a: Recommendation, b: Recommendation) =>
+    b.score - a.score || a.recipe.title.localeCompare(b.recipe.title, 'ko');
+  result.readyNow.sort(byScore);
+  result.almost.sort(byScore);
   return result;
 }
 
@@ -200,7 +211,7 @@ export const mockApi: Api = {
     const skip = new Set([...ingredients, ...shopping].map((i) => i.name));
     const added: ShoppingItem[] = [];
     for (const { name } of recipe.ingredients) {
-      if (skip.has(name)) continue;
+      if (skip.has(name) || isBasicIngredient(name)) continue; // 기본 재료(소금 등)는 담지 않는다
       skip.add(name); // 같은 재료가 두 줄이어도 한 번만 담는다
       added.push({ id: newId(), name, checked: false, fromRecipeId: recipeId });
     }
