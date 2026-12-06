@@ -73,4 +73,19 @@ describe('LoginLimiter', () => {
     limiter.succeed('k');
     expect(limiter.isBlocked('k', NOW)).toBe(false);
   });
+
+  it('무작위 키 1만 개로 채워도 잠긴 키는 풀리지 않는다 (보안 검토)', () => {
+    const limiter = new LoginLimiter();
+    for (let i = 0; i < 5; i++) limiter.fail('victim', NOW);
+    for (let i = 0; i < 10_001; i++) limiter.fail(`flood-${i}`, NOW);
+    expect(limiter.isBlocked('victim', NOW)).toBe(true);
+  });
+
+  it('허용 횟수를 정할 수 있다 (IP 전체 제한용)', () => {
+    const limiter = new LoginLimiter(30);
+    for (let i = 0; i < 29; i++) limiter.fail('ip', NOW);
+    expect(limiter.isBlocked('ip', NOW)).toBe(false);
+    limiter.fail('ip', NOW);
+    expect(limiter.isBlocked('ip', NOW)).toBe(true);
+  });
 });

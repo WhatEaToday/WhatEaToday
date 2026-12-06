@@ -50,7 +50,10 @@ const parsePassword = (body: unknown) => {
 @Controller('auth')
 export class AuthController {
   private readonly secret = jwtSecret();
-  private readonly limiter = new LoginLimiter();
+  private readonly limiter = new LoginLimiter(5);
+  private readonly ipLimiter = new LoginLimiter(30);
+  // 없는 이메일일 때도 같은 scrypt 계산을 해서, 응답 시간으로 가입 여부를 알 수 없게 한다
+  private readonly dummyHash = hashPassword('dummy-password-for-timing');
 
   constructor(private readonly prisma: PrismaService) {}
 
@@ -97,8 +100,9 @@ export class AuthController {
     const email = parseEmail(body);
     const p = field(body, 'password');
     const password = typeof p === 'string' && p.length <= 72 ? p : '';
-    const key = `${req.ip}|${email}`;
-    if (this.limiter.isBlocked(key)) {
+    const ip = req.ip ?? 'unknown';
+    const key = `${ip}|${email}`;
+    if (this.limiter.isBlocked(key) || this.ipLimiter.isBlocked(ip)) {
       throw new HttpException(
         '로그인 시도가 너무 많아요. 10분 뒤에 다시 해 주세요',
         HttpStatus.TOO_MANY_REQUESTS,
@@ -109,11 +113,14 @@ export class AuthController {
       where: { email },
       select: { ...PUBLIC_USER, passwordHash: true },
     });
-    const ok =
-      !!user?.passwordHash &&
-      (await verifyPassword(password, user.passwordHash));
+    const checked = await verifyPassword(
+      password,
+      user?.passwordHash ?? (await this.dummyHash),
+    );
+    const ok = !!user?.passwordHash && checked;
     if (!user || !ok) {
       this.limiter.fail(key);
+      this.ipLimiter.fail(ip);
       // 이메일이 없는지 비밀번호가 틀렸는지 알려 주지 않는다 (가입 여부 노출 방지)
       throw new UnauthorizedException('이메일 또는 비밀번호가 맞지 않아요');
     }
