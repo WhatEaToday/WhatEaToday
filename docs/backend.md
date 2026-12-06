@@ -10,7 +10,7 @@
 | 항목 | 참고 자료 | 이 프로젝트 (roles.md 기준) |
 |---|---|---|
 | 서버 | Spring Boot / FastAPI / NestJS 중 선택 | NestJS ([ADR-001](decisions/001-tech-stack.md)) |
-| 로그인 | 회원가입·소셜 로그인, `Users`에 이메일 | 2주 범위에서 뺌. 기기당 임시 사용자 1명 |
+| 로그인 | 회원가입·소셜 로그인, `Users`에 이메일 | 게스트로 시작, 원하면 이메일·비밀번호 가입 (B10, [ADR-002](decisions/002-email-login.md)). 소셜 로그인은 뺌 |
 | 재료 입력 | 텍스트·바코드·영수증 OCR | MVP는 직접 입력 + 자동완성. 바코드·영수증·사진은 시간 남으면 |
 | 레시피 | 공공 API / 자체 DB / LLM 생성 | 식품안전나라 API에서 100~200개 수집. LLM 생성은 하지 않음 |
 | API 경로 | `/api/fridge/ingredients`, `/api/recipes/recommend` | `/ingredients`, `/recommendations` |
@@ -87,6 +87,12 @@
 - 모자란 재료 0개 → `readyNow`, 1~2개 → `almost`, 3개 이상은 뺀다. 가진 재료가 0개인 요리와 기본 재료뿐인 요리도 뺀다
 - 점수 높은 순, 같으면 제목 순
 
+## 레시피 상세 (B8)
+
+`GET /recipes/:id` → `Recipe`. 재료 줄마다 `have`(냉장고에 있거나 기본 재료면 true, 같은 재료 두 줄은 같은 값)를 붙인다. 재료는 원문 순서(`RecipeIngredient.position`)대로 준다.
+
+- `position`은 B8에서 추가했다. 그 전에 넣은 레시피는 모두 0이라 `npm run db:seed`를 한 번 다시 돌려야 순서가 맞는다 (레시피 id는 그대로)
+
 ## 장보기 (B9)
 
 `GET/POST /shopping-items`, `PATCH/DELETE /shopping-items/:id`, `POST /shopping-items/from-recipe/:recipeId`
@@ -96,6 +102,17 @@
 - 부족한 재료 담기: 같은 재료 두 줄은 한 번만, 기본 재료·냉장고에 있는 것·이미 목록에 있는 것은 뺀다. 새로 담은 것만 돌려준다. 두 번 빨리 눌러도 DB 제약으로 한 번만 담긴다
 - 레시피가 지워지면 장보기 줄은 남기고 `fromRecipeId`만 null (`onDelete: SetNull`)
 - 남의 항목은 체크·삭제할 수 없다 (404)
+
+## 로그인 (B10)
+
+`POST /auth/signup`, `POST /auth/login`, `GET /auth/me` → `AuthResponse`·`AuthUser` ([ADR-002](decisions/002-email-login.md))
+
+- 가입은 지금 게스트(`X-User-Id`)에 이메일·비밀번호·닉네임을 붙인다. 새 사용자를 만들지 않아 재료·장보기가 이어진다. 가입 응답에도 토큰을 준다
+- 가드: `Authorization: Bearer <토큰>`이 있으면 그 사용자, 틀린 토큰은 401(게스트로 넘기지 않음). 없으면 `X-User-Id`. **가입한 계정은 `X-User-Id`만으로 401**
+- 토큰: HS256 JWT를 Node 내장 crypto로 만든다(라이브러리 없음, `src/auth/token.ts`). 30일, 리프레시 토큰 없음. 비밀키 `JWT_SECRET`(32자 이상), 운영에서 없으면 서버가 시작하지 않는다
+- 비밀번호: scrypt + 사용자별 salt (`src/auth/password.ts`). 8~72자
+- 이메일은 앞뒤 공백을 빼고 소문자로 저장·비교한다 (휴대폰 자동 대문자)
+- 로그인 실패는 "IP|이메일"당 10분에 5번, IP 하나당 100번까지(넘으면 429). IPv6는 /64로 묶는다. 확인 전에 먼저 세고 성공하면 되돌린다(동시 요청으로 못 빠져나가게). 없는 이메일도 같은 scrypt 계산을 해 응답 시간이 같다. 서버 메모리에 둔다(서버 1대). 틀린 이유(이메일 없음·비밀번호 틀림)는 구분해 알려 주지 않는다
 
 ## 할 일 (roles.md 일정)
 
@@ -107,9 +124,10 @@
 | 4 (목) | 마스터 재료 시드(`npm run db:seed`, 보관 일수 `shelfDays` 포함), 자동완성 API (B6) | 완료 |
 | 4 (목) | 재정규화 스크립트 `npm run recipes:renormalize -w server` (기본은 미리보기, `-- --apply`로 적용) (B5) | 완료 |
 | 5 (금) | 추천 API `GET /recommendations` (B7) | 완료 |
+| 6 (월) | 레시피 상세 API `GET /recipes/:id` (B8, 재료마다 `have`, 원문 순서 `position`) | 완료 |
 | 6 (월) | 장보기 API `/shopping-items` (B9) | 완료 |
-| 6 (월) | 레시피 상세 API (B8) | 예정 |
-| 7 (화) | 추천 점수 조정 (임박 재료 가산점) | 예정 |
+| 7 (화) | 로그인 API (B10) | 완료 |
+| 8 (수) | 추천 점수 조정 (임박 재료 가산점) | 예정 |
 
 ## 로컬 실행 주의
 
