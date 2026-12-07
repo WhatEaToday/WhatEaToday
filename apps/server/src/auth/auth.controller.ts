@@ -13,6 +13,7 @@ import {
 } from '@nestjs/common';
 import type { AuthResponse, AuthUser } from '@whateatoday/shared';
 import type { Request } from 'express';
+import { isIP } from 'node:net';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { Public, UserId } from '../users/current-user.guard.js';
 import { LoginLimiter, rateLimitIp } from './login-limiter.js';
@@ -52,6 +53,9 @@ export class AuthController {
   private readonly secret = jwtSecret();
   private readonly limiter = new LoginLimiter(5);
   private readonly ipLimiter = new LoginLimiter(100);
+  // IP와 상관없이 이메일 하나당 상한: IP를 속이는 길이 생겨도 비밀번호 맞히기가 여기서 막힌다.
+  // 넉넉히 잡아 남이 일부러 틀려 내 계정을 잠그기도 어렵게 한다
+  private readonly emailLimiter = new LoginLimiter(20);
   // 없는 이메일일 때도 같은 scrypt 계산을 해서, 응답 시간으로 가입 여부를 알 수 없게 한다
   private readonly dummyHash = hashPassword('dummy-password-for-timing');
 
@@ -101,11 +105,16 @@ export class AuthController {
     const p = field(body, 'password');
     const password = typeof p === 'string' && p.length <= 72 ? p : '';
     // Render 앞에 Cloudflare가 있어 req.ip는 요청마다 바뀌는 Cloudflare IP다(2026-12-07 실서버 확인, #44 리뷰).
-    // Cloudflare가 실제 접속 IP를 넣는 CF-Connecting-IP를 쓴다. 클라이언트가 보낸 같은 헤더는 Cloudflare가 덮어써서 속일 수 없다
+    // Cloudflare가 실제 접속 IP를 넣는 CF-Connecting-IP를 쓴다. 클라이언트가 보낸 같은 헤더는 Cloudflare가 덮어써서 속일 수 없다.
+    // IP 모양일 때만 쓴다: 아무 긴 문자열을 넣어 실패 기록 메모리를 키우지 못하게
     const cf = req.headers['cf-connecting-ip'];
-    const ip = rateLimitIp(typeof cf === 'string' ? cf : req.ip);
+    const ip = rateLimitIp(typeof cf === 'string' && isIP(cf) ? cf : req.ip);
     const key = `${ip}|${email}`;
-    if (this.limiter.isBlocked(key) || this.ipLimiter.isBlocked(ip)) {
+    if (
+      this.limiter.isBlocked(key) ||
+      this.ipLimiter.isBlocked(ip) ||
+      this.emailLimiter.isBlocked(email)
+    ) {
       throw new HttpException(
         '로그인 시도가 너무 많아요. 10분 뒤에 다시 해 주세요',
         HttpStatus.TOO_MANY_REQUESTS,
@@ -114,6 +123,7 @@ export class AuthController {
     // 확인(비동기) 전에 실패로 먼저 센다: 동시에 여러 번 보내 검사 사이를 빠져나가지 못하게. 성공하면 되돌린다
     this.limiter.fail(key);
     this.ipLimiter.fail(ip);
+    this.emailLimiter.fail(email);
 
     const user = await this.prisma.user.findUnique({
       where: { email },
@@ -129,6 +139,7 @@ export class AuthController {
     }
     this.limiter.succeed(key);
     this.ipLimiter.release(ip);
+    this.emailLimiter.release(email);
     return this.respond({
       id: user.id,
       email: user.email,

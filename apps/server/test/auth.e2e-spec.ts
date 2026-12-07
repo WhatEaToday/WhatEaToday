@@ -119,6 +119,20 @@ describe('로그인 API (e2e, B10)', () => {
     await from('203.0.113.2').expect(401);
   });
 
+  it('IP를 바꿔 가며 틀려도 이메일 하나당 20번에서 막고, IP 모양이 아닌 헤더는 무시한다 (보안 검토)', async () => {
+    const email = newEmail();
+    await signup(await newGuest(), email).expect(201);
+    const from = (ip: string) =>
+      request(server())
+        .post('/auth/login')
+        .set('CF-Connecting-IP', ip)
+        .send({ email, password: 'wrong-password' });
+    for (let i = 1; i <= 20; i++) await from(`198.51.100.${i}`).expect(401);
+    await from('198.51.100.99').expect(429);
+    // IP 모양이 아니면 그 값으로 키를 만들지 않는다 (메모리 키우기 방지): 그래도 이메일 상한에 걸린다
+    await from('x'.repeat(5000)).expect(429);
+  });
+
   it('5번 틀리면 맞는 비밀번호도 429', async () => {
     const email = newEmail();
     await signup(await newGuest(), email).expect(201);
