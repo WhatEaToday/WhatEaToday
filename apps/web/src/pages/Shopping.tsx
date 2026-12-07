@@ -60,7 +60,7 @@ export default function ShoppingPage() {
         <TextField
           className={styles.input}
           aria-label="살 재료 이름"
-          placeholder="살 재료를 적어 주세요 (예: 우유)"
+          placeholder="필요한 재료를 적어 주세요"
           value={name}
           onChange={(e) => setName(e.target.value)}
           hint={duplicate ? '이미 장보기에 있어요' : undefined}

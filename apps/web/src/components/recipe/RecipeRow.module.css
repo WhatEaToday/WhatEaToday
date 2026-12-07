@@ -38,11 +38,13 @@ li:last-child > .row {
 }
 .titleRow {
   display: flex;
+  flex-wrap: wrap; /* 이름이 길면 배지를 다음 줄로 내려 이름 자리를 넓힌다 */
   align-items: center;
-  gap: var(--space-sm);
+  gap: 0 var(--space-sm);
   min-width: 0;
 }
 .title {
+  max-width: 100%;
   font-size: var(--font-body);
   font-weight: 700;
   line-height: 24px;
