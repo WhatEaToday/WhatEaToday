@@ -11,7 +11,6 @@ services:
     buildCommand: npx -y npm@11 ci --include=dev && npm run build -w server
     # 무료 플랜은 배포 전 명령이 없어서, 시작할 때 DB 마이그레이션을 먼저 한다
     startCommand: cd apps/server && npx prisma migrate deploy && node dist/main.js
-    healthCheckPath: /health
     envVars:
       - key: NODE_VERSION
         value: "22"

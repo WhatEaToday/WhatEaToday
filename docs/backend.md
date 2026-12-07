@@ -103,4 +103,4 @@
 ## 로컬 실행 주의
 
 - `npm install`보다 **먼저** `cp .env.example apps/server/.env`를 해야 한다. 설치 중 `prisma generate`가 `DATABASE_URL`을 읽어서, `.env`가 없으면 `PrismaConfigEnvError`로 설치가 실패한다.
-- DB 없이 서버를 띄우면 `/docs`는 열리지만 `/health`는 500이 난다. `npm run db:up`(Docker)으로 DB를 먼저 띄운다.
+- DB 없이 서버를 띄우면 `/docs`는 열리지만 DB를 쓰는 API(예: `/ingredient-masters?q=계란`)는 500이 난다. `npm run db:up`(Docker)으로 DB를 먼저 띄운다.
