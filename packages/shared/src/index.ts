@@ -51,6 +51,13 @@ export interface Recipe {
   steps: string[];
 }
 
+/**
+ * 집에 늘 있다고 보는 기본 재료 (B7 추천 규칙). 부족으로 세지 않고, 점수에 넣지 않고, 장보기에 담지 않는다.
+ * 이 파일은 타입만 두므로 값 목록은 웹·서버가 각자 `{ 물: true, ... } satisfies Record<BasicIngredient, true>`로 적는다.
+ * 여기서 하나를 더하거나 빼면 양쪽 모두 타입 검사가 실패해서 같이 고치게 된다.
+ */
+export type BasicIngredient = '물' | '소금' | '후추' | '설탕' | '식용유' | '간장' | '참기름' | '참깨' | '식초' | '고춧가루';
+
 /** 추천 결과 한 건: 왜 추천됐는지(가진 재료, 모자란 재료)를 함께 준다 */
 export interface Recommendation {
   recipe: Pick<Recipe, 'id' | 'title' | 'imageUrl'>;
