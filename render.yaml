@@ -14,6 +14,9 @@ services:
     envVars:
       - key: NODE_VERSION
         value: "22"
+      # 운영 표시. API 문서(/docs)를 끄고, JWT_SECRET이 없으면 서버가 시작하지 않게 한다
+      - key: NODE_ENV
+        value: production
       - key: DATABASE_URL
         sync: false
       # Neon의 -pooler 없는 주소. 마이그레이션(prisma migrate deploy)이 쓴다
@@ -21,3 +24,6 @@ services:
         sync: false
       - key: FOOD_SAFETY_API_KEY
         sync: false
+      # 로그인 토큰 서명 키. Render가 만들어 준다 (없으면 서버가 시작하지 않음)
+      - key: JWT_SECRET
+        generateValue: true

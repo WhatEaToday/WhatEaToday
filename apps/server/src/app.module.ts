@@ -10,12 +10,14 @@ import { RecommendationsModule } from './recommendations/recommendations.module.
 import { ShoppingModule } from './shopping/shopping.module.js';
 import { CurrentUserGuard } from './users/current-user.guard.js';
 import { UsersModule } from './users/users.module.js';
+import { AuthModule } from './auth/auth.module.js';
 
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
     PrismaModule,
     UsersModule,
+    AuthModule,
     IngredientsModule,
     IngredientMastersModule,
     RecipesModule,

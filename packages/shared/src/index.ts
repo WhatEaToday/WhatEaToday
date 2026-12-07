@@ -102,6 +102,39 @@ export interface GuestResponse {
 }
 
 /**
+ * 회원가입 요청 (`POST /auth/signup`). 지금 게스트(X-User-Id)에 붙여서 재료·장보기가 그대로 이어진다 (ADR-002).
+ * 이메일은 서버가 소문자로 바꿔 저장한다. 비밀번호 8~72자, 닉네임 1~20자
+ */
+export interface SignupInput {
+  email: string;
+  password: string;
+  nickname: string;
+}
+
+/** 로그인 요청 (`POST /auth/login`) */
+export interface LoginInput {
+  email: string;
+  password: string;
+}
+
+/** 현재 사용자 (`GET /auth/me`). 게스트면 email이 null */
+export interface AuthUser {
+  id: string;
+  email: string | null;
+  nickname: string;
+}
+
+/**
+ * 가입·로그인 응답. token을 브라우저에 저장하고 요청마다 `Authorization: Bearer <token>`으로 보낸다.
+ * 토큰이 있으면 X-User-Id는 보내지 않아도 된다. 30일 뒤 만료되면 401 → 다시 로그인
+ * 가입한 계정은 X-User-Id만으로는 401이다 (id를 알아도 남이 못 들어오게)
+ */
+export interface AuthResponse {
+  token: string;
+  user: AuthUser;
+}
+
+/**
  * 재료 자동완성 결과 한 건 (`GET /ingredient-masters?q=대`).
  * 재료를 등록할 때 이 name을 고르게 하면 레시피 재료와 이름이 맞아 추천이 정확해진다.
  * 목록에 없는 이름도 등록할 수 있다.
