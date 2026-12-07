@@ -213,7 +213,7 @@ npm run db:seed                     # 마스터 재료와 레시피 200개 넣�
 
 ### 매일
 ```bash
-npm run dev:server    # 서버 → http://localhost:3000/health 에서 {"status":"ok"} 확인, API 목록은 /docs
+npm run dev:server    # 서버 → http://localhost:3000/ingredient-masters?q=계란 에서 계란이 나오면 정상, API 목록은 /docs
 npm run dev:web       # 웹 → http://localhost:5173 (폰은 같은 와이파이에서 http://<PC IP>:5173)
 ```
 

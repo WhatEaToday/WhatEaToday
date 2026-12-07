@@ -105,6 +105,20 @@ describe('로그인 API (e2e, B10)', () => {
     await signup(id, newEmail(), 'short').expect(400);
   });
 
+  it('실패 횟수는 CF-Connecting-IP(실제 접속 IP)별로 센다 (#44 리뷰)', async () => {
+    const email = newEmail();
+    await signup(await newGuest(), email).expect(201);
+    const from = (ip: string) =>
+      request(server())
+        .post('/auth/login')
+        .set('CF-Connecting-IP', ip)
+        .send({ email, password: 'wrong-password' });
+    for (let i = 0; i < 5; i++) await from('203.0.113.1').expect(401);
+    await from('203.0.113.1').expect(429);
+    // 다른 사람(다른 IP)은 내 실패 때문에 잠기지 않는다
+    await from('203.0.113.2').expect(401);
+  });
+
   it('5번 틀리면 맞는 비밀번호도 429', async () => {
     const email = newEmail();
     await signup(await newGuest(), email).expect(201);

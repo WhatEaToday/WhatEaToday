@@ -100,7 +100,10 @@ export class AuthController {
     const email = parseEmail(body);
     const p = field(body, 'password');
     const password = typeof p === 'string' && p.length <= 72 ? p : '';
-    const ip = rateLimitIp(req.ip);
+    // Render 앞에 Cloudflare가 있어 req.ip는 요청마다 바뀌는 Cloudflare IP다(2026-12-07 실서버 확인, #44 리뷰).
+    // Cloudflare가 실제 접속 IP를 넣는 CF-Connecting-IP를 쓴다. 클라이언트가 보낸 같은 헤더는 Cloudflare가 덮어써서 속일 수 없다
+    const cf = req.headers['cf-connecting-ip'];
+    const ip = rateLimitIp(typeof cf === 'string' ? cf : req.ip);
     const key = `${ip}|${email}`;
     if (this.limiter.isBlocked(key) || this.ipLimiter.isBlocked(ip)) {
       throw new HttpException(
