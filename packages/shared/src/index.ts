@@ -51,6 +51,13 @@ export interface Recipe {
   steps: string[];
 }
 
+/**
+ * 집에 늘 있다고 보는 기본 재료 (B7 추천 규칙). 부족으로 세지 않고, 점수에 넣지 않고, 장보기에 담지 않는다.
+ * 이 파일은 타입만 두므로 값 목록은 웹·서버가 각자 `{ 물: true, ... } satisfies Record<BasicIngredient, true>`로 적는다.
+ * 여기서 하나를 더하거나 빼면 양쪽 모두 타입 검사가 실패해서 같이 고치게 된다.
+ */
+export type BasicIngredient = '물' | '소금' | '후추' | '설탕' | '식용유' | '간장' | '참기름' | '참깨' | '식초' | '고춧가루';
+
 /** 추천 결과 한 건: 왜 추천됐는지(가진 재료, 모자란 재료)를 함께 준다 */
 export interface Recommendation {
   recipe: Pick<Recipe, 'id' | 'title' | 'imageUrl'>;
@@ -92,6 +99,39 @@ export interface ShoppingItemInput {
  */
 export interface GuestResponse {
   id: string;
+}
+
+/**
+ * 회원가입 요청 (`POST /auth/signup`). 지금 게스트(X-User-Id)에 붙여서 재료·장보기가 그대로 이어진다 (ADR-002).
+ * 이메일은 서버가 소문자로 바꿔 저장한다. 비밀번호 8~72자, 닉네임 1~20자
+ */
+export interface SignupInput {
+  email: string;
+  password: string;
+  nickname: string;
+}
+
+/** 로그인 요청 (`POST /auth/login`) */
+export interface LoginInput {
+  email: string;
+  password: string;
+}
+
+/** 현재 사용자 (`GET /auth/me`). 게스트면 email이 null */
+export interface AuthUser {
+  id: string;
+  email: string | null;
+  nickname: string;
+}
+
+/**
+ * 가입·로그인 응답. token을 브라우저에 저장하고 요청마다 `Authorization: Bearer <token>`으로 보낸다.
+ * 토큰이 있으면 X-User-Id는 보내지 않아도 된다. 30일 뒤 만료되면 401 → 다시 로그인
+ * 가입한 계정은 X-User-Id만으로는 401이다 (id를 알아도 남이 못 들어오게)
+ */
+export interface AuthResponse {
+  token: string;
+  user: AuthUser;
 }
 
 /**

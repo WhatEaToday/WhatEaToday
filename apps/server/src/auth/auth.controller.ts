@@ -1,0 +1,143 @@
+import {
+  BadRequestException,
+  Body,
+  ConflictException,
+  Controller,
+  Get,
+  HttpCode,
+  HttpException,
+  HttpStatus,
+  Post,
+  Req,
+  UnauthorizedException,
+} from '@nestjs/common';
+import type { AuthResponse, AuthUser } from '@whateatoday/shared';
+import type { Request } from 'express';
+import { PrismaService } from '../prisma/prisma.service.js';
+import { Public, UserId } from '../users/current-user.guard.js';
+import { LoginLimiter, rateLimitIp } from './login-limiter.js';
+import { hashPassword, verifyPassword } from './password.js';
+import { jwtSecret, signToken } from './token.js';
+
+// 응답에 passwordHash가 섞이지 않게 칸을 직접 고른다
+const PUBLIC_USER = { id: true, email: true, nickname: true } as const;
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+const bad = (message: string): never => {
+  throw new BadRequestException(message);
+};
+const field = (body: unknown, key: string): unknown =>
+  typeof body === 'object' && body !== null
+    ? (body as Record<string, unknown>)[key]
+    : undefined;
+
+// 휴대폰 키보드가 첫 글자를 대문자로 바꿔도 같은 계정이 되게 소문자로
+const parseEmail = (body: unknown) => {
+  const v = field(body, 'email');
+  const email = typeof v === 'string' ? v.trim().toLowerCase() : '';
+  if (email.length > 254 || !EMAIL.test(email))
+    bad('이메일 형식이 맞지 않아요');
+  return email;
+};
+const parsePassword = (body: unknown) => {
+  const v = field(body, 'password');
+  if (typeof v !== 'string' || v.length < 8 || v.length > 72)
+    bad('비밀번호는 8~72자로 보내 주세요');
+  return v as string;
+};
+
+/** 선택 로그인 (tasks.md B10, ADR-002). 리프레시 토큰·비밀번호 찾기는 넣지 않는다 */
+@Controller('auth')
+export class AuthController {
+  private readonly secret = jwtSecret();
+  private readonly limiter = new LoginLimiter(5);
+  private readonly ipLimiter = new LoginLimiter(100);
+  // 없는 이메일일 때도 같은 scrypt 계산을 해서, 응답 시간으로 가입 여부를 알 수 없게 한다
+  private readonly dummyHash = hashPassword('dummy-password-for-timing');
+
+  constructor(private readonly prisma: PrismaService) {}
+
+  private respond(user: AuthUser): AuthResponse {
+    return { token: signToken(user.id, this.secret), user };
+  }
+
+  /** 지금 게스트에 이메일·비밀번호를 붙인다: 새 사용자를 만들지 않아 재료·장보기가 그대로 이어진다 */
+  @Post('signup')
+  async signup(
+    @UserId() userId: string,
+    @Body() body: unknown,
+  ): Promise<AuthResponse> {
+    const email = parseEmail(body);
+    const password = parsePassword(body);
+    const n = field(body, 'nickname');
+    const nickname = typeof n === 'string' ? n.trim() : '';
+    if (nickname.length === 0 || nickname.length > 20)
+      bad('닉네임은 1~20자로 보내 주세요');
+
+    const passwordHash = await hashPassword(password);
+    try {
+      // passwordHash: null 조건: 가입 버튼을 두 번 눌러도 한 번만 바뀐다
+      const { count } = await this.prisma.user.updateMany({
+        where: { id: userId, passwordHash: null },
+        data: { email, passwordHash, nickname },
+      });
+      if (count === 0) throw new ConflictException('이미 가입한 계정이에요');
+    } catch (e) {
+      if ((e as { code?: string }).code === 'P2002')
+        throw new ConflictException('이미 가입된 이메일이에요');
+      throw e;
+    }
+    return this.respond({ id: userId, email, nickname });
+  }
+
+  @Public()
+  @Post('login')
+  @HttpCode(200)
+  async login(
+    @Req() req: Request,
+    @Body() body: unknown,
+  ): Promise<AuthResponse> {
+    const email = parseEmail(body);
+    const p = field(body, 'password');
+    const password = typeof p === 'string' && p.length <= 72 ? p : '';
+    const ip = rateLimitIp(req.ip);
+    const key = `${ip}|${email}`;
+    if (this.limiter.isBlocked(key) || this.ipLimiter.isBlocked(ip)) {
+      throw new HttpException(
+        '로그인 시도가 너무 많아요. 10분 뒤에 다시 해 주세요',
+        HttpStatus.TOO_MANY_REQUESTS,
+      );
+    }
+    // 확인(비동기) 전에 실패로 먼저 센다: 동시에 여러 번 보내 검사 사이를 빠져나가지 못하게. 성공하면 되돌린다
+    this.limiter.fail(key);
+    this.ipLimiter.fail(ip);
+
+    const user = await this.prisma.user.findUnique({
+      where: { email },
+      select: { ...PUBLIC_USER, passwordHash: true },
+    });
+    const checked = await verifyPassword(
+      password,
+      user?.passwordHash ?? (await this.dummyHash),
+    );
+    if (!user?.passwordHash || !checked) {
+      // 이메일이 없는지 비밀번호가 틀렸는지 알려 주지 않는다 (가입 여부 노출 방지)
+      throw new UnauthorizedException('이메일 또는 비밀번호가 맞지 않아요');
+    }
+    this.limiter.succeed(key);
+    this.ipLimiter.release(ip);
+    return this.respond({
+      id: user.id,
+      email: user.email,
+      nickname: user.nickname,
+    });
+  }
+
+  @Get('me')
+  async me(@UserId() userId: string): Promise<AuthUser> {
+    return this.prisma.user.findUniqueOrThrow({
+      where: { id: userId },
+      select: PUBLIC_USER,
+    });
+  }
+}

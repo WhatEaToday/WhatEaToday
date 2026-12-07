@@ -37,3 +37,28 @@ test('같은 재료가 두 줄이어도 한 번만 센다', () => {
   assert.deepEqual(res.almost[0].missing, ['대파']);
   assert.deepEqual(res.almost[0].have, ['계란']);
 });
+
+// 아래는 서버 추천(B7, #40)과 맞춘 규칙
+test('기본 재료(물·소금 등)는 세지 않는다', () => {
+  const res = recommend([item('계란')], [recipe('egg', ['계란', '물', '소금'])], '2026-12-01');
+  assert.deepEqual(res.readyNow.map((r) => [r.recipe.id, r.have, r.missing, r.score]), [['egg', ['계란'], [], 100]]);
+});
+
+test('가진 재료가 0개인 요리와 기본 재료뿐인 요리는 뺀다', () => {
+  const res = recommend([item('계란')], [recipe('none', ['김치']), recipe('basic', ['소금', '물'])], '2026-12-01');
+  assert.deepEqual([...res.readyNow, ...res.almost], []);
+});
+
+test('이미 지난 재료는 가산점이 없다 (0~3일 남은 것만 +20)', () => {
+  const fridge = [item('계란', '2026-11-30'), item('두부', '2026-12-01')];
+  const res = recommend(fridge, [recipe('egg', ['계란']), recipe('tofu', ['두부'])], '2026-12-01');
+  assert.deepEqual(res.readyNow.map((r) => [r.recipe.id, r.score, r.usesExpiringSoon]), [
+    ['tofu', 120, true],
+    ['egg', 100, false],
+  ]);
+});
+
+test('점수가 같으면 제목 순', () => {
+  const res = recommend([item('계란')], [recipe('나물', ['계란']), recipe('가지', ['계란'])], '2026-12-01');
+  assert.deepEqual(res.readyNow.map((r) => r.recipe.title), ['가지', '나물']);
+});

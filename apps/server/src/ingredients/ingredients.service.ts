@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import type { Ingredient } from '@whateatoday/shared';
 import type { Ingredient as IngredientRow } from '../generated/prisma/client.js';
+import { toStandardName } from '../ingredient-masters/alias-map.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import {
   type ParsedIngredientInput,
@@ -23,13 +24,8 @@ const notFound = () => new NotFoundException('재료를 찾을 수 없습니다'
 export class IngredientsService {
   constructor(private readonly prisma: PrismaService) {}
 
-  /** 별칭이면 표준 이름으로 (달걀 → 계란). 마스터에 없으면 그대로 (backend.md 재료 이름 정규화). */
-  private async normalize(name: string): Promise<string> {
-    const alias = await this.prisma.ingredientAlias.findUnique({
-      where: { alias: name },
-      select: { master: { select: { name: true } } },
-    });
-    return alias?.master.name ?? name;
+  private normalize(name: string): Promise<string> {
+    return toStandardName(this.prisma, name);
   }
 
   async list(userId: string): Promise<Ingredient[]> {

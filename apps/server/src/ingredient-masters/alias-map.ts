@@ -13,3 +13,15 @@ export async function loadAliasMap(prisma: PrismaClient): Promise<AliasMap> {
 /** 표준 이름으로. 마스터에 없으면 그대로 (backend.md 재료 이름 정규화) */
 export const normalizeName = (aliases: AliasMap, name: string) =>
   aliases.get(name)?.name ?? name;
+
+/** 이름 하나만 표준 이름으로 (달걀 → 계란). 냉장고 재료·장보기를 저장할 때 쓴다 */
+export async function toStandardName(
+  prisma: PrismaClient,
+  name: string,
+): Promise<string> {
+  const alias = await prisma.ingredientAlias.findUnique({
+    where: { alias: name },
+    select: { master: { select: { name: true } } },
+  });
+  return alias?.master.name ?? name;
+}

@@ -109,5 +109,5 @@ Vercel을 바꾸지 않고, 내 컴퓨터의 웹만 실제 서버(공용 Neon DB
 
 ## 나중에 할 일
 - 서버 CORS를 Vercel 주소만 허용하게 좁히기 (지금은 모두 허용)
-- 로그인을 붙이면 JWT 서명 키를 Render 환경변수에 추가
+- B10(로그인) 머지 전에 Render 환경변수에 `JWT_SECRET`(32자 이상 무작위)을 넣는다. 없으면 서버가 시작하지 않는다
 - 실제 서버 연결(F6) 때 Vercel 환경변수에 `VITE_USE_MOCK=false`, `VITE_API_URL`(Render 주소) 넣고 Redeploy (위 4단계). 그 전까지 배포 사이트는 가짜 데이터로 보이는 게 맞다
