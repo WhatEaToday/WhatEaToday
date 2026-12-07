@@ -33,10 +33,9 @@ describe('장보기 API (e2e, B9)', () => {
         title: '장보기 테스트 찌개',
         steps: ['끓인다'],
         ingredients: {
-          create: ['계란', '대파', '두부', '대파', '소금'].map((name) => ({
-            name,
-            amount: '1개',
-          })),
+          create: ['계란', '대파', '두부', '대파', '소금'].map(
+            (name, position) => ({ name, amount: '1개', position }),
+          ),
         },
       },
     });
@@ -143,6 +142,33 @@ describe('장보기 API (e2e, B9)', () => {
       .set(as)
       .expect(201);
     expect(again.body).toEqual([]);
+  });
+
+  it('산 것으로 체크된 재료는 다시 담으면 체크가 풀리고 응답에 원문 순서로 들어간다 (#43 리뷰)', async () => {
+    const as = await newGuest();
+    const first = await request(server())
+      .post(`/shopping-items/from-recipe/${recipeId}`)
+      .set(as)
+      .expect(201);
+    expect((first.body as Item[]).map((i) => i.name)).toEqual([
+      '계란',
+      '대파',
+      '두부',
+    ]);
+    const leek = (first.body as Item[]).find((i) => i.name === '대파')!;
+    await request(server())
+      .patch(`/shopping-items/${leek.id}`)
+      .set(as)
+      .send({ checked: true })
+      .expect(200);
+
+    const again = await request(server())
+      .post(`/shopping-items/from-recipe/${recipeId}`)
+      .set(as)
+      .expect(201);
+    expect(again.body).toEqual([
+      expect.objectContaining({ id: leek.id, name: '대파', checked: false }),
+    ]);
   });
 
   it('없는 레시피는 404', async () =>

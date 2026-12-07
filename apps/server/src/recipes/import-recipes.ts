@@ -109,21 +109,25 @@ export async function saveRecipes(
       amount,
       raw,
     }));
-    await prisma.$transaction(async (tx) => {
-      const saved = await tx.recipe.upsert({
-        where: { sourceId: r.sourceId },
-        update: data,
-        create: { sourceId: r.sourceId, ...data },
-      });
-      await tx.recipeIngredient.deleteMany({ where: { recipeId: saved.id } });
-      await tx.recipeIngredient.createMany({
-        data: ingredients.map((i, position) => ({
-          ...i,
-          position,
-          recipeId: saved.id,
-        })),
-      });
-    });
+    await prisma.$transaction(
+      async (tx) => {
+        const saved = await tx.recipe.upsert({
+          where: { sourceId: r.sourceId },
+          update: data,
+          create: { sourceId: r.sourceId, ...data },
+        });
+        await tx.recipeIngredient.deleteMany({ where: { recipeId: saved.id } });
+        await tx.recipeIngredient.createMany({
+          data: ingredients.map((i, position) => ({
+            ...i,
+            position,
+            recipeId: saved.id,
+          })),
+        });
+        // 원격 DB(Neon)는 트랜잭션 시작에 기본 대기 2초를 넘길 때가 있어 넉넉히 준다 (2026-12-07 시드 실패)
+      },
+      { maxWait: 10_000, timeout: 30_000 },
+    );
   }
 }
 

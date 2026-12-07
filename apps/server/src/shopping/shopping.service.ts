@@ -22,7 +22,8 @@ export class ShoppingService {
   async list(userId: string): Promise<ShoppingItem[]> {
     const rows = await this.prisma.shoppingItem.findMany({
       where: { userId },
-      orderBy: [{ checked: 'asc' }, { createdAt: 'asc' }],
+      // 한 번에 담은 재료는 createdAt이 같을 수 있어 id로 순서를 고정한다 (#43 리뷰)
+      orderBy: [{ checked: 'asc' }, { createdAt: 'asc' }, { id: 'asc' }],
     });
     return rows.map(toItem);
   }
@@ -61,7 +62,10 @@ export class ShoppingService {
     if (count === 0) throw notFound();
   }
 
-  /** 레시피에서 부족한 재료를 한 번에 담고, 새로 담은 것만 돌려준다 */
+  /**
+   * 레시피에서 부족한 재료를 한 번에 담고, 이번에 담긴 것만 원문 순서로 돌려준다.
+   * 산 것으로 체크된 채 목록에 남은 재료는 새로 만들지 않고 체크를 풀어 다시 살 것으로 돌린다 (#43 리뷰)
+   */
   async addMissing(userId: string, recipeId: string): Promise<ShoppingItem[]> {
     const [recipe, fridge, list] = await Promise.all([
       this.prisma.recipe.findUnique({
@@ -69,7 +73,7 @@ export class ShoppingService {
         select: {
           ingredients: {
             select: { name: true },
-            orderBy: { id: 'asc' },
+            orderBy: [{ position: 'asc' }, { id: 'asc' }],
           },
         },
       }),
@@ -79,20 +83,37 @@ export class ShoppingService {
       }),
       this.prisma.shoppingItem.findMany({
         where: { userId },
-        select: { name: true },
+        select: { name: true, checked: true },
       }),
     ]);
     if (!recipe) throw new NotFoundException('레시피를 찾을 수 없습니다');
     const names = pickMissing(
       recipe.ingredients.map((i) => i.name),
       new Set(fridge.map((i) => i.name)),
-      new Set(list.map((i) => i.name)),
+      new Set(list.filter((i) => !i.checked).map((i) => i.name)),
     );
-    // skipDuplicates: 같은 버튼을 두 번 빨리 눌러도 (userId, name) 유일 제약으로 한 번만 담긴다
-    const rows = await this.prisma.shoppingItem.createManyAndReturn({
-      data: names.map((name) => ({ userId, name, fromRecipeId: recipeId })),
-      skipDuplicates: true,
+    const checked = new Set(list.filter((i) => i.checked).map((i) => i.name));
+    const [reopened, created] = await Promise.all([
+      this.prisma.shoppingItem.updateManyAndReturn({
+        where: {
+          userId,
+          checked: true,
+          name: { in: names.filter((n) => checked.has(n)) },
+        },
+        data: { checked: false },
+      }),
+      // skipDuplicates: 같은 버튼을 두 번 빨리 눌러도 (userId, name) 유일 제약으로 한 번만 담긴다
+      this.prisma.shoppingItem.createManyAndReturn({
+        data: names
+          .filter((n) => !checked.has(n))
+          .map((name) => ({ userId, name, fromRecipeId: recipeId })),
+        skipDuplicates: true,
+      }),
+    ]);
+    const byName = new Map([...reopened, ...created].map((r) => [r.name, r]));
+    return names.flatMap((n) => {
+      const row = byName.get(n);
+      return row ? [toItem(row)] : [];
     });
-    return rows.map(toItem);
   }
 }
