@@ -33,7 +33,8 @@ export async function seedMasters(
         }
       }
     },
-    // shortcut: 한 줄씩 DB를 오가서 원격 DB(왕복 40ms)면 70개에 약 12초, 300개를 넘으면 30초를 넘길 수 있다. 그때 createMany 묶음으로 바꾼다
-    { timeout: 30_000 },
+    // shortcut: 한 줄씩 DB를 오가서 느리다. 한국 → Neon은 93개(별칭 포함 약 370번 왕복)에 30초를 넘겨 2분으로 늘렸다(2026-12-07).
+    // 가끔 돌리는 시드라 이걸로 충분하고, 2분도 넘기면 createMany 묶음으로 바꾼다
+    { timeout: 120_000, maxWait: 10_000 },
   );
 }
