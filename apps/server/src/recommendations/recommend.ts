@@ -1,4 +1,8 @@
-import type { Recommendation, RecommendResponse } from '@whateatoday/shared';
+import type {
+  BasicIngredient,
+  Recommendation,
+  RecommendResponse,
+} from '@whateatoday/shared';
 
 export interface FridgeItem {
   name: string;
@@ -13,21 +17,26 @@ export interface RecipeRow {
   ingredients: { name: string }[];
 }
 
-/** 집에 늘 있다고 보는 기본 재료. 부족으로 세지 않고 점수에도 넣지 않는다. 고추장·카레가루처럼 없을 수 있는 건 넣지 않는다 */
-export const BASIC_INGREDIENTS = new Set([
-  '물',
-  '소금',
-  '후추',
-  '설탕',
-  '식용유',
-  '간장',
-  '참기름',
-  '참깨',
-  '식초',
-  '고춧가루',
+// 목록은 packages/shared의 BasicIngredient가 기준: 하나를 더하거나 빼면 웹(basicIngredients.ts)과 여기 모두 타입 검사가 깨져 같이 고친다
+const BASIC = {
+  물: true,
+  소금: true,
+  후추: true,
+  설탕: true,
+  식용유: true,
+  간장: true,
+  참기름: true,
+  참깨: true,
+  식초: true,
+  고춧가루: true,
   // B11(2026-12-06): 한국 가정에 거의 늘 있어서 추가. 마늘은 사서 쓰는 채소라 넣지 않는다
-  '된장',
-]);
+  된장: true,
+} satisfies Record<BasicIngredient, true>;
+
+/** 집에 늘 있다고 보는 기본 재료. 부족으로 세지 않고 점수에도 넣지 않는다. 고추장·카레가루처럼 없을 수 있는 건 넣지 않는다 */
+export const BASIC_INGREDIENTS: ReadonlySet<string> = new Set(
+  Object.keys(BASIC),
+);
 
 const EXPIRING_DAYS = 3;
 const EXPIRING_BONUS = 20;
