@@ -36,6 +36,11 @@ export interface RecipeIngredient {
   name: string;
   /** "1/2개", "약간"처럼 사람이 읽는 분량 */
   amount: string;
+  /**
+   * 내가 가졌는지. `GET /recipes/:id` 응답에만 있다.
+   * 냉장고에 있거나 기본 재료(물·소금 등, 추천에서도 세지 않음)면 true. 같은 재료가 두 줄이면 둘 다 같은 값
+   */
+  have?: boolean;
 }
 
 export interface Recipe {
