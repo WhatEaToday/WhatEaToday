@@ -13,7 +13,7 @@ import { PrismaService } from '../prisma/prisma.service.js';
 type RequestWithUser = Request & { userId?: string };
 
 const IS_PUBLIC = 'isPublic';
-/** 게스트 ID 없이 부를 수 있는 API에 붙인다 (예: /health, 게스트 발급). */
+/** 게스트 ID 없이 부를 수 있는 API에 붙인다 (예: 게스트 발급). */
 export const Public = () => SetMetadata(IS_PUBLIC, true);
 
 /** 사용자 ID가 없으면 거절한다. undefined를 Prisma where에 넘기면 조건이 빠져 모든 사용자 데이터가 잡힌다. */
