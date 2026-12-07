@@ -54,7 +54,7 @@ export class AuthController {
   private readonly limiter = new LoginLimiter(5);
   private readonly ipLimiter = new LoginLimiter(100);
   // IP와 상관없이 이메일 하나당 상한: IP를 속이는 길이 생겨도 비밀번호 맞히기가 여기서 막힌다.
-  // 넉넉히 잡아 남이 일부러 틀려 내 계정을 잠그기도 어렵게 한다
+  // 단 이미 틀린 IP에만 건다(아래 login): 남이 일부러 틀려 내 계정을 잠그지 못하게
   private readonly emailLimiter = new LoginLimiter(20);
   // 없는 이메일일 때도 같은 scrypt 계산을 해서, 응답 시간으로 가입 여부를 알 수 없게 한다
   private readonly dummyHash = hashPassword('dummy-password-for-timing');
@@ -113,7 +113,9 @@ export class AuthController {
     if (
       this.limiter.isBlocked(key) ||
       this.ipLimiter.isBlocked(ip) ||
-      this.emailLimiter.isBlocked(email)
+      // 이메일 상한은 이 IP에서 이 이메일로 이미 틀린 적이 있을 때만 건다: 남이 다른 곳에서 20번 틀려도
+      // 처음 오는 본인(새 IP)은 맞는 비밀번호로 들어온다. 공격자는 20번 뒤엔 새 IP마다 1번밖에 못 한다
+      (this.emailLimiter.isBlocked(email) && this.limiter.hasFailed(key))
     ) {
       throw new HttpException(
         '로그인 시도가 너무 많아요. 10분 뒤에 다시 해 주세요',

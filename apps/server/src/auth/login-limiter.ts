@@ -47,6 +47,12 @@ export class LoginLimiter {
     return f.count >= this.maxFails;
   }
 
+  /** 10분 안에 이 키로 한 번이라도 틀린 적이 있는지 */
+  hasFailed(key: string, now = Date.now()): boolean {
+    const f = this.fails.get(key);
+    return !!f && f.count > 0 && now - f.since <= WINDOW_MS;
+  }
+
   fail(key: string, now = Date.now()): void {
     const f = this.fails.get(key);
     if (f && now - f.since <= WINDOW_MS) {

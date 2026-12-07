@@ -119,7 +119,7 @@ describe('로그인 API (e2e, B10)', () => {
     await from('203.0.113.2').expect(401);
   });
 
-  it('IP를 바꿔 가며 틀려도 이메일 하나당 20번에서 막고, IP 모양이 아닌 헤더는 무시한다 (보안 검토)', async () => {
+  it('IP를 바꿔 가며 틀려도 이메일 하나당 20번에서 막되, 본인은 잠기지 않는다 (보안 검토)', async () => {
     const email = newEmail();
     await signup(await newGuest(), email).expect(201);
     const from = (ip: string) =>
@@ -128,9 +128,27 @@ describe('로그인 API (e2e, B10)', () => {
         .set('CF-Connecting-IP', ip)
         .send({ email, password: 'wrong-password' });
     for (let i = 1; i <= 20; i++) await from(`198.51.100.${i}`).expect(401);
-    await from('198.51.100.99').expect(429);
-    // IP 모양이 아니면 그 값으로 키를 만들지 않는다 (메모리 키우기 방지): 그래도 이메일 상한에 걸린다
-    await from('x'.repeat(5000)).expect(429);
+    // 이미 틀린 IP는 이메일 상한(20)에 걸린다
+    await from('198.51.100.1').expect(429);
+    // 처음 오는 IP의 본인은 맞는 비밀번호로 들어온다 (남이 일부러 틀려 내 계정을 잠그지 못함)
+    await request(server())
+      .post('/auth/login')
+      .set('CF-Connecting-IP', '192.0.2.10')
+      .send({ email, password: 'password123' })
+      .expect(200);
+  });
+
+  it('IP 모양이 아닌 CF-Connecting-IP는 무시한다 (메모리 키우기 방지, 보안 검토)', async () => {
+    const email = newEmail();
+    await signup(await newGuest(), email).expect(201);
+    const junk = (n: number) =>
+      request(server())
+        .post('/auth/login')
+        .set('CF-Connecting-IP', 'x'.repeat(5000 + n))
+        .send({ email, password: 'wrong-password' });
+    // 값이 매번 달라도 무시되고 같은 실제 IP로 세서 5번 뒤 막힌다
+    for (let i = 0; i < 5; i++) await junk(i).expect(401);
+    await junk(9).expect(429);
   });
 
   it('5번 틀리면 맞는 비밀번호도 429', async () => {
