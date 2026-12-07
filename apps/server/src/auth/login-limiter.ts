@@ -1,6 +1,18 @@
-import { isIPv6 } from 'node:net';
+import type { Request } from 'express';
+import { isIP, isIPv6 } from 'node:net';
 
 const WINDOW_MS = 10 * 60 * 1000;
+
+/**
+ * 요청한 사람의 실제 IP (횟수 제한 키).
+ * Render 앞에 Cloudflare가 있어 req.ip는 요청마다 바뀌는 Cloudflare IP다(2026-12-07 실서버 확인, #44 리뷰).
+ * Cloudflare가 실제 접속 IP를 넣는 CF-Connecting-IP를 쓴다. 클라이언트가 같은 헤더를 보내도 Cloudflare가 덮어쓴다.
+ * IP 모양일 때만 쓴다: 아무 긴 문자열을 넣어 기록 메모리를 키우지 못하게
+ */
+export function clientIp(req: Request): string {
+  const cf = req.headers['cf-connecting-ip'];
+  return rateLimitIp(typeof cf === 'string' && isIP(cf) ? cf : req.ip);
+}
 
 /**
  * 제한에 쓸 IP. IPv6는 한 집·한 회선이 /64를 통째로 받아 주소를 바꿔 가며 제한을 피할 수 있어서 앞 4묶음(/64)만 쓴다.
