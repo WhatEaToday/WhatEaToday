@@ -6,7 +6,7 @@ const WINDOW_MS = 10 * 60 * 1000;
 /**
  * 요청한 사람의 실제 IP (횟수 제한 키).
  * Render 앞에 Cloudflare가 있어 req.ip는 요청마다 바뀌는 Cloudflare IP다(2026-12-07 실서버 확인, #44 리뷰).
- * Cloudflare가 실제 접속 IP를 넣는 CF-Connecting-IP를 쓴다. 클라이언트가 같은 헤더를 보내도 Cloudflare가 덮어쓴다.
+ * Cloudflare가 실제 접속 IP를 넣는 CF-Connecting-IP를 쓴다. 클라이언트가 이 헤더를 직접 넣으면 Cloudflare가 403으로 막는다(2026-12-07 실서버 확인).
  * IP 모양일 때만 쓴다: 아무 긴 문자열을 넣어 기록 메모리를 키우지 못하게
  */
 export function clientIp(req: Request): string {
