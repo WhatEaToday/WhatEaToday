@@ -18,7 +18,9 @@ export function Page({ title, right, back, small, children }: Props) {
   const navigate = useNavigate();
   const backButton = back ? (
     <button type="button" className={styles.back} onClick={() => navigate(-1)} aria-label="뒤로 가기">
-      ‹
+      <svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+        <path d="M18.5 5 9.5 14l9 9" />
+      </svg>
     </button>
   ) : null;
   if (small) {

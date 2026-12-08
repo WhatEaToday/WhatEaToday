@@ -5,7 +5,7 @@ import { IngredientForm } from '../components/fridge/IngredientForm';
 import { Page } from '../components/layout/Page';
 import { Loading } from '../components/ui';
 import { todayString } from '../lib/expiry';
-import { addDays, josa } from '../lib/fridge';
+import { addDays, josa, shelfLabel } from '../lib/fridge';
 import styles from './Ingredient.module.css';
 
 const FREQUENT = ['계란', '두부', '양파', '김치', '밥'];
@@ -66,7 +66,10 @@ export default function IngredientAddPage() {
             <span className={styles.avatar} aria-hidden>
               {name.slice(0, 1)}
             </span>
-            <p className={styles.pickedName}>{name}</p>
+            <div className={styles.pickedText}>
+              <p className={styles.pickedName}>{name}</p>
+              {shelfDays ? <p className={styles.muted}>보통 {shelfLabel(shelfDays)} 보관 · 아래를 미리 채웠어요</p> : null}
+            </div>
             <button type="button" className={styles.textButton} onClick={() => setName(null)}>
               바꾸기
             </button>
@@ -139,9 +142,13 @@ export default function IngredientAddPage() {
                     <span className={styles.resultName}>
                       <Highlight text={alias ?? m.name} q={query} />
                     </span>
-                    <span className={styles.muted}>{alias ? `‘${m.name}’ 이름으로 저장돼요` : m.category}</span>
+                    <span className={styles.muted}>
+                      {alias ? `‘${m.name}’${josa(m.name, '으로', '로')} 저장돼요` : m.shelfDays ? `${m.category} · 보통 ${shelfLabel(m.shelfDays)} 보관` : m.category}
+                    </span>
                   </span>
-                  <span aria-hidden>›</span>
+                  <svg className={styles.chevron} width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.67" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                    <path d="m7.5 4 6 6-6 6" />
+                  </svg>
                 </button>
               </li>
             );
@@ -160,7 +167,7 @@ export default function IngredientAddPage() {
       ) : null}
 
       <h2 className={styles.sectionLabel}>자주 넣는 재료</h2>
-      <div className={styles.chips}>
+      <div className={`${styles.chips} ${styles.scrollRow}`}>
         {FREQUENT.map((n) => (
           <button key={n} type="button" className={styles.chip} onClick={() => setName(n)}>
             {n}

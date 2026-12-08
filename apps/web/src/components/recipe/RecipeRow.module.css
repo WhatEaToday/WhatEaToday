@@ -14,12 +14,11 @@ li:last-child > .row {
 .row:active {
   opacity: 0.6;
 }
-/* 요리 사진. 사진이 없으면 첫 글자 */
+/* 요리 사진: 모서리 각지게 (피그마). 사진이 없으면 첫 글자 */
 .dish {
   flex: none;
   width: 64px;
   height: 64px;
-  border-radius: var(--radius-lg);
   object-fit: cover;
   background: var(--color-surface);
   display: inline-flex;

@@ -1,7 +1,7 @@
 import type { IngredientInput, StorageType } from '@whateatoday/shared';
 import { useState, type ReactNode } from 'react';
 import { todayString } from '../../lib/expiry';
-import { addDays, monthDay, STORAGE_ICON, STORAGES } from '../../lib/fridge';
+import { addDays, monthDay, STORAGE_ICON, STORAGES, shelfLabel } from '../../lib/fridge';
 import { Button, ExpiryBadge } from '../ui';
 import styles from './IngredientForm.module.css';
 
@@ -24,12 +24,14 @@ type Props = {
   onSubmit: (values: IngredientValues) => void;
   /** 위쪽에 들어갈 것 (고른 재료 카드 등) */
   children?: ReactNode;
+  /** 입력 칸 아래에 들어갈 것 (재료 수정의 추천 요리) */
+  after?: ReactNode;
   /** 냉장 기준 보통 보관 일수. 있으면 냉장일 때 "보통 N일 보관해요" 안내 */
   shelfDays?: number | null;
 };
 
 /** 재료 추가·수정 공통 입력: 수량·단위, 보관 위치, 유통기한 (피그마 재료 추가 · 고른 뒤 / 재료 수정) */
-export function IngredientForm({ initial, submitLabel, saving, error, onSubmit, children, shelfDays }: Props) {
+export function IngredientForm({ initial, submitLabel, saving, error, onSubmit, children, after, shelfDays }: Props) {
   const [v, setV] = useState(initial);
   const today = todayString();
   const set = (patch: Partial<IngredientValues>) => setV((prev) => ({ ...prev, ...patch }));
@@ -119,7 +121,7 @@ export function IngredientForm({ initial, submitLabel, saving, error, onSubmit, 
             <span className={styles.dateNow}>모름</span>
           )}
         </div>
-        {shelfDays && v.storage === 'FRIDGE' ? <p className={styles.hint}>냉장에서 보통 {shelfDays}일 보관해요</p> : null}
+        {shelfDays && v.storage === 'FRIDGE' ? <p className={styles.hint}>냉장에서 보통 {shelfLabel(shelfDays)} 보관해요</p> : null}
         <div className={styles.chips}>
           {QUICK.map((q) => {
             const date = addDays(today, q.days);
@@ -148,6 +150,8 @@ export function IngredientForm({ initial, submitLabel, saving, error, onSubmit, 
           </label>
         </div>
       </section>
+
+      {after}
 
       <div className={styles.bottom}>
         {error ? (

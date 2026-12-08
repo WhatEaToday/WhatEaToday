@@ -51,11 +51,12 @@
   --size-button: 52px;
   --size-input: 48px;
   --size-touch: 44px; /* 손가락으로 누를 수 있는 최소 크기 */
-  --size-tab-bar: 48px; /* 윗줄 1px을 더해 피그마와 같은 49 */
+  --size-header-button: 48px; /* 상단 바 뒤로·지우기 버튼 (피그마 Header) */
+  --size-tab-bar: 63px; /* 윗줄 1px을 더해 피그마와 같은 64. 누르기 쉽게 49에서 키움 */
 
   /* 화면 폭: 휴대폰 기준으로 디자인하고, 넓은 화면에서는 가운데에 이 폭으로 보여 준다 */
   --app-max-width: 480px;
 
-  /* 글씨체: Noto Sans KR (피그마와 같음). index.html에서 400·500·700 굵기를 불러온다 */
-  --font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  /* 글씨체: Pretendard (피그마와 같음). index.html에서 불러온다 */
+  --font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
 }

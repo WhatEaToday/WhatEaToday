@@ -57,3 +57,16 @@ export function josa(word: string, withFinal: string, withoutFinal: string): str
   if (code < 0 || code > 11171) return withoutFinal; // 한글이 아니면 받침 없는 쪽
   return code % 28 === 0 ? withoutFinal : withFinal;
 }
+
+/** 냉장고 알림 제목: 곧 상하는 재료 중 가장 늦은 날 기준. '이틀 안에 상해요' (피그마) */
+export function soonTitle(soon: Ingredient[], today?: string): string {
+  const days = Math.max(0, ...soon.map((i) => (i.expiryDate ? daysUntil(i.expiryDate, today) : 0)));
+  return `${['오늘', '하루', '이틀'][days] ?? `${days}일`} 안에 상해요`;
+}
+
+/** 보통 보관 기간: 7 → '1주', 30 → '한 달', 5 → '5일' (재료 검색·고른 뒤 안내) */
+export function shelfLabel(days: number): string {
+  if (days % 30 === 0) return days === 30 ? '한 달' : `${days / 30}달`;
+  if (days % 7 === 0) return `${days / 7}주`;
+  return `${days}일`;
+}

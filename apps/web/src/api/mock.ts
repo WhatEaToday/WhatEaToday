@@ -4,6 +4,7 @@
  * 데이터는 메모리에만 있어서 앱을 다시 켜면 처음 상태로 돌아간다.
  */
 import type {
+  AuthUser,
   Ingredient,
   IngredientInput,
   IngredientMaster,
@@ -16,6 +17,7 @@ import type {
 import { isBasicIngredient } from '../lib/basicIngredients.ts';
 import { daysUntil, todayString } from '../lib/expiry.ts';
 import type { Api } from './client';
+import { ApiError } from './http.ts';
 
 /** 오늘 + days일을 '2026-12-05' 형식으로 (기기 날짜 기준이라 한국 시간 새벽에도 하루 밀리지 않음) */
 const dayFromToday = (days: number) => {
@@ -35,11 +37,12 @@ let ingredients: Ingredient[] = [
   { id: '5', name: '두부', quantity: 1, unit: '모', storage: 'FRIDGE', expiryDate: dayFromToday(5), createdAt: dayFromToday(-1) },
 ];
 
+// 사진: 식품안전나라 레시피 사진(서버 데이터와 같은 곳). 계란찜은 사진 없는 경우를 보려고 비워 둔다
 const recipes: Recipe[] = [
   {
     id: 'r1',
     title: '김치볶음밥',
-    imageUrl: null,
+    imageUrl: 'https://www.foodsafetykorea.go.kr/uploadimg/cook/10_00215_2.png',
     ingredients: [
       { name: '김치', amount: '1컵' },
       { name: '밥', amount: '1공기' },
@@ -64,7 +67,7 @@ const recipes: Recipe[] = [
   {
     id: 'r3',
     title: '김치찌개',
-    imageUrl: null,
+    imageUrl: 'https://www.foodsafetykorea.go.kr/uploadimg/20230306/20230306022845_1678080525384.jpg',
     ingredients: [
       { name: '김치', amount: '2컵' },
       { name: '두부', amount: '1/2모' },
@@ -78,7 +81,7 @@ const recipes: Recipe[] = [
   {
     id: 'r4',
     title: '두부조림',
-    imageUrl: null,
+    imageUrl: 'https://www.foodsafetykorea.go.kr/uploadimg/cook/10_00652_2.png',
     ingredients: [
       { name: '두부', amount: '1모' },
       { name: '양파', amount: '1/2개' },
@@ -90,7 +93,7 @@ const recipes: Recipe[] = [
   {
     id: 'r5',
     title: '된장찌개',
-    imageUrl: null,
+    imageUrl: 'https://www.foodsafetykorea.go.kr/uploadimg/cook/10_00137_2.png',
     ingredients: [
       { name: '된장', amount: '2큰술' },
       { name: '애호박', amount: '1/3개' },
@@ -112,6 +115,12 @@ const masters: IngredientMaster[] = [
   { id: 'm7', name: '밥', category: '곡류', shelfDays: 2, aliases: ['쌀밥', '공기밥'] },
   { id: 'm8', name: '감자', category: '채소', shelfDays: 30, aliases: [] },
 ];
+
+// 로그인 화면용 가짜 계정. 재료·장보기는 사람별로 나누지 않는다
+const guest: AuthUser = { id: 'guest', email: null, nickname: '게스트' };
+const accounts = [{ user: { id: 'u1', email: 'test@example.com', nickname: '테스트' }, password: 'test1234' }];
+let me = guest;
+const findAccount = (email: string) => accounts.find((a) => a.user.email === email.trim().toLowerCase());
 
 let shopping: ShoppingItem[] = [{ id: 's1', name: '우유', checked: false, fromRecipeId: null }];
 
@@ -160,8 +169,6 @@ const ok = <T>(value: T): Promise<T> => Promise.resolve(structuredClone(value));
 const notFound = (what: string) => Promise.reject(new Error(`${what}을(를) 찾을 수 없어요`));
 
 export const mockApi: Api = {
-  health: () => ok({ status: 'ok' }),
-
   getIngredients: () =>
     ok([...ingredients].sort((a, b) => (a.expiryDate ?? '9999').localeCompare(b.expiryDate ?? '9999'))),
   addIngredient: (input: IngredientInput) => {
@@ -186,11 +193,22 @@ export const mockApi: Api = {
   getRecommendations: () => ok(recommend(ingredients, recipes)),
   getRecipe: (id) => {
     const recipe = recipes.find((r) => r.id === id);
-    return recipe ? ok(recipe) : notFound('레시피');
+    if (!recipe) return notFound('레시피');
+    const owned = new Set(ingredients.map((i) => i.name));
+    return ok({
+      ...recipe,
+      ingredients: recipe.ingredients.map((i) => ({ ...i, have: owned.has(i.name) || isBasicIngredient(i.name) })),
+    });
   },
 
   getShoppingItems: () => ok(shopping),
+  // 이미 있으면 새로 만들지 않고, 산 것으로 체크돼 있었으면 푼다 (서버 shopping.service.ts와 같은 규칙)
   addShoppingItem: (input: ShoppingItemInput) => {
+    const existing = shopping.find((i) => i.name === input.name);
+    if (existing) {
+      existing.checked = false;
+      return ok(existing);
+    }
     const item: ShoppingItem = { id: newId(), name: input.name, checked: false, fromRecipeId: null };
     shopping.push(item);
     return ok(item);
@@ -208,14 +226,35 @@ export const mockApi: Api = {
   addMissingToShopping: (recipeId) => {
     const recipe = recipes.find((r) => r.id === recipeId);
     if (!recipe) return notFound('레시피');
-    const skip = new Set([...ingredients, ...shopping].map((i) => i.name));
+    const skip = new Set([...ingredients, ...shopping.filter((i) => !i.checked)].map((i) => i.name));
     const added: ShoppingItem[] = [];
     for (const { name } of recipe.ingredients) {
       if (skip.has(name) || isBasicIngredient(name)) continue; // 기본 재료(소금 등)는 담지 않는다
       skip.add(name); // 같은 재료가 두 줄이어도 한 번만 담는다
-      added.push({ id: newId(), name, checked: false, fromRecipeId: recipeId });
+      let item = shopping.find((i) => i.name === name); // 산 것으로 체크된 재료
+      if (item) item.checked = false;
+      else shopping.push((item = { id: newId(), name, checked: false, fromRecipeId: recipeId }));
+      added.push(item);
     }
-    shopping.push(...added);
     return ok(added);
+  },
+
+  getMe: () => ok(me),
+  signup: ({ email, password, nickname }) => {
+    if (findAccount(email)) return Promise.reject(new ApiError(409, '이미 가입된 이메일이에요'));
+    const user = { id: newId(), email: email.trim().toLowerCase(), nickname: nickname.trim() };
+    accounts.push({ user, password });
+    me = user;
+    return ok<AuthUser>(user);
+  },
+  login: ({ email, password }) => {
+    const account = findAccount(email);
+    if (account?.password !== password) return Promise.reject(new ApiError(401, '이메일 또는 비밀번호가 맞지 않아요'));
+    me = account.user;
+    return ok<AuthUser>(me);
+  },
+  logout: () => {
+    me = guest;
+    return ok(undefined);
   },
 };
