@@ -1,19 +1,18 @@
 import { useParams } from 'react-router';
-import { useAddMissingToShopping, useIngredients, useRecipe } from '../api/hooks';
+import { useAddMissingToShopping, useRecipe } from '../api/hooks';
 import checkIcon from '../assets/icons/check.svg';
 import { Page } from '../components/layout/Page';
-import { Badge, Button, ErrorState, Loading } from '../components/ui';
+import { Button, ErrorState, Loading, StatusIcon } from '../components/ui';
 import styles from './RecipeDetail.module.css';
 
 // 레시피 상세 (F4). 모양은 피그마 페이지 2 재료 수정(71:195)의 요약·아래 고정 버튼, 내 냉장고 목록 줄(70:175)을 따른다.
 export default function RecipeDetailPage() {
   const { id = '' } = useParams();
   const recipe = useRecipe(id);
-  const fridge = useIngredients();
   const addMissing = useAddMissingToShopping();
 
-  if (recipe.isPending || fridge.isPending) return <Loading message="레시피를 불러오는 중" />;
-  if (recipe.isError || fridge.isError) {
+  if (recipe.isPending) return <Loading message="레시피를 불러오는 중" />;
+  if (recipe.isError) {
     return (
       <Page title="레시피" back>
         <ErrorState
@@ -21,15 +20,12 @@ export default function RecipeDetailPage() {
           description="없는 레시피일 수 있어요. 목록에서 다시 골라 주세요"
           onRetry={() => {
             recipe.refetch();
-            fridge.refetch();
           }}
         />
       </Page>
     );
   }
 
-  // 배지에서 "있음"과 "기본 재료"를 나눌 때만 쓴다. 부족한지는 서버가 주는 have로 정한다 (기본 재료도 have, #42)
-  const owned = new Set(fridge.data.map((i) => i.name));
   const { title, imageUrl, ingredients, steps } = recipe.data;
   // 같은 재료가 두 줄일 수 있어서(국물용·고명용 대파) 이름으로 한 번만 센다
   const missingCount = new Set(ingredients.filter((i) => !i.have).map((i) => i.name)).size;
@@ -58,7 +54,6 @@ export default function RecipeDetailPage() {
       <h2 className={styles.head}>재료</h2>
       <ul className={styles.list}>
         {ingredients.map((item, i) => {
-          const basic = item.have && !owned.has(item.name);
           return (
             <li key={i} className={styles.row}>
               <span className={styles.avatar} aria-hidden>
@@ -68,11 +63,8 @@ export default function RecipeDetailPage() {
                 <span className={styles.name}>{item.name}</span>
                 <span className={styles.amount}>{item.amount}</span>
               </span>
-              {basic ? (
-                <Badge tone="neutral">기본 재료</Badge>
-              ) : (
-                <Badge tone={item.have ? 'success' : 'danger'}>{item.have ? '있음' : '없음'}</Badge>
-              )}
+              {/* 있으면 ✓, 없으면 ✗ (피그마). 기본 재료(소금 등)도 서버가 have로 주므로 ✓ (#42) */}
+              <StatusIcon status={item.have ? 'have' : 'missing'} />
             </li>
           );
         })}
