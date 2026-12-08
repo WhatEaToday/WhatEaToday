@@ -26,3 +26,13 @@ export const useSetShoppingItemChecked = () =>
   useMutation({ mutationFn: ({ id, checked }: { id: string; checked: boolean }) => api.setShoppingItemChecked(id, checked) });
 export const useDeleteShoppingItem = () => useMutation({ mutationFn: api.deleteShoppingItem });
 export const useAddMissingToShopping = () => useMutation({ mutationFn: api.addMissingToShopping });
+
+/**
+ * 로그인 (A9). 토큰 저장·캐시 비우기는 안에서 하므로 화면은 부르기만 하면 된다.
+ * - 로그인했는지: useMe().data?.email 이 있으면 로그인, null이면 게스트
+ * - 실패 이유: error instanceof ApiError(http.ts)면 error.status(401 틀림, 409 이메일 중복, 429 잠김)와 error.message
+ */
+export const useMe = () => useQuery({ queryKey: ['me'], queryFn: api.getMe });
+export const useSignup = () => useMutation({ mutationFn: api.signup });
+export const useLogin = () => useMutation({ mutationFn: api.login });
+export const useLogout = () => useMutation({ mutationFn: api.logout });

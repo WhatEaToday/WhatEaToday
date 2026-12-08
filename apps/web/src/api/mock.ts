@@ -4,6 +4,7 @@
  * 데이터는 메모리에만 있어서 앱을 다시 켜면 처음 상태로 돌아간다.
  */
 import type {
+  AuthUser,
   Ingredient,
   IngredientInput,
   IngredientMaster,
@@ -16,6 +17,7 @@ import type {
 import { isBasicIngredient } from '../lib/basicIngredients.ts';
 import { daysUntil, todayString } from '../lib/expiry.ts';
 import type { Api } from './client';
+import { ApiError } from './http.ts';
 
 /** 오늘 + days일을 '2026-12-05' 형식으로 (기기 날짜 기준이라 한국 시간 새벽에도 하루 밀리지 않음) */
 const dayFromToday = (days: number) => {
@@ -112,6 +114,12 @@ const masters: IngredientMaster[] = [
   { id: 'm7', name: '밥', category: '곡류', shelfDays: 2, aliases: ['쌀밥', '공기밥'] },
   { id: 'm8', name: '감자', category: '채소', shelfDays: 30, aliases: [] },
 ];
+
+// 로그인 화면용 가짜 계정. 재료·장보기는 사람별로 나누지 않는다
+const guest: AuthUser = { id: 'guest', email: null, nickname: '게스트' };
+const accounts = [{ user: { id: 'u1', email: 'test@example.com', nickname: '테스트' }, password: 'test1234' }];
+let me = guest;
+const findAccount = (email: string) => accounts.find((a) => a.user.email === email.trim().toLowerCase());
 
 let shopping: ShoppingItem[] = [{ id: 's1', name: '우유', checked: false, fromRecipeId: null }];
 
@@ -217,5 +225,24 @@ export const mockApi: Api = {
     }
     shopping.push(...added);
     return ok(added);
+  },
+
+  getMe: () => ok(me),
+  signup: ({ email, password, nickname }) => {
+    if (findAccount(email)) return Promise.reject(new ApiError(409, '이미 가입된 이메일이에요'));
+    const user = { id: newId(), email: email.trim().toLowerCase(), nickname: nickname.trim() };
+    accounts.push({ user, password });
+    me = user;
+    return ok<AuthUser>(user);
+  },
+  login: ({ email, password }) => {
+    const account = findAccount(email);
+    if (account?.password !== password) return Promise.reject(new ApiError(401, '이메일 또는 비밀번호가 맞지 않아요'));
+    me = account.user;
+    return ok<AuthUser>(me);
+  },
+  logout: () => {
+    me = guest;
+    return ok(undefined);
   },
 };
