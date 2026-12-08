@@ -28,6 +28,34 @@
 .hero > * {
   position: relative;
 }
+/* 요리 사진이 있으면 사진을 꽉 채우고 위·아래를 어둡게 해서 글자를 읽히게 한다 (피그마 홈 70:5, 높이 460) */
+.photo {
+  display: flex;
+  flex-direction: column;
+  min-height: 460px;
+  background-color: var(--color-text);
+  background-position: center;
+  background-size: cover;
+}
+.photo::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    rgb(15 23 18 / 0.45) 0%,
+    rgb(15 23 18 / 0) 22%,
+    rgb(15 23 18 / 0) 45%,
+    rgb(15 23 18 / 0.86) 100%
+  );
+}
+.photo .watermark {
+  display: none;
+}
+.photo .heroBody {
+  margin-top: auto;
+  padding-top: var(--space-lg);
+}
+
 .watermark {
   position: absolute;
   top: 24px;
