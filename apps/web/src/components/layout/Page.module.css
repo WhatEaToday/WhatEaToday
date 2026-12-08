@@ -1,15 +1,19 @@
 .page {
   padding: var(--space-sm) var(--space-md) var(--space-lg);
   /* 노치·상태바 영역 (사파리에서 홈 화면에 추가했을 때) */
-  padding-top: max(var(--space-sm), env(safe-area-inset-top));
+  padding-top: max(var(--space-md), env(safe-area-inset-top)); /* 제목 줄 위 16 (피그마) */
 }
 .header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-sm);
-  min-height: 56px;
-  margin-bottom: var(--space-sm);
+  margin-bottom: var(--space-md); /* 제목 줄 아래 16 (피그마) */
+}
+/* 제목 줄 바로 다음 내용의 위 여백은 없앤다. 간격은 위의 16 하나로 맞춘다 */
+.header + *,
+.header + * > :first-child {
+  margin-top: 0;
 }
 .title {
   font-size: var(--font-heading);
@@ -36,7 +40,7 @@
   grid-template-columns: var(--size-header-button) 1fr var(--size-header-button);
   align-items: center;
   min-height: 52px;
-  margin-bottom: var(--space-sm);
+  margin-bottom: var(--space-md);
 }
 .smallTitle {
   text-align: center;

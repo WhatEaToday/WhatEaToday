@@ -1,12 +1,11 @@
 .page {
-  padding: max(var(--space-sm), env(safe-area-inset-top)) var(--space-md) var(--space-lg);
+  padding: max(var(--space-md), env(safe-area-inset-top)) var(--space-md) var(--space-lg);
 }
 
 .header {
   display: flex;
   align-items: center;
   gap: var(--space-sm);
-  min-height: 52px;
 }
 .header img {
   border-radius: 9px;
@@ -19,8 +18,8 @@
 
 /* 오늘의 추천: 화면 끝까지 닿는 초록 판 (사진이 없을 때 모양) */
 .hero {
-  margin: calc(-1 * max(var(--space-sm), env(safe-area-inset-top))) calc(-1 * var(--space-md)) 0;
-  padding: max(var(--space-sm), env(safe-area-inset-top)) var(--space-md) var(--space-lg);
+  margin: calc(-1 * max(var(--space-md), env(safe-area-inset-top))) calc(-1 * var(--space-md)) 0;
+  padding: max(var(--space-md), env(safe-area-inset-top)) var(--space-md) var(--space-lg);
   position: relative;
   overflow: hidden;
   background: var(--color-primary-strong);

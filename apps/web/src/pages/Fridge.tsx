@@ -30,7 +30,7 @@ export default function FridgePage() {
   if (!data) return <ErrorState onRetry={() => refetch()} />;
 
   const header = (
-    <header className={styles.header}>
+    <header>
       <h1 className={styles.title}>내 냉장고</h1>
       <p className={styles.sub}>
         재료 {data.length}개 · 오늘 {monthDay(todayString())}
