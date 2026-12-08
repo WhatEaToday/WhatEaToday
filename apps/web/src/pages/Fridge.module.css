@@ -165,24 +165,22 @@
   color: var(--color-text-muted);
 }
 
+/* 오른쪽 아래 + 버튼 (피그마 60×60, 모서리 16). 넓은 화면에서도 앱 폭 안쪽 오른쪽에 붙는다 */
 .fab {
   position: fixed;
-  left: 50%;
+  right: max(var(--space-md), calc(50% - var(--app-max-width) / 2 + var(--space-md)));
   bottom: calc(var(--size-tab-bar) + env(safe-area-inset-bottom) + var(--space-md));
-  transform: translateX(-50%);
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  height: var(--size-button);
-  padding: 0 22px 0 18px;
+  justify-content: center;
+  width: 60px;
+  height: 60px;
+  padding: 0;
   border: none;
-  border-radius: 26px;
+  border-radius: var(--radius-lg);
   background: var(--color-primary);
   color: var(--color-on-primary);
-  font: inherit;
-  font-size: 17px;
-  font-weight: 700;
-  box-shadow: 0 6px 16px rgb(34 160 107 / 0.3);
+  box-shadow: 0 2px 8px rgb(34 160 107 / 0.14);
   cursor: pointer;
   z-index: 5;
 }
@@ -206,6 +204,7 @@
   background: var(--color-text);
   color: var(--color-on-primary);
   font-size: 14px;
+  box-shadow: 0 3px 10px rgb(0 0 0 / 0.08);
   z-index: 6;
 }
 .toastUndo {
