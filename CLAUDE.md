@@ -48,7 +48,7 @@ npm run typecheck && npm run lint && npm test   # PR 올리기 전
 - 프레임 393 × 852. 상태바 59, 홈 바 34는 내용 없이 비우고 배경만 이어 칠한다. 하단 탭 64, 좌우 여백 16
 - 메인 버튼 높이 52·모서리 14, 입력창 48·모서리 12, 카드 모서리 16. 메인 색 #22A06B, 경고 #E5484D
 - 유통기한 배지: 지남·D-0~1 빨강, D-2~3 주황, D-4 이상 초록, 기한 없음 회색
-- 글씨체: **Noto Sans KR** (2026-12-04 확정, 굵기 400·500·700)
+- 글씨체: **Pretendard** (2026-12-08 Noto Sans KR에서 변경, 굵기 400·500·700)
 
 ## 배포 (`docs/deploy.md`)
 - 웹 Vercel(`apps/web/vercel.json`, Root Directory `apps/web`, Production Branch `develop`, PR 미리보기), DB Neon, 서버 Render(`render.yaml`)
