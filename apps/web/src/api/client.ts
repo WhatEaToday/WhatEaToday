@@ -17,8 +17,6 @@ import { login, logout, request, send, signup } from './http';
 import { mockApi } from './mock';
 
 const serverApi = {
-  health: () => request<{ status: string }>('/health'),
-
   // 재료 (B4)
   getIngredients: () => request<Ingredient[]>('/ingredients'),
   addIngredient: (input: IngredientInput) => request<Ingredient>('/ingredients', send('POST', input)),
