@@ -55,12 +55,16 @@ export function addDays(date: string, days: number): string {
 export function josa(word: string, withFinal: string, withoutFinal: string): string {
   const code = word.charCodeAt(word.length - 1) - 0xac00;
   if (code < 0 || code > 11171) return withoutFinal; // 한글이 아니면 받침 없는 쪽
-  return code % 28 === 0 ? withoutFinal : withFinal;
+  const final = code % 28;
+  // ㄹ 받침(8) 뒤에는 '으로'가 아니라 '로': 마늘로, 쌀로 (#57 리뷰)
+  if (final === 0 || (final === 8 && withFinal === '으로')) return withoutFinal;
+  return withFinal;
 }
 
-/** 냉장고 알림 제목: 곧 상하는 재료 중 가장 늦은 날 기준. '이틀 안에 상해요' (피그마) */
+/** 냉장고 알림 제목: 곧 상하는 재료 중 가장 늦은 날 기준. '이틀 안에 상해요' (피그마). 모두 지났으면 '유통기한이 지났어요' */
 export function soonTitle(soon: Ingredient[], today?: string): string {
-  const days = Math.max(0, ...soon.map((i) => (i.expiryDate ? daysUntil(i.expiryDate, today) : 0)));
+  const days = Math.max(...soon.map((i) => (i.expiryDate ? daysUntil(i.expiryDate, today) : 0)));
+  if (days < 0) return '유통기한이 지났어요';
   return `${['오늘', '하루', '이틀'][days] ?? `${days}일`} 안에 상해요`;
 }
 

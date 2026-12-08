@@ -8,7 +8,6 @@
   --color-primary: #22a06b;
   --color-primary-soft: #e6f4ec;
   --color-primary-strong: #157a51; /* 누르고 있을 때 */
-  --color-primary-disabled: #bfe5d3;
   --color-on-primary: #ffffff;
   --color-danger: #e5484d;
   --color-danger-soft: #fdecec;
@@ -35,7 +34,7 @@
   --font-caption: 12px;
   --font-small: 13px;
   --font-body: 16px;
-  --font-button: 16px;
+  --font-button: 17px; /* 피그마 Button 17 */
   --font-section: 18px;
   --font-title: 20px;
   --font-heading: 26px;

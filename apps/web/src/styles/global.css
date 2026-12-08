@@ -55,3 +55,9 @@ a {
   outline: 2px solid var(--color-primary);
   outline-offset: 2px;
 }
+
+/* 키보드가 올라와 입력칸으로 화면이 움직일 때, 아래 고정 버튼(52 + 위아래 12 + 줄 1)에 가리지 않게 (A8) */
+input,
+textarea {
+  scroll-margin-bottom: 96px;
+}
