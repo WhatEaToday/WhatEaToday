@@ -5,7 +5,7 @@ import { Page } from '../components/layout/Page';
 import { Button, ErrorState, Loading, StatusIcon } from '../components/ui';
 import styles from './RecipeDetail.module.css';
 
-// 레시피 상세 (F4). 모양은 피그마 페이지 2 재료 수정(71:195)의 요약·아래 고정 버튼, 내 냉장고 목록 줄(70:175)을 따른다.
+// 레시피 상세 (F4). 피그마 페이지 2 레시피 상세(139:304)
 export default function RecipeDetailPage() {
   const { id = '' } = useParams();
   const recipe = useRecipe(id);
@@ -14,7 +14,7 @@ export default function RecipeDetailPage() {
   if (recipe.isPending) return <Loading message="레시피를 불러오는 중" />;
   if (recipe.isError) {
     return (
-      <Page title="레시피" back>
+      <Page title="레시피" back small>
         <ErrorState
           message="레시피를 불러오지 못했어요"
           description="없는 레시피일 수 있어요. 목록에서 다시 골라 주세요"
@@ -31,7 +31,7 @@ export default function RecipeDetailPage() {
   const missingCount = new Set(ingredients.filter((i) => !i.have).map((i) => i.name)).size;
 
   return (
-    <Page title={title} back>
+    <Page title={title} back small>
       {imageUrl ? (
         <img className={styles.image} src={imageUrl} alt={title} />
       ) : (
@@ -80,7 +80,7 @@ export default function RecipeDetailPage() {
         ))}
       </ol>
 
-      {/* 아래 고정 버튼 (피그마 71:311) */}
+      {/* 아래 고정 버튼 (피그마 139:383) */}
       <div className={styles.bottom}>
         {addMissing.isSuccess ? (
           <p className={styles.caption} role="status">

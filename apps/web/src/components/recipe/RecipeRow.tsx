@@ -21,7 +21,7 @@ export function RecipeRow({ item }: { item: Recommendation }) {
         <span className={styles.text}>
           <span className={styles.titleRow}>
             <span className={styles.title}>{title}</span>
-            {item.usesExpiringSoon ? <Badge tone="warning">유통기한 임박 재료</Badge> : null}
+            {item.usesExpiringSoon ? <Badge>유통기한 임박 재료</Badge> : null}
           </span>
           <span className={styles.meta}>
             {item.missing.length === 0 ? (

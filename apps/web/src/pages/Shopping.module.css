@@ -9,6 +9,11 @@
   flex: none;
   height: var(--size-input);
 }
+/* 입력 전에는 회색 (피그마 284:438) */
+.form > button:disabled {
+  background: var(--color-divider);
+  color: var(--color-text-faint);
+}
 .input {
   flex: 1;
   min-width: 0;
