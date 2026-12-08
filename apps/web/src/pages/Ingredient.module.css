@@ -183,8 +183,8 @@
 .trash {
   display: grid;
   place-items: center;
-  width: var(--size-touch);
-  height: var(--size-touch);
+  width: var(--size-header-button);
+  height: var(--size-header-button);
   border: none;
   background: none;
   color: var(--color-danger-strong);
