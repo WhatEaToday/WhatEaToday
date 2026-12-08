@@ -70,6 +70,8 @@ model IngredientMaster {
   /// 다른 이름 → 이 표준 이름 (달걀 → 계란). 자기 이름은 넣지 않는다.
   /// 재료끼리 겹치면 안 된다: DB 대신 master-seed-data.spec.ts가 검사한다
   aliases   String[] @default([])
+  /// 자모 비교(src/ingredient-masters/jamo.ts)로 못 잡는 오타 (영문 자판으로 친 dndb → 우유 등). 검색·저장 때 별칭처럼 쓰고 응답에는 안 보인다
+  typos     String[] @default([])
 }
 
 model ShoppingItem {

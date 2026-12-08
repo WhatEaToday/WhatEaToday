@@ -1,5 +1,10 @@
 import { BadRequestException } from '@nestjs/common';
-import { parseQuery, rankMasters } from './ingredient-masters.service.js';
+import {
+  findTypos,
+  parseQuery,
+  rankMasters,
+} from './ingredient-masters.service.js';
+import { MASTER_SEED } from './master-seed-data.js';
 
 const m = (name: string, aliases: string[] = []) => ({
   id: name,
@@ -55,5 +60,38 @@ describe('rankMasters', () => {
       'bbq',
       'BBQ소스',
     ]);
+  });
+});
+
+describe('findTypos (실제 시드 93개로)', () => {
+  const rows = MASTER_SEED.map((s) => ({ ...s, typos: s.typos ?? [] }));
+  const found = (q: string) => findTypos(rows, q).map((r) => r.name);
+
+  it('요청 예시: 우ㅠ → 우유, ㄷ라걀 → 계란 (달걀은 계란의 별칭)', () => {
+    expect(found('우ㅠ')[0]).toBe('우유');
+    expect(found('ㄷ라걀')[0]).toBe('계란');
+  });
+
+  it('자모 비교로 못 잡는 영문 자판 오타는 typos 칸으로 (dndb → 우유)', () => {
+    expect(found('dndb')).toEqual(['우유']);
+    expect(found('DNDB')).toEqual(['우유']);
+  });
+
+  it('입력 중인 앞부분도 찾는다 (양배ㅊ → 양배추)', () => {
+    expect(found('양배ㅊ')).toContain('양배추');
+  });
+
+  it('자모 3개 미만은 오타로 찾지 않는다 (엉뚱한 재료가 쏟아지지 않게)', () => {
+    expect(found('ㄱ')).toEqual([]);
+    expect(found('파')).toEqual([]);
+  });
+
+  it('많이 다른 말이나 기호는 아무것도 안 나온다', () => {
+    expect(found('컴퓨터')).toEqual([]);
+    expect(found('100%')).toEqual([]);
+  });
+
+  it('최대 5개', () => {
+    expect(found('고기기').length).toBeLessThanOrEqual(5);
   });
 });

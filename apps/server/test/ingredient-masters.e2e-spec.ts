@@ -75,6 +75,18 @@ describe('마스터 재료 시드와 자동완성 (e2e)', () => {
     expect(res.body.length).toBeLessThanOrEqual(20);
   });
 
+  it('오타도 찾고, 응답에 오타 칸은 없다 (ㄷ라걀 → 계란, dndb → 우유)', async () => {
+    expect((await search('ㄷ라걀').expect(200)).body[0].name).toBe('계란');
+    const res = await search('dndb').expect(200);
+    expect(res.body.map((m: { name: string }) => m.name)).toEqual(['우유']);
+    expect(res.body[0]).not.toHaveProperty('typos');
+  });
+
+  it('글자가 맞는 재료가 있으면 오타 후보는 섞지 않는다 (배추에 부추 없음)', async () => {
+    const res = await search('배추').expect(200);
+    expect(res.body.map((m: { name: string }) => m.name)).not.toContain('부추');
+  });
+
   it('빈 검색어는 빈 배열', async () => {
     const res = await search('  ').expect(200);
     expect(res.body).toEqual([]);

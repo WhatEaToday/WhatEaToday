@@ -12,11 +12,11 @@ export async function seedMasters(
   seed: MasterSeed[] = MASTER_SEED,
 ): Promise<void> {
   await prisma.$transaction(
-    seed.map(({ name, category, shelfDays, aliases }) =>
+    seed.map(({ name, category, shelfDays, aliases, typos = [] }) =>
       prisma.ingredientMaster.upsert({
         where: { name },
-        update: { category, shelfDays, aliases },
-        create: { name, category, shelfDays, aliases },
+        update: { category, shelfDays, aliases, typos },
+        create: { name, category, shelfDays, aliases, typos },
       }),
     ),
   );
