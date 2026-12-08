@@ -159,10 +159,17 @@
   border-radius: var(--radius-lg);
   background: var(--color-surface);
 }
-.pickedName {
+.pickedText {
   flex: 1;
+  min-width: 0;
+}
+.pickedName {
   font-size: 18px;
   font-weight: 700;
+}
+.chevron {
+  flex-shrink: 0;
+  color: var(--color-text-faint);
 }
 .textButton {
   min-height: var(--size-touch);
@@ -237,4 +244,69 @@
   flex-direction: column;
   gap: 8px;
   margin-top: var(--space-md);
+}
+
+/* 재료 수정: "○○이 상하기 전에" 추천 요리 (피그마 71:218) */
+.related {
+  margin-top: var(--space-xl);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.relatedHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.relatedTitle {
+  font-size: 14px;
+  font-weight: 700;
+}
+.relatedMore {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-primary);
+  text-decoration: none;
+}
+.relatedCard {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px 10px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  color: inherit;
+  text-decoration: none;
+}
+.relatedPhoto {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-md);
+  object-fit: cover;
+  background: var(--color-surface);
+  font-weight: 700;
+  color: var(--color-text-muted);
+}
+.relatedText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.relatedName {
+  font-size: 16px;
+  font-weight: 700;
+}
+.relatedReady,
+.relatedMissing {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-primary);
+}
+.relatedMissing {
+  color: var(--color-text-muted);
 }

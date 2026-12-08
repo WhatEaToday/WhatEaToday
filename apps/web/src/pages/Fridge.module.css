@@ -2,6 +2,65 @@
   padding: max(var(--space-md), env(safe-area-inset-top)) var(--space-md) 96px; /* 아래: 재료 추가 버튼 자리 */
 }
 
+/* 제목 줄: 왼쪽 제목, 오른쪽 돋보기 (피그마 70:140) */
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+.searchButton {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: none;
+  border-radius: 50%;
+  background: var(--color-surface);
+  color: var(--color-text);
+  cursor: pointer;
+}
+.searchButton[aria-expanded='true'] {
+  background: var(--color-primary-soft);
+  color: var(--color-primary-strong);
+}
+.searchInput {
+  width: 100%;
+  height: var(--size-input);
+  margin-top: var(--space-md);
+  padding: 0 14px;
+  border: 1.5px solid var(--color-primary);
+  border-radius: var(--radius-md);
+  outline: none;
+  font-size: 16px; /* 16 미만이면 아이폰이 화면을 확대한다 */
+}
+
+/* 알림 왼쪽 재료 동그라미 두 개, 10씩 겹침 (피그마 70:148) */
+.alertAvatars {
+  flex-shrink: 0;
+  display: flex;
+}
+.alertAvatar {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 2.5px solid var(--color-background);
+  border-radius: 50%;
+  background: var(--color-surface);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--color-text-muted);
+}
+.alertAvatar + .alertAvatar {
+  margin-left: -10px;
+}
+.alertText {
+  flex: 1;
+  min-width: 0;
+}
+
 .title {
   font-size: 28px;
   font-weight: 700;

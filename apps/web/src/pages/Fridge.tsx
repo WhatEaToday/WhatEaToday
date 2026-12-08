@@ -4,7 +4,7 @@ import { useLocation, useNavigate } from 'react-router';
 import { useDeleteIngredient, useIngredients } from '../api/hooks';
 import { Button, EmptyState, ErrorState, ExpiryBadge, Loading } from '../components/ui';
 import { expiryLabel, todayString } from '../lib/expiry';
-import { expiringSoon, ingredientDetail, josa, monthDay, sortByExpiry, STORAGE_ICON, STORAGES } from '../lib/fridge';
+import { expiringSoon, ingredientDetail, josa, monthDay, soonTitle, sortByExpiry, STORAGE_ICON, STORAGES } from '../lib/fridge';
 import styles from './Fridge.module.css';
 
 const ADD_PATH = '/fridge/add';
@@ -12,6 +12,8 @@ const ADD_PATH = '/fridge/add';
 export default function FridgePage() {
   const { data, isPending, isError, refetch } = useIngredients();
   const [filter, setFilter] = useState<StorageType | 'ALL'>('ALL');
+  // 오른쪽 위 돋보기: null이면 닫힘, 문자열이면 이름으로 거른다
+  const [search, setSearch] = useState<string | null>(null);
   const navigate = useNavigate();
   const location = useLocation();
   const remove = useDeleteIngredient();
@@ -30,11 +32,26 @@ export default function FridgePage() {
   if (!data) return <ErrorState onRetry={() => refetch()} />;
 
   const header = (
-    <header>
-      <h1 className={styles.title}>내 냉장고</h1>
-      <p className={styles.sub}>
-        재료 {data.length}개 · 오늘 {monthDay(todayString())}
-      </p>
+    <header className={styles.header}>
+      <div>
+        <h1 className={styles.title}>내 냉장고</h1>
+        <p className={styles.sub}>
+          재료 {data.length}개 · 오늘 {monthDay(todayString())}
+        </p>
+      </div>
+      {data.length > 0 ? (
+        <button
+          type="button"
+          className={styles.searchButton}
+          aria-label={search === null ? '냉장고에서 찾기' : '찾기 닫기'}
+          aria-expanded={search !== null}
+          onClick={() => setSearch(search === null ? '' : null)}
+        >
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" strokeWidth="1.83" strokeLinecap="round" aria-hidden>
+            <path d="M16 10a6 6 0 1 1-12 0 6 6 0 0 1 12 0ZM18.3 18.3l-3.8-3.8" />
+          </svg>
+        </button>
+      ) : null}
     </header>
   );
 
@@ -53,8 +70,10 @@ export default function FridgePage() {
   }
 
   const soon = expiringSoon(data);
+  const q = search?.trim() ?? '';
+  const shown = q ? data.filter((i) => i.name.includes(q)) : data;
   const groups = STORAGES.filter((s) => filter === 'ALL' || s.type === filter)
-    .map((s) => ({ ...s, items: sortByExpiry(data.filter((i) => i.storage === s.type)) }))
+    .map((s) => ({ ...s, items: sortByExpiry(shown.filter((i) => i.storage === s.type)) }))
     .filter((g) => g.items.length > 0);
   const count = (type: StorageType) => data.filter((i) => i.storage === type).length;
 
@@ -77,8 +96,16 @@ export default function FridgePage() {
 
       {soon.length > 0 ? (
         <section className={styles.alert}>
-          <div>
-            <p className={styles.alertTitle}>3일 안에 상해요</p>
+          {/* ponytail: 재료 사진이 데이터에 없어서 첫 글자. 사진이 생기면 여기서 바꾼다 */}
+          <span className={styles.alertAvatars} aria-hidden>
+            {soon.slice(0, 2).map((i) => (
+              <span key={i.id} className={styles.alertAvatar}>
+                {i.name.slice(0, 1)}
+              </span>
+            ))}
+          </span>
+          <div className={styles.alertText}>
+            <p className={styles.alertTitle}>{soonTitle(soon.slice(0, 3))}</p>
             <p className={styles.alertSub}>
               {soon
                 .slice(0, 3)
@@ -108,7 +135,19 @@ export default function FridgePage() {
         )}
       </div>
 
-      {groups.length === 0 ? <p className={styles.none}>여기에 둔 재료가 없어요</p> : null}
+      {search !== null ? (
+        <input
+          autoFocus
+          type="search"
+          className={styles.searchInput}
+          placeholder="냉장고에서 찾기"
+          aria-label="냉장고에서 찾기"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+        />
+      ) : null}
+
+      {groups.length === 0 ? <p className={styles.none}>{q ? `‘${q}’ 재료가 없어요` : '여기에 둔 재료가 없어요'}</p> : null}
 
       {groups.map((g) => (
         <section key={g.type}>
