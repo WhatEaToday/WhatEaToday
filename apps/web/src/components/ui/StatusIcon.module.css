@@ -1,0 +1,15 @@
+.icon {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  color: var(--color-on-primary);
+}
+.have {
+  background: var(--color-primary);
+}
+.missing {
+  background: var(--color-danger);
+}

@@ -129,6 +129,7 @@
   gap: var(--space-sm);
 }
 .chip {
+  flex-shrink: 0;
   min-height: 36px;
   padding: 0 14px;
   border: 1px solid var(--color-border);
@@ -137,6 +138,17 @@
   font-size: 14px;
   cursor: pointer;
 }
+
+/* 자주 넣는 재료: 한 줄로 두고 옆으로 넘겨 본다 (피그마). 스크롤은 화면 끝까지 */
+.scrollRow {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  margin: 0 calc(-1 * var(--space-md));
+  padding: 1px var(--space-md);
+  scrollbar-width: none;
+}
+.scrollRow::-webkit-scrollbar { display: none; }
+.scrollRow .chip { min-height: 38px; }
 
 /* 고른 재료 카드 */
 .picked {
@@ -172,13 +184,6 @@
 .summaryName {
   font-size: 24px;
   font-weight: 700;
-}
-.summaryMeta {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: var(--font-small);
-  color: var(--color-text-muted);
 }
 .trash {
   display: grid;
