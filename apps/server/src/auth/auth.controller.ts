@@ -13,10 +13,9 @@ import {
 } from '@nestjs/common';
 import type { AuthResponse, AuthUser } from '@whateatoday/shared';
 import type { Request } from 'express';
-import { isIP } from 'node:net';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { Public, UserId } from '../users/current-user.guard.js';
-import { LoginLimiter, rateLimitIp } from './login-limiter.js';
+import { clientIp, LoginLimiter } from './login-limiter.js';
 import { hashPassword, verifyPassword } from './password.js';
 import { jwtSecret, signToken } from './token.js';
 
@@ -56,6 +55,8 @@ export class AuthController {
   // IP와 상관없이 이메일 하나당 상한: IP를 속이는 길이 생겨도 비밀번호 맞히기가 여기서 막힌다.
   // 단 이미 틀린 IP에만 건다(아래 login): 남이 일부러 틀려 내 계정을 잠그지 못하게
   private readonly emailLimiter = new LoginLimiter(20);
+  // 가입은 성공·실패와 상관없이 IP당 10분에 20번: 매번 scrypt를 돌려 CPU를 쓰게 하거나 409로 가입된 이메일을 훑지 못하게
+  private readonly signupLimiter = new LoginLimiter(20);
   // 없는 이메일일 때도 같은 scrypt 계산을 해서, 응답 시간으로 가입 여부를 알 수 없게 한다
   private readonly dummyHash = hashPassword('dummy-password-for-timing');
 
@@ -69,14 +70,31 @@ export class AuthController {
   @Post('signup')
   async signup(
     @UserId() userId: string,
+    @Req() req: Request,
     @Body() body: unknown,
   ): Promise<AuthResponse> {
+    const ip = clientIp(req);
+    if (this.signupLimiter.isBlocked(ip)) {
+      throw new HttpException(
+        '가입 시도가 너무 많아요. 10분 뒤에 다시 해 주세요',
+        HttpStatus.TOO_MANY_REQUESTS,
+      );
+    }
+    this.signupLimiter.fail(ip);
+
     const email = parseEmail(body);
     const password = parsePassword(body);
     const n = field(body, 'nickname');
     const nickname = typeof n === 'string' ? n.trim() : '';
     if (nickname.length === 0 || nickname.length > 20)
       bad('닉네임은 1~20자로 보내 주세요');
+
+    // 무거운 scrypt 전에 먼저 거른다: 가입한 토큰으로 계속 보내 CPU만 쓰게 하지 못하게
+    const me = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { passwordHash: true },
+    });
+    if (me?.passwordHash) throw new ConflictException('이미 가입한 계정이에요');
 
     const passwordHash = await hashPassword(password);
     try {
@@ -104,11 +122,7 @@ export class AuthController {
     const email = parseEmail(body);
     const p = field(body, 'password');
     const password = typeof p === 'string' && p.length <= 72 ? p : '';
-    // Render 앞에 Cloudflare가 있어 req.ip는 요청마다 바뀌는 Cloudflare IP다(2026-12-07 실서버 확인, #44 리뷰).
-    // Cloudflare가 실제 접속 IP를 넣는 CF-Connecting-IP를 쓴다. 클라이언트가 보낸 같은 헤더는 Cloudflare가 덮어써서 속일 수 없다.
-    // IP 모양일 때만 쓴다: 아무 긴 문자열을 넣어 실패 기록 메모리를 키우지 못하게
-    const cf = req.headers['cf-connecting-ip'];
-    const ip = rateLimitIp(typeof cf === 'string' && isIP(cf) ? cf : req.ip);
+    const ip = clientIp(req);
     const key = `${ip}|${email}`;
     if (
       this.limiter.isBlocked(key) ||

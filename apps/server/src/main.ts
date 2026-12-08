@@ -10,8 +10,8 @@ async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
   // Render는 프록시 뒤라, 이걸 켜야 req.ip가 실제 접속 IP가 된다 (로그인 실패 제한 키)
   app.set('trust proxy', 1);
-  // 모바일 웹(폰 브라우저, PC IP로 접속)에서 호출할 수 있게 허용한다. 배포 전에 도메인을 좁힌다.
-  // 토큰은 쿠키가 아니라 헤더로 보내서 credentials는 끈다. maxAge: 사전 확인(OPTIONS)을 하루 동안 다시 보내지 않게
+  // 모든 출처를 허용한다: 토큰을 쿠키가 아니라 헤더로만 보내서, 다른 사이트가 사용자 권한으로 API를 부를 수 없다.
+  // Vercel PR 미리보기 주소·폰에서 PC IP로 접속하는 개발 환경도 막히지 않게 좁히지 않는다 (2026-12-07 검토). credentials는 끈다. maxAge: 사전 확인(OPTIONS)을 하루 동안 다시 보내지 않게
   app.enableCors({
     allowedHeaders: ['Content-Type', 'Authorization', 'X-User-Id'],
     maxAge: 86400,

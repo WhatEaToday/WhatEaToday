@@ -151,6 +151,35 @@ describe('로그인 API (e2e, B10)', () => {
     await junk(9).expect(429);
   });
 
+  it('가입은 IP당 10분에 20번까지, 21번째는 429 (scrypt CPU 소모·이메일 훑기 방지)', async () => {
+    const id = await newGuest();
+    const from = () =>
+      request(server())
+        .post('/auth/signup')
+        .set({ ...guest(id), 'CF-Connecting-IP': '203.0.113.50' })
+        .send({
+          email: 'not-an-email',
+          password: 'password123',
+          nickname: '민수',
+        });
+    for (let i = 0; i < 20; i++) await from().expect(400);
+    await from().expect(429);
+  });
+
+  it('게스트 발급은 IP당 10분에 60번까지, 61번째는 429', async () => {
+    const from = () =>
+      request(server())
+        .post('/users/guest')
+        .set('CF-Connecting-IP', '203.0.113.60');
+    for (let i = 0; i < 60; i++) await from().expect(201);
+    await from().expect(429);
+    // 다른 IP는 영향 없음
+    await request(server())
+      .post('/users/guest')
+      .set('CF-Connecting-IP', '203.0.113.61')
+      .expect(201);
+  });
+
   it('5번 틀리면 맞는 비밀번호도 429', async () => {
     const email = newEmail();
     await signup(await newGuest(), email).expect(201);
