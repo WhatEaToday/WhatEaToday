@@ -59,7 +59,10 @@ export default function HomePage() {
   return (
     <div className={styles.page}>
       {top ? (
-        <section className={styles.hero}>
+        <section
+          className={`${styles.hero} ${top.recipe.imageUrl ? styles.photo : ''}`}
+          style={top.recipe.imageUrl ? { backgroundImage: `url("${top.recipe.imageUrl}")` } : undefined}
+        >
           <svg className={styles.watermark} width="260" height="260" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden>
             <path d="M4 11h16a8 8 0 0 1-16 0ZM10 8c0-1 1-1.2 1-2.2M14 8c0-1 1-1.2 1-2.2" />
           </svg>
