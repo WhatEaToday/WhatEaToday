@@ -139,7 +139,7 @@ export default function FridgePage() {
       ))}
 
       <button type="button" className={styles.fab} aria-label="재료 추가" onClick={() => navigate(ADD_PATH)}>
-        <svg width="28" height="28" viewBox="0 0 22 22" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden>
+        <svg width="28" height="28" viewBox="0 0 22 22" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="square" aria-hidden>
           <path d="M11 4.6v12.8M4.6 11h12.8" />
         </svg>
       </button>

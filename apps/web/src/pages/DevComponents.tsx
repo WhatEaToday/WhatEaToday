@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { Page } from '../components/layout/Page';
-import { Badge, Button, Card, EmptyState, ErrorState, ExpiryBadge, Loading, TextField } from '../components/ui';
+import { Badge, Button, Card, EmptyState, ErrorState, ExpiryBadge, Loading, StatusIcon, TextField } from '../components/ui';
 import { todayString } from '../lib/expiry';
 import styles from './DevComponents.module.css';
 
@@ -44,6 +44,13 @@ export default function DevComponentsPage() {
         <div className={styles.row}>
           <Badge tone="danger">🔥 대파 곧 상해요</Badge>
           <Badge tone="success">✓ 가진 재료 5/5</Badge>
+        </div>
+      </Section>
+
+      <Section title="StatusIcon">
+        <div className={styles.row}>
+          <StatusIcon status="have" />
+          <StatusIcon status="missing" />
         </div>
       </Section>
 

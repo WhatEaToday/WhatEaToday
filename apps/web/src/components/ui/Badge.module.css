@@ -3,7 +3,7 @@
   font-size: var(--font-caption);
   font-weight: 700;
   line-height: 1.4;
-  padding: 3px 8px;
+  padding: 2px 8px;
   border-radius: var(--radius-pill);
   white-space: nowrap;
 }
@@ -20,6 +20,6 @@
   color: var(--color-primary);
 }
 .neutral {
-  background: var(--color-surface);
+  background: var(--color-divider);
   color: var(--color-text-muted);
 }

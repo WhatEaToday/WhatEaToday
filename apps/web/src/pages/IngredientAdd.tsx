@@ -160,7 +160,7 @@ export default function IngredientAddPage() {
       ) : null}
 
       <h2 className={styles.sectionLabel}>자주 넣는 재료</h2>
-      <div className={styles.chips}>
+      <div className={`${styles.chips} ${styles.scrollRow}`}>
         {FREQUENT.map((n) => (
           <button key={n} type="button" className={styles.chip} onClick={() => setName(n)}>
             {n}

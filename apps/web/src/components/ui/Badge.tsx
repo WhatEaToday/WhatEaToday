@@ -1,4 +1,4 @@
-import { expiryLabel, expiryLevel, type ExpiryLevel } from '../../lib/expiry';
+import { expiryLabel } from '../../lib/expiry';
 import styles from './Badge.module.css';
 
 export type BadgeTone = 'danger' | 'warning' | 'success' | 'neutral';
@@ -11,19 +11,11 @@ export function Badge({ children, tone = 'neutral' }: { children: string; tone?:
   return <span className={`${styles.badge} ${styles[tone]}`}>{children}</span>;
 }
 
-const LEVEL_TONE: Record<ExpiryLevel, BadgeTone> = {
-  expired: 'danger',
-  soon: 'danger',
-  warning: 'warning',
-  ok: 'success',
-  none: 'neutral',
-};
-
 /**
- * 유통기한 배지. 날짜만 넘기면 글자와 색을 알아서 정한다.
- * 지남·D-0~1 빨강, D-2~3 주황, D-4 이상 초록, 기한 없음 회색
+ * 유통기한 배지. 날짜만 넘기면 글자를 알아서 정한다 (예: D-1, 2일 지남, 기한 없음).
+ * 색은 남은 날에 따라 바꾸지 않고 회색 하나 (피그마, 12-08 결정)
  * 예: <ExpiryBadge expiryDate={ingredient.expiryDate} />
  */
 export function ExpiryBadge({ expiryDate, today }: { expiryDate: string | null; today?: string }) {
-  return <Badge tone={LEVEL_TONE[expiryLevel(expiryDate, today)]}>{expiryLabel(expiryDate, today)}</Badge>;
+  return <Badge>{expiryLabel(expiryDate, today)}</Badge>;
 }
