@@ -65,8 +65,6 @@ const send = (method: string, body?: unknown): RequestInit => ({
 });
 
 const serverApi = {
-  health: () => request<{ status: string }>('/health'),
-
   // 재료 (B4)
   getIngredients: () => request<Ingredient[]>('/ingredients'),
   addIngredient: (input: IngredientInput) => request<Ingredient>('/ingredients', send('POST', input)),

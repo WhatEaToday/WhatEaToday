@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Ingredient, Recipe } from '@whateatoday/shared';
-import { recommend } from './mock.ts';
+import { mockApi, recommend } from './mock.ts';
 
 const item = (name: string, expiryDate: string | null = null): Ingredient => ({
   id: name, name, quantity: 1, unit: '개', storage: 'FRIDGE', expiryDate, createdAt: '2026-12-01',
@@ -61,4 +61,27 @@ test('이미 지난 재료는 가산점이 없다 (0~3일 남은 것만 +20)', (
 test('점수가 같으면 제목 순', () => {
   const res = recommend([item('계란')], [recipe('나물', ['계란']), recipe('가지', ['계란'])], '2026-12-01');
   assert.deepEqual(res.readyNow.map((r) => r.recipe.title), ['가지', '나물']);
+});
+
+// 아래는 서버 장보기(B9, #47)·레시피 상세(B8, #42)와 맞춘 규칙
+test('산 것으로 체크한 재료를 다시 담으면 새로 만들지 않고 체크를 푼다', async () => {
+  const [pork] = await mockApi.addMissingToShopping('r3'); // 김치찌개: 돼지고기만 없다
+  assert.deepEqual(await mockApi.addMissingToShopping('r3'), []); // 이미 담겨 있음
+
+  await mockApi.setShoppingItemChecked(pork.id, true);
+  assert.deepEqual(await mockApi.addMissingToShopping('r3'), [pork]); // 레시피에서 다시
+
+  await mockApi.setShoppingItemChecked(pork.id, true);
+  assert.deepEqual(await mockApi.addShoppingItem({ name: '돼지고기' }), pork); // 직접 다시
+  assert.equal((await mockApi.getShoppingItems()).filter((i) => i.name === '돼지고기').length, 1);
+});
+
+test('레시피 상세는 재료마다 have를 준다 (기본 재료도 true)', async () => {
+  const { ingredients } = await mockApi.getRecipe('r4');
+  assert.deepEqual(ingredients.map((i) => [i.name, i.have]), [
+    ['두부', true],
+    ['양파', false],
+    ['고춧가루', true],
+    ['대파', true],
+  ]);
 });

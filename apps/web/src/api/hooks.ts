@@ -13,7 +13,12 @@ export const useUpdateIngredient = () =>
   useMutation({ mutationFn: ({ id, input }: { id: string; input: Partial<IngredientInput> }) => api.updateIngredient(id, input) });
 export const useDeleteIngredient = () => useMutation({ mutationFn: api.deleteIngredient });
 export const useIngredientMasters = (q: string) =>
-  useQuery({ queryKey: ['ingredient-masters', q], queryFn: () => api.searchIngredientMasters(q), enabled: q.trim() !== '' });
+  useQuery({
+    queryKey: ['ingredient-masters', q],
+    queryFn: () => api.searchIngredientMasters(q),
+    enabled: q.trim() !== '',
+    retry: 1, // 기본값(3번)이면 실패 안내가 7초 뒤에 나온다 (#39)
+  });
 
 // 추천·레시피
 export const useRecommendations = () => useQuery({ queryKey: ['recommendations'], queryFn: api.getRecommendations });

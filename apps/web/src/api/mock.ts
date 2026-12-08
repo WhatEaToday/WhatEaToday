@@ -160,8 +160,6 @@ const ok = <T>(value: T): Promise<T> => Promise.resolve(structuredClone(value));
 const notFound = (what: string) => Promise.reject(new Error(`${what}을(를) 찾을 수 없어요`));
 
 export const mockApi: Api = {
-  health: () => ok({ status: 'ok' }),
-
   getIngredients: () =>
     ok([...ingredients].sort((a, b) => (a.expiryDate ?? '9999').localeCompare(b.expiryDate ?? '9999'))),
   addIngredient: (input: IngredientInput) => {
@@ -186,11 +184,22 @@ export const mockApi: Api = {
   getRecommendations: () => ok(recommend(ingredients, recipes)),
   getRecipe: (id) => {
     const recipe = recipes.find((r) => r.id === id);
-    return recipe ? ok(recipe) : notFound('레시피');
+    if (!recipe) return notFound('레시피');
+    const owned = new Set(ingredients.map((i) => i.name));
+    return ok({
+      ...recipe,
+      ingredients: recipe.ingredients.map((i) => ({ ...i, have: owned.has(i.name) || isBasicIngredient(i.name) })),
+    });
   },
 
   getShoppingItems: () => ok(shopping),
+  // 이미 있으면 새로 만들지 않고, 산 것으로 체크돼 있었으면 푼다 (서버 shopping.service.ts와 같은 규칙)
   addShoppingItem: (input: ShoppingItemInput) => {
+    const existing = shopping.find((i) => i.name === input.name);
+    if (existing) {
+      existing.checked = false;
+      return ok(existing);
+    }
     const item: ShoppingItem = { id: newId(), name: input.name, checked: false, fromRecipeId: null };
     shopping.push(item);
     return ok(item);
@@ -208,14 +217,16 @@ export const mockApi: Api = {
   addMissingToShopping: (recipeId) => {
     const recipe = recipes.find((r) => r.id === recipeId);
     if (!recipe) return notFound('레시피');
-    const skip = new Set([...ingredients, ...shopping].map((i) => i.name));
+    const skip = new Set([...ingredients, ...shopping.filter((i) => !i.checked)].map((i) => i.name));
     const added: ShoppingItem[] = [];
     for (const { name } of recipe.ingredients) {
       if (skip.has(name) || isBasicIngredient(name)) continue; // 기본 재료(소금 등)는 담지 않는다
       skip.add(name); // 같은 재료가 두 줄이어도 한 번만 담는다
-      added.push({ id: newId(), name, checked: false, fromRecipeId: recipeId });
+      let item = shopping.find((i) => i.name === name); // 산 것으로 체크된 재료
+      if (item) item.checked = false;
+      else shopping.push((item = { id: newId(), name, checked: false, fromRecipeId: recipeId }));
+      added.push(item);
     }
-    shopping.push(...added);
     return ok(added);
   },
 };
