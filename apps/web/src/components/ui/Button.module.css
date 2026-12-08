@@ -37,7 +37,9 @@
   color: var(--color-on-primary);
 }
 .primary:disabled {
-  background: var(--color-primary-disabled);
+  /* 피그마 style=disabled: 회색 바탕 + 흐린 글자 (연초록이면 눌러지는 것처럼 보임) */
+  background: var(--color-divider);
+  color: var(--color-text-faint);
 }
 .outline {
   background: var(--color-background);

@@ -103,7 +103,7 @@
   text-align: center;
 }
 .noResultTitle {
-  font-size: 18px;
+  font-size: var(--font-section);
   font-weight: 700;
 }
 .useAsIs {
@@ -164,7 +164,7 @@
   min-width: 0;
 }
 .pickedName {
-  font-size: 18px;
+  font-size: var(--font-section);
   font-weight: 700;
 }
 .chevron {
@@ -231,7 +231,7 @@
 }
 .sheetTitle {
   margin-bottom: 4px;
-  font-size: 18px;
+  font-size: var(--font-section);
   font-weight: 700;
 }
 .errorText {
@@ -263,7 +263,7 @@
   font-weight: 700;
 }
 .relatedMore {
-  font-size: 13px;
+  font-size: var(--font-small);
   font-weight: 700;
   color: var(--color-primary);
   text-decoration: none;
@@ -298,12 +298,12 @@
   gap: 2px;
 }
 .relatedName {
-  font-size: 16px;
+  font-size: var(--font-body);
   font-weight: 700;
 }
 .relatedReady,
 .relatedMissing {
-  font-size: 13px;
+  font-size: var(--font-small);
   font-weight: 700;
   color: var(--color-primary);
 }
