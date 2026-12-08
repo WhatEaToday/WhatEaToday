@@ -1,5 +1,5 @@
 // 하단 탭 아이콘 (피그마 Components > TabBar). 색은 글자색(currentColor)을 따른다.
-// 선택된 탭은 CSS에서 .fill 부분을 연한 초록으로 채운다.
+// 아이콘 안쪽(data-fill)은 CSS에서 글자색으로 채운다.
 const PATHS = {
   home: {
     fill: 'M4 10.2L12 4L20 10.2V19a2 2 0 0 1-2 2h-3.5v-5.5h-5V21H6a2 2 0 0 1-2-2V10.2Z',
@@ -37,7 +37,7 @@ export function TabIcon({ name, className }: { name: TabIconName; className?: st
       aria-hidden
     >
       <path data-fill d={p.fill} />
-      {p.line && <path d={p.line} />}
+      {p.line && <path d={p.line} data-inner={name === 'fridge' || undefined} />}
     </svg>
   );
 }

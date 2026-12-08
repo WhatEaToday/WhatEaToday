@@ -38,6 +38,10 @@
   color: var(--color-primary-strong);
   font-weight: 700;
 }
-.active .icon [data-fill] {
-  fill: var(--color-primary-soft);
+.icon [data-fill] {
+  fill: currentColor;
+}
+/* 채운 냉장고 위의 칸막이·손잡이 선은 배경색으로 보이게 한다 */
+.icon [data-inner] {
+  stroke: var(--color-background);
 }
