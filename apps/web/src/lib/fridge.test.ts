@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Ingredient } from '@whateatoday/shared';
-import { addDays, expiringSoon, ingredientDetail, josa, sortByExpiry } from './fridge.ts';
+import { addDays, expiringSoon, ingredientDetail, josa, shelfLabel, soonTitle, sortByExpiry } from './fridge.ts';
 
 const item = (name: string, expiryDate: string | null): Ingredient => ({
   id: name, name, quantity: 1, unit: '개', storage: 'FRIDGE', expiryDate, createdAt: '2026-12-01',
@@ -30,4 +30,15 @@ test('날짜 더하기는 달을 넘어간다', () => {
 test('조사', () => {
   assert.equal(`대파${josa('대파', '을', '를')}`, '대파를');
   assert.equal(`계란${josa('계란', '을', '를')}`, '계란을');
+});
+
+test('알림 제목은 곧 상하는 재료 중 가장 늦은 날로', () => {
+  const item = (expiryDate: string) => ({ id: expiryDate, name: 'x', quantity: 1, unit: '개', storage: 'FRIDGE' as const, expiryDate, createdAt: '2026-12-01' });
+  assert.equal(soonTitle([item('2026-12-05'), item('2026-12-06')], '2026-12-04'), '이틀 안에 상해요');
+  assert.equal(soonTitle([item('2026-12-03')], '2026-12-04'), '오늘 안에 상해요');
+  assert.equal(soonTitle([item('2026-12-07')], '2026-12-04'), '3일 안에 상해요');
+});
+
+test('보관 기간 글자', () => {
+  assert.deepEqual([7, 14, 30, 60, 5, 21].map(shelfLabel), ['1주', '2주', '한 달', '2달', '5일', '3주']);
 });

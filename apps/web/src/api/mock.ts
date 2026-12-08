@@ -37,11 +37,12 @@ let ingredients: Ingredient[] = [
   { id: '5', name: '두부', quantity: 1, unit: '모', storage: 'FRIDGE', expiryDate: dayFromToday(5), createdAt: dayFromToday(-1) },
 ];
 
+// 사진: 식품안전나라 레시피 사진(서버 데이터와 같은 곳). 계란찜은 사진 없는 경우를 보려고 비워 둔다
 const recipes: Recipe[] = [
   {
     id: 'r1',
     title: '김치볶음밥',
-    imageUrl: null,
+    imageUrl: 'https://www.foodsafetykorea.go.kr/uploadimg/cook/10_00215_2.png',
     ingredients: [
       { name: '김치', amount: '1컵' },
       { name: '밥', amount: '1공기' },
@@ -66,7 +67,7 @@ const recipes: Recipe[] = [
   {
     id: 'r3',
     title: '김치찌개',
-    imageUrl: null,
+    imageUrl: 'https://www.foodsafetykorea.go.kr/uploadimg/20230306/20230306022845_1678080525384.jpg',
     ingredients: [
       { name: '김치', amount: '2컵' },
       { name: '두부', amount: '1/2모' },
@@ -80,7 +81,7 @@ const recipes: Recipe[] = [
   {
     id: 'r4',
     title: '두부조림',
-    imageUrl: null,
+    imageUrl: 'https://www.foodsafetykorea.go.kr/uploadimg/cook/10_00652_2.png',
     ingredients: [
       { name: '두부', amount: '1모' },
       { name: '양파', amount: '1/2개' },
@@ -92,7 +93,7 @@ const recipes: Recipe[] = [
   {
     id: 'r5',
     title: '된장찌개',
-    imageUrl: null,
+    imageUrl: 'https://www.foodsafetykorea.go.kr/uploadimg/cook/10_00137_2.png',
     ingredients: [
       { name: '된장', amount: '2큰술' },
       { name: '애호박', amount: '1/3개' },

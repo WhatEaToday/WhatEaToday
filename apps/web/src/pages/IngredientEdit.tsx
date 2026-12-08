@@ -1,6 +1,6 @@
 import { useRef } from 'react';
-import { useNavigate, useParams } from 'react-router';
-import { useDeleteIngredient, useIngredients, useUpdateIngredient } from '../api/hooks';
+import { Link, useNavigate, useParams } from 'react-router';
+import { useDeleteIngredient, useIngredients, useRecommendations, useUpdateIngredient } from '../api/hooks';
 import { IngredientForm } from '../components/fridge/IngredientForm';
 import { Page } from '../components/layout/Page';
 import { Button, ErrorState, Loading } from '../components/ui';
@@ -16,6 +16,11 @@ export default function IngredientEditPage() {
   const sheet = useRef<HTMLDialogElement>(null);
   const navigate = useNavigate();
   const item = data?.find((i) => i.id === id);
+  // 이 재료를 쓰는 추천 요리 하나 (바로 가능 먼저). 없거나 못 불러오면 칸을 안 보인다
+  const recs = useRecommendations();
+  const related = item
+    ? [...(recs.data?.readyNow ?? []), ...(recs.data?.almost ?? [])].find((r) => r.have.includes(item.name))
+    : undefined;
 
   if (isPending) return <Loading />;
   if (isError) {
@@ -32,6 +37,39 @@ export default function IngredientEditPage() {
       </Page>
     );
   }
+
+  // 피그마: 유통기한 아래 "○○이 상하기 전에" 추천 요리 하나
+  const relatedCard = related ? (
+    <section className={styles.related}>
+      <div className={styles.relatedHead}>
+        <h2 className={styles.relatedTitle}>
+          {item.name}
+          {josa(item.name, '이', '가')} 상하기 전에
+        </h2>
+        <Link to="/recommend" className={styles.relatedMore}>
+          추천 더 보기
+        </Link>
+      </div>
+      <Link to={`/recipe/${related.recipe.id}`} className={styles.relatedCard}>
+        {related.recipe.imageUrl ? (
+          <img className={styles.relatedPhoto} src={related.recipe.imageUrl} alt="" />
+        ) : (
+          <span className={styles.relatedPhoto} aria-hidden>
+            {related.recipe.title[0]}
+          </span>
+        )}
+        <span className={styles.relatedText}>
+          <span className={styles.relatedName}>{related.recipe.title}</span>
+          <span className={related.missing.length ? styles.relatedMissing : styles.relatedReady}>
+            {related.missing.length ? `${related.missing.join(', ')}만 있으면 돼요` : '✓ 재료 다 있어요'}
+          </span>
+        </span>
+        <svg className={styles.chevron} width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+          <path d="m7.5 4 6 6-6 6" />
+        </svg>
+      </Link>
+    </section>
+  ) : null;
 
   return (
     <Page
@@ -56,6 +94,7 @@ export default function IngredientEditPage() {
         saving={update.isPending}
         error={update.isError ? '저장하지 못했어요. 다시 눌러 주세요' : undefined}
         onSubmit={(input) => update.mutate({ id, input }, { onSuccess: () => navigate('/fridge', { replace: true }) })}
+        after={relatedCard}
       >
         <div className={styles.summary}>
           <span className={`${styles.avatar} ${styles.big}`} aria-hidden>
