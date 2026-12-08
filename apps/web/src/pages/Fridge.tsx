@@ -30,7 +30,7 @@ export default function FridgePage() {
   if (!data) return <ErrorState onRetry={() => refetch()} />;
 
   const header = (
-    <header className={styles.header}>
+    <header>
       <h1 className={styles.title}>내 냉장고</h1>
       <p className={styles.sub}>
         재료 {data.length}개 · 오늘 {monthDay(todayString())}
@@ -138,11 +138,10 @@ export default function FridgePage() {
         </section>
       ))}
 
-      <button type="button" className={styles.fab} onClick={() => navigate(ADD_PATH)}>
-        <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden>
+      <button type="button" className={styles.fab} aria-label="재료 추가" onClick={() => navigate(ADD_PATH)}>
+        <svg width="28" height="28" viewBox="0 0 22 22" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden>
           <path d="M11 4.6v12.8M4.6 11h12.8" />
         </svg>
-        재료 추가
       </button>
 
       {added ? (
