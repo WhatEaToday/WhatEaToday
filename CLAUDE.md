@@ -26,7 +26,7 @@ Claude(AI 도우미)가 이 저장소에서 일할 때 먼저 읽는 파일이�
   - 디자인 토큰 `src/styles/tokens.css` (CSS 변수). 색·간격 값을 직접 쓰지 않는다
   - 아이폰 홈 바·노치는 `env(safe-area-inset-*)`. 아래 여백을 숫자로 고정하지 않는다
   - 공통 컴포넌트 미리보기 `/dev/components` (개발 서버에서만)
-- `apps/server`: NestJS 12 + Prisma 7 + PostgreSQL. 재료 이름은 저장할 때 표준 이름으로 정규화(`IngredientMaster`·`IngredientAlias`, `docs/backend.md`)
+- `apps/server`: NestJS 12 + Prisma 7 + PostgreSQL. 재료 이름은 저장할 때 표준 이름으로 정규화(`IngredientMaster`의 `name`·`aliases`, `docs/backend.md`). 표 5개: User·Ingredient·Recipe·IngredientMaster·ShoppingItem
 - `packages/shared`: 앱·서버 공용 API 타입. 바꿀 땐 프론트·백엔드 모두 리뷰
 - 결정 기록: `docs/decisions/` — ADR-001 TypeScript 풀스택, ADR-002 선택 로그인(게스트로 시작, 홈 버튼으로 가입, 가입하면 게스트 데이터 유지), ADR-003 앱(Expo) → 모바일 웹(React + Vite)
 

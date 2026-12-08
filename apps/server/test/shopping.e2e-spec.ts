@@ -25,18 +25,17 @@ describe('장보기 API (e2e, B9)', () => {
     await prisma.ingredientMaster.upsert({
       where: { name: '계란' },
       update: {},
-      create: { name: '계란', aliases: { create: [{ alias: '달걀' }] } },
+      create: { name: '계란', aliases: ['달걀'] },
     });
     const recipe = await prisma.recipe.create({
       data: {
         sourceId,
         title: '장보기 테스트 찌개',
         steps: ['끓인다'],
-        ingredients: {
-          create: ['계란', '대파', '두부', '대파', '소금'].map(
-            (name, position) => ({ name, amount: '1개', position }),
-          ),
-        },
+        ingredients: ['계란', '대파', '두부', '대파', '소금'].map((name) => ({
+          name,
+          amount: '1개',
+        })),
       },
     });
     recipeId = recipe.id;
@@ -184,7 +183,7 @@ describe('장보기 API (e2e, B9)', () => {
         sourceId: `e2e-shopping-temp-${randomUUID()}`,
         title: '지울 레시피',
         steps: [],
-        ingredients: { create: [{ name: '애호박', amount: '1개' }] },
+        ingredients: [{ name: '애호박', amount: '1개' }],
       },
     });
     await request(server())

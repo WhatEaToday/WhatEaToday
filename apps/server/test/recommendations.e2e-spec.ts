@@ -35,9 +35,7 @@ describe('추천 API (e2e, B7)', () => {
           title,
           imageUrl: 'https://example.com/a.jpg',
           steps: ['끓인다'],
-          ingredients: {
-            create: names.map((name) => ({ name, amount: '1개' })),
-          },
+          ingredients: names.map((name) => ({ name, amount: '1개' })),
         },
       });
       recipeIds.push(r.id);

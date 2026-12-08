@@ -11,6 +11,7 @@ import {
   parseSteps,
   toHttps,
 } from './parse-recipe.js';
+import { type RecipePart, toParts } from './recipe-parts.js';
 
 /** 식품안전나라 COOKRCP01 한 줄 (쓰는 칸만) */
 export type CookRow = {
@@ -97,37 +98,26 @@ export function selectRecipes(
   });
 }
 
-/** sourceId 기준으로 덮어쓴다. 레시피마다 재료를 지우고 다시 넣어 몇 번 돌려도 같은 결과 */
+/** sourceId 기준으로 덮어쓴다. 재료는 원문 순서 배열로 통째로 바꿔 몇 번 돌려도 같은 결과 */
 export async function saveRecipes(
   prisma: PrismaClient,
   recipes: RecipeSnapshot[],
 ): Promise<void> {
   for (const r of recipes) {
-    const data = { title: r.title, imageUrl: r.imageUrl, steps: r.steps };
-    const ingredients = r.ingredients.map(({ name, amount, raw }) => ({
-      name,
-      amount,
-      raw,
-    }));
-    await prisma.$transaction(
-      async (tx) => {
-        const saved = await tx.recipe.upsert({
-          where: { sourceId: r.sourceId },
-          update: data,
-          create: { sourceId: r.sourceId, ...data },
-        });
-        await tx.recipeIngredient.deleteMany({ where: { recipeId: saved.id } });
-        await tx.recipeIngredient.createMany({
-          data: ingredients.map((i, position) => ({
-            ...i,
-            position,
-            recipeId: saved.id,
-          })),
-        });
-        // 원격 DB(Neon)는 트랜잭션 시작에 기본 대기 2초를 넘길 때가 있어 넉넉히 준다 (2026-12-07 시드 실패)
-      },
-      { maxWait: 10_000, timeout: 30_000 },
+    const ingredients: RecipePart[] = r.ingredients.map(
+      ({ name, amount, raw }) => ({ name, amount, raw }),
     );
+    const data = {
+      title: r.title,
+      imageUrl: r.imageUrl,
+      steps: r.steps,
+      ingredients: ingredients,
+    };
+    await prisma.recipe.upsert({
+      where: { sourceId: r.sourceId },
+      update: data,
+      create: { sourceId: r.sourceId, ...data },
+    });
   }
 }
 
@@ -140,7 +130,7 @@ export type RecipeSnapshot = Pick<
 const MIN_RECIPES = 100;
 
 /**
- * DB 레시피를 이 목록과 똑같이 맞춘다: 저장하고, 목록에 없는 예전 레시피는 지운다(재료는 cascade).
+ * DB 레시피를 이 목록과 똑같이 맞춘다: 저장하고, 목록에 없는 예전 레시피는 지운다.
  * 목록이 100개 미만이면 API 이상 응답·빈 파일로 보고 아무것도 바꾸지 않는다.
  * shortcut: 장보기의 fromRecipeId는 FK가 없어 지운 레시피를 가리킬 수 있다, 장보기 API(B9) 때 null 처리
  */
@@ -174,19 +164,23 @@ export async function renormalize(
   const recipe: Change[] = [];
   const user: Change[] = [];
 
-  const recipeRows = await prisma.recipeIngredient.findMany({
-    where: { raw: { not: null } },
-    select: { id: true, name: true, raw: true },
+  const recipeRows = await prisma.recipe.findMany({
+    select: { id: true, ingredients: true },
   });
   for (const row of recipeRows) {
-    const parsed = parsePiece(row.raw!);
-    const to = parsed ? normalizeName(aliases, parsed.name) : row.name;
-    if (to === row.name) continue;
-    recipe.push({ from: row.name, to });
-    if (apply)
-      await prisma.recipeIngredient.update({
+    let changed = false;
+    const parts = toParts(row.ingredients).map((part) => {
+      const parsed = part.raw ? parsePiece(part.raw) : null;
+      const to = parsed ? normalizeName(aliases, parsed.name) : part.name;
+      if (to === part.name) return part;
+      recipe.push({ from: part.name, to });
+      changed = true;
+      return { ...part, name: to };
+    });
+    if (apply && changed)
+      await prisma.recipe.update({
         where: { id: row.id },
-        data: { name: to },
+        data: { ingredients: parts },
       });
   }
 

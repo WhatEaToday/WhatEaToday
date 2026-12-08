@@ -17,7 +17,7 @@ describe('마스터 재료 시드 데이터', () => {
     expect(dup).toEqual([]);
   });
 
-  it('별칭에 자기 이름을 넣지 않는다 (시드가 자동으로 넣는다)', () => {
+  it('별칭에 자기 이름을 넣지 않는다 (표준 이름은 name 칸이 맡는다)', () => {
     const self = MASTER_SEED.filter((m) => m.aliases.includes(m.name));
     expect(self.map((m) => m.name)).toEqual([]);
     expect(new Set(names).size).toBe(names.length);

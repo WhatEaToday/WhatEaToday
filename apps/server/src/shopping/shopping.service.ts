@@ -3,6 +3,7 @@ import type { ShoppingItem } from '@whateatoday/shared';
 import type { ShoppingItem as ShoppingRow } from '../generated/prisma/client.js';
 import { toStandardName } from '../ingredient-masters/alias-map.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { toParts } from '../recipes/recipe-parts.js';
 import { pickMissing } from './pick-missing.js';
 
 const toItem = (row: ShoppingRow): ShoppingItem => ({
@@ -70,12 +71,7 @@ export class ShoppingService {
     const [recipe, fridge, list] = await Promise.all([
       this.prisma.recipe.findUnique({
         where: { id: recipeId },
-        select: {
-          ingredients: {
-            select: { name: true },
-            orderBy: [{ position: 'asc' }, { id: 'asc' }],
-          },
-        },
+        select: { ingredients: true },
       }),
       this.prisma.ingredient.findMany({
         where: { userId },
@@ -88,7 +84,7 @@ export class ShoppingService {
     ]);
     if (!recipe) throw new NotFoundException('레시피를 찾을 수 없습니다');
     const names = pickMissing(
-      recipe.ingredients.map((i) => i.name),
+      toParts(recipe.ingredients).map((i) => i.name),
       new Set(fridge.map((i) => i.name)),
       new Set(list.filter((i) => !i.checked).map((i) => i.name)),
     );

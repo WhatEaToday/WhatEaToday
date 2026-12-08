@@ -37,28 +37,25 @@ export class IngredientMastersService {
   constructor(private readonly prisma: PrismaService) {}
 
   async search(q: string): Promise<IngredientMaster[]> {
-    const contains = { contains: q, mode: 'insensitive' as const };
-    // 맞는 것을 다 가져와 정렬한 뒤 자른다: DB에서 먼저 20개로 자르면 정확히 맞는 재료가 빠질 수 있다
-    // shortcut: 마스터 수백 개 규모 가정, 수천 개를 넘으면 SQL 정렬 + LIMIT으로 옮긴다
+    // 별칭은 배열 칸이라 DB에서 부분 검색이 안 된다: 전부 읽어 여기서 거른 뒤 정렬하고 자른다
+    // shortcut: 마스터 93개 규모 가정, 수천 개를 넘으면 별칭을 검색용 칸·인덱스로 옮긴다
     const rows = await this.prisma.ingredientMaster.findMany({
-      where: {
-        OR: [{ name: contains }, { aliases: { some: { alias: contains } } }],
-      },
       // 칸을 직접 고른다: 나중에 내부용 칸이 생겨도 응답에 섞이지 않게
       select: {
         id: true,
         name: true,
         category: true,
         shelfDays: true,
-        aliases: { select: { alias: true } },
+        aliases: true,
       },
     });
+    const query = q.toLowerCase();
     return rankMasters(
-      rows.map((r) => ({
-        ...r,
-        id: String(r.id),
-        aliases: r.aliases.map((a) => a.alias),
-      })),
+      rows
+        .filter((r) =>
+          [r.name, ...r.aliases].some((n) => n.toLowerCase().includes(query)),
+        )
+        .map((r) => ({ ...r, id: String(r.id) })),
       q,
     );
   }
