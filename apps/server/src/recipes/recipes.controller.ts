@@ -1,12 +1,7 @@
-import {
-  Controller,
-  Get,
-  NotFoundException,
-  Param,
-  ParseUUIDPipe,
-} from '@nestjs/common';
+import { Controller, Get, NotFoundException, Param } from '@nestjs/common';
 import type { Recipe } from '@whateatoday/shared';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { ParseIdPipe } from '../common/parse-id.pipe.js';
 import { UserId } from '../users/current-user.guard.js';
 import { toRecipeDetail } from './recipe-detail.js';
 
@@ -18,7 +13,7 @@ export class RecipesController {
   @Get(':id')
   async get(
     @UserId() userId: string,
-    @Param('id', ParseUUIDPipe) id: string,
+    @Param('id', ParseIdPipe) id: number,
   ): Promise<Recipe> {
     const [row, fridge] = await Promise.all([
       this.prisma.recipe.findUnique({

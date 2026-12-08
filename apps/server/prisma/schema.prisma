@@ -31,7 +31,7 @@ model User {
 
 /// 사용자 냉장고에 있는 재료
 model Ingredient {
-  id         String      @id @default(uuid())
+  id         Int         @id @default(autoincrement())
   userId     String
   user       User        @relation(fields: [userId], references: [id], onDelete: Cascade)
   name       String
@@ -46,7 +46,7 @@ model Ingredient {
 
 /// 공공 API에서 가져온 레시피
 model Recipe {
-  id          String             @id @default(uuid())
+  id          Int                @id @default(autoincrement())
   /// 원본 데이터의 레시피 번호 (다시 가져올 때 중복 방지)
   sourceId    String             @unique
   title       String
@@ -58,8 +58,8 @@ model Recipe {
 
 /// 레시피에 들어가는 재료. 추천할 때 name을 사용자 재료 이름과 비교한다.
 model RecipeIngredient {
-  id       String  @id @default(uuid())
-  recipeId String
+  id       Int     @id @default(autoincrement())
+  recipeId Int
   recipe   Recipe  @relation(fields: [recipeId], references: [id], onDelete: Cascade)
   name     String
   amount   String
@@ -74,7 +74,7 @@ model RecipeIngredient {
 /// 표준 재료 이름. 사용자 재료·레시피 재료를 저장할 때 이름을 여기 name으로 바꿔 둔다 (docs/backend.md 재료 이름 정규화).
 /// FK는 걸지 않는다: 마스터에 없는 재료도 그대로 저장·매칭할 수 있게.
 model IngredientMaster {
-  id        String            @id @default(uuid())
+  id        Int               @id @default(autoincrement())
   name      String            @unique
   /// 채소, 육류 등. 자동완성 묶음·정렬용
   category  String?
@@ -85,22 +85,22 @@ model IngredientMaster {
 
 /// 다른 이름 → 표준 이름 (달걀 → 계란, 파 → 대파). alias가 유일해야 변환 결과가 하나로 정해진다.
 model IngredientAlias {
-  id       String           @id @default(uuid())
+  id       Int              @id @default(autoincrement())
   alias    String           @unique
-  masterId String
+  masterId Int
   master   IngredientMaster @relation(fields: [masterId], references: [id], onDelete: Cascade)
 
   @@index([masterId])
 }
 
 model ShoppingItem {
-  id           String   @id @default(uuid())
+  id           Int      @id @default(autoincrement())
   userId       String
   user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   name         String
   checked      Boolean  @default(false)
   /// 레시피가 지워져도 장보기 줄은 남기고 연결만 끊는다
-  fromRecipeId String?
+  fromRecipeId Int?
   fromRecipe   Recipe?  @relation(fields: [fromRecipeId], references: [id], onDelete: SetNull)
   createdAt    DateTime @default(now())
 

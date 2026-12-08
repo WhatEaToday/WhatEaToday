@@ -15,7 +15,7 @@ describe('추천 API (e2e, B7)', () => {
   const tag = randomUUID().slice(0, 8);
   const mine = `테스트재료-${tag}`;
   const other = `테스트없는재료-${tag}`;
-  const recipeIds: string[] = [];
+  const recipeIds: number[] = [];
 
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({

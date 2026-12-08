@@ -6,10 +6,10 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import { pickMissing } from './pick-missing.js';
 
 const toItem = (row: ShoppingRow): ShoppingItem => ({
-  id: row.id,
+  id: String(row.id),
   name: row.name,
   checked: row.checked,
-  fromRecipeId: row.fromRecipeId,
+  fromRecipeId: row.fromRecipeId === null ? null : String(row.fromRecipeId),
 });
 
 const notFound = () => new NotFoundException('장보기 항목을 찾을 수 없습니다');
@@ -41,7 +41,7 @@ export class ShoppingService {
 
   async setChecked(
     userId: string,
-    id: string,
+    id: number,
     checked: boolean,
   ): Promise<ShoppingItem> {
     const { count } = await this.prisma.shoppingItem.updateMany({
@@ -55,7 +55,7 @@ export class ShoppingService {
     return toItem(row);
   }
 
-  async remove(userId: string, id: string): Promise<void> {
+  async remove(userId: string, id: number): Promise<void> {
     const { count } = await this.prisma.shoppingItem.deleteMany({
       where: { id, userId },
     });
@@ -66,7 +66,7 @@ export class ShoppingService {
    * 레시피에서 부족한 재료를 한 번에 담고, 이번에 담긴 것만 원문 순서로 돌려준다.
    * 산 것으로 체크된 채 목록에 남은 재료는 새로 만들지 않고 체크를 풀어 다시 살 것으로 돌린다 (#43 리뷰)
    */
-  async addMissing(userId: string, recipeId: string): Promise<ShoppingItem[]> {
+  async addMissing(userId: string, recipeId: number): Promise<ShoppingItem[]> {
     const [recipe, fridge, list] = await Promise.all([
       this.prisma.recipe.findUnique({
         where: { id: recipeId },

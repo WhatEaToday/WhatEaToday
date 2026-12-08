@@ -5,11 +5,11 @@ import {
   Get,
   HttpCode,
   Param,
-  ParseUUIDPipe,
   Patch,
   Post,
 } from '@nestjs/common';
 import type { Ingredient } from '@whateatoday/shared';
+import { ParseIdPipe } from '../common/parse-id.pipe.js';
 import { UserId } from '../users/current-user.guard.js';
 import {
   type ParsedIngredientInput,
@@ -38,7 +38,7 @@ export class IngredientsController {
   @Patch(':id')
   update(
     @UserId() userId: string,
-    @Param('id', ParseUUIDPipe) id: string,
+    @Param('id', ParseIdPipe) id: number,
     @Body() body: unknown,
   ): Promise<Ingredient> {
     return this.ingredients.update(
@@ -52,7 +52,7 @@ export class IngredientsController {
   @HttpCode(204)
   remove(
     @UserId() userId: string,
-    @Param('id', ParseUUIDPipe) id: string,
+    @Param('id', ParseIdPipe) id: number,
   ): Promise<void> {
     return this.ingredients.remove(userId, id);
   }

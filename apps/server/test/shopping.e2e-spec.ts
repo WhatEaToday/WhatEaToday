@@ -12,7 +12,7 @@ describe('장보기 API (e2e, B9)', () => {
   let app: INestApplication<App>;
   let prisma: PrismaService;
   const sourceId = `e2e-shopping-${randomUUID()}`;
-  let recipeId: string;
+  let recipeId: number;
 
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({
@@ -132,7 +132,7 @@ describe('장보기 API (e2e, B9)', () => {
       expect.objectContaining({
         name: '대파',
         checked: false,
-        fromRecipeId: recipeId,
+        fromRecipeId: String(recipeId),
       }),
     ]);
 
@@ -173,7 +173,7 @@ describe('장보기 API (e2e, B9)', () => {
 
   it('없는 레시피는 404', async () =>
     request(server())
-      .post(`/shopping-items/from-recipe/${randomUUID()}`)
+      .post(`/shopping-items/from-recipe/2147483647`)
       .set(await newGuest())
       .expect(404));
 

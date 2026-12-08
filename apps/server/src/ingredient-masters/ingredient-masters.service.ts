@@ -54,7 +54,11 @@ export class IngredientMastersService {
       },
     });
     return rankMasters(
-      rows.map((r) => ({ ...r, aliases: r.aliases.map((a) => a.alias) })),
+      rows.map((r) => ({
+        ...r,
+        id: String(r.id),
+        aliases: r.aliases.map((a) => a.alias),
+      })),
       q,
     );
   }

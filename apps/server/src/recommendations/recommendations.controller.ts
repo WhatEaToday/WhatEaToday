@@ -38,7 +38,7 @@ export class RecommendationsController {
         name: i.name,
         expiryDate: i.expiryDate ? toDateString(i.expiryDate) : null,
       })),
-      recipes,
+      recipes.map((r) => ({ ...r, id: String(r.id) })),
       today,
     );
   }
