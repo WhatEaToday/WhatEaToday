@@ -15,6 +15,40 @@
   font-weight: 700;
   letter-spacing: -0.02em;
 }
+/* 오른쪽 위 로그인·프로필 알약 (사진 위에서도 보이게 흰 바탕) */
+.account {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  max-width: 45%;
+  margin-left: auto;
+  padding: 0 14px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-background);
+  font-size: var(--font-small);
+  font-weight: 700;
+  color: var(--color-text);
+  text-decoration: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.account:has(.accountAvatar) {
+  padding-left: 4px;
+}
+.accountAvatar {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  font-size: var(--font-caption);
+  color: var(--color-on-primary);
+}
 
 /* 오늘의 추천: 화면 끝까지 닿는 초록 판 (사진이 없을 때 모양) */
 .hero {

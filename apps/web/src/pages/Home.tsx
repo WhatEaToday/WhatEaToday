@@ -1,7 +1,7 @@
 import type { Recommendation } from '@whateatoday/shared';
 import { useState } from 'react';
-import { useNavigate } from 'react-router';
-import { useIngredients, useRecommendations } from '../api/hooks';
+import { Link, useNavigate } from 'react-router';
+import { useIngredients, useMe, useRecommendations } from '../api/hooks';
 import { RecipeRow } from '../components/recipe/RecipeRow';
 import { Button, ErrorState, Loading } from '../components/ui';
 import { expiryLabel, expiryLevel } from '../lib/expiry';
@@ -14,6 +14,7 @@ const QUICK = ['계란', '대파', '두부', '양파', '김치', '밥'];
 export default function HomePage() {
   const fridge = useIngredients();
   const recs = useRecommendations();
+  const me = useMe();
   const navigate = useNavigate();
   const [pick, setPick] = useState(0);
 
@@ -24,6 +25,19 @@ export default function HomePage() {
     <header className={styles.header}>
       <img src="/favicon.svg" alt="" width={32} height={32} />
       <span className={styles.brand}>오늘 뭐 먹지</span>
+      {/* 오른쪽 위: 게스트면 로그인, 가입했으면 프로필 → 마이 페이지 (A9, 피그마 70:4 · 84:253) */}
+      {me.data?.email ? (
+        <Link to="/me" className={styles.account}>
+          <span className={styles.accountAvatar} aria-hidden>
+            {me.data.nickname.slice(0, 1)}
+          </span>
+          {me.data.nickname}
+        </Link>
+      ) : me.isSuccess ? (
+        <Link to="/login" className={styles.account}>
+          로그인
+        </Link>
+      ) : null}
     </header>
   );
 
