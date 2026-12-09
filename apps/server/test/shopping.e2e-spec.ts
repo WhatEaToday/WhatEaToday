@@ -12,7 +12,7 @@ describe('장보기 API (e2e, B9)', () => {
   let app: INestApplication<App>;
   let prisma: PrismaService;
   const sourceId = `e2e-shopping-${randomUUID()}`;
-  let recipeId: string;
+  let recipeId: number;
 
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({
@@ -25,18 +25,17 @@ describe('장보기 API (e2e, B9)', () => {
     await prisma.ingredientMaster.upsert({
       where: { name: '계란' },
       update: {},
-      create: { name: '계란', aliases: { create: [{ alias: '달걀' }] } },
+      create: { name: '계란', aliases: ['달걀'] },
     });
     const recipe = await prisma.recipe.create({
       data: {
         sourceId,
         title: '장보기 테스트 찌개',
         steps: ['끓인다'],
-        ingredients: {
-          create: ['계란', '대파', '두부', '대파', '소금'].map(
-            (name, position) => ({ name, amount: '1개', position }),
-          ),
-        },
+        ingredients: ['계란', '대파', '두부', '대파', '소금'].map((name) => ({
+          name,
+          amount: '1개',
+        })),
       },
     });
     recipeId = recipe.id;
@@ -132,7 +131,7 @@ describe('장보기 API (e2e, B9)', () => {
       expect.objectContaining({
         name: '대파',
         checked: false,
-        fromRecipeId: recipeId,
+        fromRecipeId: String(recipeId),
       }),
     ]);
 
@@ -173,7 +172,7 @@ describe('장보기 API (e2e, B9)', () => {
 
   it('없는 레시피는 404', async () =>
     request(server())
-      .post(`/shopping-items/from-recipe/${randomUUID()}`)
+      .post(`/shopping-items/from-recipe/2147483647`)
       .set(await newGuest())
       .expect(404));
 
@@ -184,7 +183,7 @@ describe('장보기 API (e2e, B9)', () => {
         sourceId: `e2e-shopping-temp-${randomUUID()}`,
         title: '지울 레시피',
         steps: [],
-        ingredients: { create: [{ name: '애호박', amount: '1개' }] },
+        ingredients: [{ name: '애호박', amount: '1개' }],
       },
     });
     await request(server())

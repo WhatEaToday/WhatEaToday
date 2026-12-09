@@ -1,6 +1,7 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import type { IngredientMaster } from '@whateatoday/shared';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { allowedTypos, toJamo, typoDistance } from './jamo.js';
 
 const LIMIT = 20;
 
@@ -32,30 +33,67 @@ export function rankMasters(rows: MasterRow[], q: string): IngredientMaster[] {
     .map(({ m }) => ({ ...m, aliases: m.aliases.filter((a) => a !== m.name) }));
 }
 
+type MasterDbRow = Omit<MasterRow, 'id'> & { id: number; typos: string[] };
+
+const names = (r: MasterDbRow) => [r.name, ...r.aliases, ...r.typos];
+
+// 오타 칸은 응답에 싣지 않는다 (packages/shared IngredientMaster 모양 그대로)
+const toResponse = (r: MasterDbRow): MasterRow => ({
+  id: String(r.id),
+  name: r.name,
+  category: r.category,
+  shelfDays: r.shelfDays,
+  aliases: r.aliases,
+});
+
+const TYPO_LIMIT = 5;
+
+/** 오타 후보 (우ㅠ → 우유, ㄷ라걀 → 계란): 이름·별칭·오타 중 자모가 가장 덜 다른 것으로 재서 가까운 순 5개 */
+export function findTypos<
+  T extends { name: string; aliases: string[]; typos: string[] },
+>(rows: T[], q: string): T[] {
+  const query = toJamo(q);
+  const max = allowedTypos(query);
+  if (max === 0) return [];
+  return rows
+    .map((r) => ({
+      r,
+      d: Math.min(
+        ...[r.name, ...r.aliases, ...r.typos].map((n) =>
+          typoDistance(query, n),
+        ),
+      ),
+    }))
+    .filter(({ d }) => d <= max)
+    .sort((a, b) => a.d - b.d || a.r.name.localeCompare(b.r.name, 'ko'))
+    .slice(0, TYPO_LIMIT)
+    .map(({ r }) => r);
+}
+
 @Injectable()
 export class IngredientMastersService {
   constructor(private readonly prisma: PrismaService) {}
 
   async search(q: string): Promise<IngredientMaster[]> {
-    const contains = { contains: q, mode: 'insensitive' as const };
-    // 맞는 것을 다 가져와 정렬한 뒤 자른다: DB에서 먼저 20개로 자르면 정확히 맞는 재료가 빠질 수 있다
-    // shortcut: 마스터 수백 개 규모 가정, 수천 개를 넘으면 SQL 정렬 + LIMIT으로 옮긴다
+    // 별칭은 배열 칸이라 DB에서 부분 검색이 안 된다: 전부 읽어 여기서 거른 뒤 정렬하고 자른다
+    // shortcut: 마스터 93개 규모 가정, 수천 개를 넘으면 별칭을 검색용 칸·인덱스로 옮긴다
     const rows = await this.prisma.ingredientMaster.findMany({
-      where: {
-        OR: [{ name: contains }, { aliases: { some: { alias: contains } } }],
-      },
-      // 칸을 직접 고른다: 나중에 내부용 칸이 생겨도 응답에 섞이지 않게
       select: {
         id: true,
         name: true,
         category: true,
         shelfDays: true,
-        aliases: { select: { alias: true } },
+        aliases: true,
+        typos: true,
       },
     });
-    return rankMasters(
-      rows.map((r) => ({ ...r, aliases: r.aliases.map((a) => a.alias) })),
-      q,
+    const query = q.toLowerCase();
+    const direct = rows.filter((r) =>
+      names(r).some((n) => n.toLowerCase().includes(query)),
     );
+    // 글자가 그대로 맞는 게 하나도 없을 때만 오타로 찾는다: '배추'에 '부추'가 섞이지 않게
+    return direct.length > 0
+      ? rankMasters(direct.map(toResponse), q)
+      : findTypos(rows, q).map(toResponse);
   }
 }

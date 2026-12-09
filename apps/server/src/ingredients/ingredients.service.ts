@@ -9,7 +9,7 @@ import {
 } from './ingredient-input.js';
 
 const toIngredient = (row: IngredientRow): Ingredient => ({
-  id: row.id,
+  id: String(row.id),
   name: row.name,
   quantity: row.quantity,
   unit: row.unit,
@@ -52,7 +52,7 @@ export class IngredientsService {
   // 남의 재료와 없는 재료를 구분하지 않고 404: where에 userId를 같이 걸어 본인 것만 바뀌게 한다
   async update(
     userId: string,
-    id: string,
+    id: number,
     input: Partial<ParsedIngredientInput>,
   ): Promise<Ingredient> {
     const data = input.name
@@ -69,7 +69,7 @@ export class IngredientsService {
     return toIngredient(row);
   }
 
-  async remove(userId: string, id: string): Promise<void> {
+  async remove(userId: string, id: number): Promise<void> {
     const { count } = await this.prisma.ingredient.deleteMany({
       where: { id, userId },
     });

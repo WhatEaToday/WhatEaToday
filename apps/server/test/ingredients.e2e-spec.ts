@@ -21,7 +21,7 @@ describe('게스트와 재료 API (e2e)', () => {
     await prisma.ingredientMaster.upsert({
       where: { name: '계란' },
       update: {},
-      create: { name: '계란', aliases: { create: [{ alias: '달걀' }] } },
+      create: { name: '계란', aliases: ['달걀'] },
     });
   });
 

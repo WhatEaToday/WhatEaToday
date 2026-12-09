@@ -5,6 +5,7 @@ import { App } from 'supertest/types.js';
 import { AppModule } from './../src/app.module.js';
 import { PrismaService } from './../src/prisma/prisma.service.js';
 import { seedMasters } from './../src/ingredient-masters/seed-masters.js';
+import { toStandardName } from './../src/ingredient-masters/alias-map.js';
 
 describe('마스터 재료 시드와 자동완성 (e2e)', () => {
   let app: INestApplication<App>;
@@ -27,33 +28,34 @@ describe('마스터 재료 시드와 자동완성 (e2e)', () => {
   const search = (q: string) =>
     request(app.getHttpServer()).get('/ingredient-masters').query({ q });
 
+  const all = () =>
+    prisma.ingredientMaster.findMany({
+      orderBy: { name: 'asc' },
+      select: { name: true, category: true, shelfDays: true, aliases: true },
+    });
+
   it('시드를 두 번 돌려도 같은 결과 (멱등)', async () => {
-    const before = await prisma.ingredientAlias.count();
+    const before = await all();
     await seedMasters(prisma);
-    expect(await prisma.ingredientAlias.count()).toBe(before);
+    expect(await all()).toEqual(before);
   });
 
-  it('시드는 표준 이름 자신도 별칭 표에 넣는다 (다른 재료 별칭과 겹침을 DB가 막게)', async () => {
-    const self = await prisma.ingredientAlias.findUnique({
-      where: { alias: '대파' },
-      select: { master: { select: { name: true } } },
-    });
-    expect(self?.master.name).toBe('대파');
+  it('별칭과 표준 이름 모두 표준 이름으로 바뀐다 (달걀 → 계란, 대파 → 대파)', async () => {
+    expect(await toStandardName(prisma, '달걀')).toBe('계란');
+    expect(await toStandardName(prisma, '대파')).toBe('대파');
+    expect(await toStandardName(prisma, '없는재료')).toBe('없는재료');
   });
 
   it('시드에서 뺀 별칭은 다시 돌리면 지워진다', async () => {
+    await prisma.ingredientMaster.update({
+      where: { name: '대파' },
+      data: { aliases: { push: '옛날파이름' } },
+    });
+    await seedMasters(prisma);
     const master = await prisma.ingredientMaster.findUniqueOrThrow({
       where: { name: '대파' },
     });
-    await prisma.ingredientAlias.create({
-      data: { alias: '옛날파이름', masterId: master.id },
-    });
-    await seedMasters(prisma);
-    expect(
-      await prisma.ingredientAlias.findUnique({
-        where: { alias: '옛날파이름' },
-      }),
-    ).toBeNull();
+    expect(master.aliases).not.toContain('옛날파이름');
   });
 
   it('게스트 ID 없이도 검색된다 (공용 데이터)', async () => {
@@ -71,6 +73,18 @@ describe('마스터 재료 시드와 자동완성 (e2e)', () => {
     const res = await search('파').expect(200);
     expect(res.body[0].name).toBe('대파');
     expect(res.body.length).toBeLessThanOrEqual(20);
+  });
+
+  it('오타도 찾고, 응답에 오타 칸은 없다 (ㄷ라걀 → 계란, dndb → 우유)', async () => {
+    expect((await search('ㄷ라걀').expect(200)).body[0].name).toBe('계란');
+    const res = await search('dndb').expect(200);
+    expect(res.body.map((m: { name: string }) => m.name)).toEqual(['우유']);
+    expect(res.body[0]).not.toHaveProperty('typos');
+  });
+
+  it('글자가 맞는 재료가 있으면 오타 후보는 섞지 않는다 (배추에 부추 없음)', async () => {
+    const res = await search('배추').expect(200);
+    expect(res.body.map((m: { name: string }) => m.name)).not.toContain('부추');
   });
 
   it('빈 검색어는 빈 배열', async () => {

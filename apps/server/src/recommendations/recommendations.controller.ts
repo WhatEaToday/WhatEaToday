@@ -2,6 +2,7 @@ import { Controller, Get } from '@nestjs/common';
 import type { RecommendResponse } from '@whateatoday/shared';
 import { toDateString } from '../ingredients/ingredient-input.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { toParts } from '../recipes/recipe-parts.js';
 import { UserId } from '../users/current-user.guard.js';
 import { recommend } from './recommend.js';
 
@@ -25,7 +26,7 @@ export class RecommendationsController {
           id: true,
           title: true,
           imageUrl: true,
-          ingredients: { select: { name: true } },
+          ingredients: true,
         },
       }),
     ]);
@@ -38,7 +39,11 @@ export class RecommendationsController {
         name: i.name,
         expiryDate: i.expiryDate ? toDateString(i.expiryDate) : null,
       })),
-      recipes,
+      recipes.map((r) => ({
+        ...r,
+        id: String(r.id),
+        ingredients: toParts(r.ingredients),
+      })),
       today,
     );
   }

@@ -6,11 +6,11 @@ import {
   Get,
   HttpCode,
   Param,
-  ParseUUIDPipe,
   Patch,
   Post,
 } from '@nestjs/common';
 import type { ShoppingItem } from '@whateatoday/shared';
+import { ParseIdPipe } from '../common/parse-id.pipe.js';
 import { UserId } from '../users/current-user.guard.js';
 import { ShoppingService } from './shopping.service.js';
 
@@ -43,7 +43,7 @@ export class ShoppingController {
   @Post('from-recipe/:recipeId')
   addMissing(
     @UserId() userId: string,
-    @Param('recipeId', ParseUUIDPipe) recipeId: string,
+    @Param('recipeId', ParseIdPipe) recipeId: number,
   ): Promise<ShoppingItem[]> {
     return this.shopping.addMissing(userId, recipeId);
   }
@@ -51,7 +51,7 @@ export class ShoppingController {
   @Patch(':id')
   setChecked(
     @UserId() userId: string,
-    @Param('id', ParseUUIDPipe) id: string,
+    @Param('id', ParseIdPipe) id: number,
     @Body() body: unknown,
   ): Promise<ShoppingItem> {
     const checked = field(body, 'checked');
@@ -65,7 +65,7 @@ export class ShoppingController {
   @HttpCode(204)
   remove(
     @UserId() userId: string,
-    @Param('id', ParseUUIDPipe) id: string,
+    @Param('id', ParseIdPipe) id: number,
   ): Promise<void> {
     return this.shopping.remove(userId, id);
   }

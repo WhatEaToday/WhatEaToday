@@ -12,7 +12,7 @@ describe('IngredientsService.update', () => {
     } as unknown as PrismaService;
 
     await expect(
-      new IngredientsService(prisma).update('u1', 'i1', { quantity: 2 }),
+      new IngredientsService(prisma).update('u1', 1, { quantity: 2 }),
     ).rejects.toBeInstanceOf(NotFoundException);
   });
 });

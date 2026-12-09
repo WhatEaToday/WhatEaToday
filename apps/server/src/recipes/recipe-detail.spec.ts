@@ -1,7 +1,7 @@
 import { toRecipeDetail } from './recipe-detail.js';
 
 const row = {
-  id: 'r1',
+  id: 1,
   title: '된장국',
   imageUrl: null,
   steps: ['끓인다'],
@@ -27,7 +27,7 @@ describe('toRecipeDetail', () => {
   it('레시피 칸은 그대로 담는다 (원문 순서 유지)', () => {
     const detail = toRecipeDetail(row, new Set());
     expect(detail).toMatchObject({
-      id: 'r1',
+      id: '1',
       title: '된장국',
       imageUrl: null,
       steps: ['끓인다'],

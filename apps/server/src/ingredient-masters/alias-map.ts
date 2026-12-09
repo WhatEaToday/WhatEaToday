@@ -2,12 +2,16 @@ import type { PrismaClient } from '../generated/prisma/client.js';
 
 export type AliasMap = Map<string, { name: string; category: string | null }>;
 
-/** 별칭 표 전체를 한 번에 읽는다 (별칭 → 표준 이름·분류). 레시피 수백 개를 한꺼번에 정규화할 때 쓴다 */
+/** 마스터 전체를 한 번에 읽어 (표준 이름·별칭·오타 → 표준 이름·분류)로. 레시피 수백 개를 한꺼번에 정규화할 때 쓴다 */
 export async function loadAliasMap(prisma: PrismaClient): Promise<AliasMap> {
-  const rows = await prisma.ingredientAlias.findMany({
-    select: { alias: true, master: { select: { name: true, category: true } } },
+  const rows = await prisma.ingredientMaster.findMany({
+    select: { name: true, category: true, aliases: true, typos: true },
   });
-  return new Map(rows.map((r) => [r.alias, r.master]));
+  return new Map(
+    rows.flatMap(({ name, category, aliases, typos }) =>
+      [name, ...aliases, ...typos].map((n) => [n, { name, category }] as const),
+    ),
+  );
 }
 
 /** 표준 이름으로. 마스터에 없으면 그대로 (backend.md 재료 이름 정규화) */
@@ -19,9 +23,9 @@ export async function toStandardName(
   prisma: PrismaClient,
   name: string,
 ): Promise<string> {
-  const alias = await prisma.ingredientAlias.findUnique({
-    where: { alias: name },
-    select: { master: { select: { name: true } } },
+  const master = await prisma.ingredientMaster.findFirst({
+    where: { OR: [{ aliases: { has: name } }, { typos: { has: name } }] },
+    select: { name: true },
   });
-  return alias?.master.name ?? name;
+  return master?.name ?? name;
 }

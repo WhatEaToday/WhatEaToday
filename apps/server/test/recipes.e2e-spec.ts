@@ -1,6 +1,5 @@
 import { Test } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
-import { randomUUID } from 'node:crypto';
 import request from 'supertest';
 import { App } from 'supertest/types.js';
 import { AppModule } from './../src/app.module.js';
@@ -10,8 +9,8 @@ import { PrismaService } from './../src/prisma/prisma.service.js';
 describe('레시피 상세 API (e2e, B8)', () => {
   let app: INestApplication<App>;
   let prisma: PrismaService;
-  const sourceId = `e2e-detail-${randomUUID()}`;
-  let recipeId: string;
+  const sourceId = `e2e-detail-2147483647`;
+  let recipeId: number;
 
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({
@@ -73,7 +72,7 @@ describe('레시피 상세 API (e2e, B8)', () => {
       .set(as)
       .expect(200);
     expect(res.body).toEqual({
-      id: recipeId,
+      id: String(recipeId),
       title: '상세 테스트 된장국',
       imageUrl: null,
       steps: ['끓인다', '담는다'],
@@ -88,13 +87,13 @@ describe('레시피 상세 API (e2e, B8)', () => {
 
   it('없는 레시피는 404와 message', async () => {
     const res = await request(app.getHttpServer())
-      .get(`/recipes/${randomUUID()}`)
+      .get(`/recipes/2147483647`)
       .set(await newGuest())
       .expect(404);
     expect(res.body).toEqual({ message: '레시피를 찾을 수 없습니다' });
   });
 
-  it('id가 UUID 형식이 아니면 400', async () =>
+  it('id가 순번 형식이 아니면 400', async () =>
     request(app.getHttpServer())
       .get('/recipes/abc')
       .set(await newGuest())

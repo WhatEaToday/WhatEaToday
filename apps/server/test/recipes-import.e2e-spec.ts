@@ -10,6 +10,7 @@ import {
   saveRecipes,
   type CookRow,
 } from './../src/recipes/import-recipes.js';
+import { toParts } from './../src/recipes/recipe-parts.js';
 
 // 실제 수집 레시피와 섞이지 않게 테스트 레시피 번호는 'test-'로 시작한다
 describe('레시피 저장과 다시 정규화 (e2e)', () => {
@@ -45,42 +46,52 @@ describe('레시피 저장과 다시 정규화 (e2e)', () => {
     await app.close();
   });
 
-  const saved = () =>
-    prisma.recipe.findUniqueOrThrow({
+  const saved = async () => {
+    const r = await prisma.recipe.findUniqueOrThrow({
       where: { sourceId: 'test-1' },
-      include: { ingredients: true },
     });
+    return { ...r, ingredients: toParts(r.ingredients) };
+  };
+  const eggName = async () =>
+    (await saved()).ingredients.find((i) => i.raw === '달걀 50g')?.name;
 
-  it('저장하면 표준 이름과 원문이 남고, 두 번 저장해도 재료가 늘지 않는다', async () => {
+  it('저장하면 표준 이름과 원문이 원문 순서로 남고, 두 번 저장해도 재료가 늘지 않는다', async () => {
     const recipe = buildRecipe(row, await loadAliasMap(prisma));
     await saveRecipes(prisma, [recipe]);
     await saveRecipes(prisma, [recipe]);
     const r = await saved();
     expect(r.imageUrl).toBe('https://www.foodsafetykorea.go.kr/a.png');
     expect(r.steps).toEqual(['끓인다.']);
-    expect(r.ingredients.map((i) => `${i.name}|${i.raw}`).sort()).toEqual(
-      ['계란|달걀 50g', '대파|다진 대파 5g', '물|물 300ml'].sort(),
-    );
+    expect(r.ingredients.map((i) => `${i.name}|${i.raw}`)).toEqual([
+      '계란|달걀 50g',
+      '대파|다진 대파 5g',
+      '물|물 300ml',
+    ]);
   });
 
   it('다시 정규화: 원문에서 이름을 다시 뽑아 표준 이름으로 고친다', async () => {
     const r = await saved();
-    const egg = r.ingredients.find((i) => i.raw === '달걀 50g')!;
-    await prisma.recipeIngredient.update({
-      where: { id: egg.id },
-      data: { name: '달걀' },
+    await prisma.recipe.update({
+      where: { id: r.id },
+      data: {
+        ingredients: r.ingredients.map((i) =>
+          i.raw === '달걀 50g' ? { ...i, name: '달걀' } : i,
+        ),
+      },
     });
 
     const dry = await renormalize(prisma, { apply: false });
     expect(dry.recipe).toContainEqual({ from: '달걀', to: '계란' });
-    expect((await saved()).ingredients.find((i) => i.id === egg.id)?.name).toBe(
-      '달걀',
-    );
+    expect(await eggName()).toBe('달걀');
 
     await renormalize(prisma, { apply: true });
-    expect((await saved()).ingredients.find((i) => i.id === egg.id)?.name).toBe(
+    expect(await eggName()).toBe('계란');
+    // 다른 재료와 순서는 그대로
+    expect((await saved()).ingredients.map((i) => i.name)).toEqual([
       '계란',
-    );
+      '대파',
+      '물',
+    ]);
   });
 
   it('다시 정규화: 사용자 재료는 --apply일 때만 표준 이름으로 바꾼다', async () => {

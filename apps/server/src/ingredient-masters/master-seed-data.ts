@@ -4,6 +4,8 @@ export interface MasterSeed {
   category: string;
   shelfDays: number | null;
   aliases: string[];
+  /** 자모 비교로 못 잡는 오타 (영문 자판으로 친 것 등). 없으면 생략 */
+  typos?: string[];
 }
 
 // shortcut: 집에서 흔한 재료 위주로 손으로 고른 목록, 레시피 수집(B5) 로그에서 빠진 이름을 보고 채운다
@@ -14,8 +16,15 @@ export const MASTER_SEED: MasterSeed[] = [
     category: '알·유제품',
     shelfDays: 21,
     aliases: ['달걀', '계란 노른자', '계란 흰자', '달걀노른자', '달걀흰자'],
+    typos: ['rPfks', 'ekfrif'],
   },
-  { name: '우유', category: '알·유제품', shelfDays: 7, aliases: [] },
+  {
+    name: '우유',
+    category: '알·유제품',
+    shelfDays: 7,
+    aliases: [],
+    typos: ['dndb'],
+  },
   { name: '버터', category: '알·유제품', shelfDays: 60, aliases: [] },
   {
     name: '치즈',
