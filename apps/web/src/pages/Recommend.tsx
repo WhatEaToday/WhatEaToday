@@ -1,7 +1,7 @@
 import { useRecommendations } from '../api/hooks';
 import { Page } from '../components/layout/Page';
 import { RecipeRow } from '../components/recipe/RecipeRow';
-import { EmptyState, ErrorState, Loading } from '../components/ui';
+import { ScreenEmpty, ScreenError, ScreenLoading } from '../components/state/ScreenState';
 import styles from './Recommend.module.css';
 
 // 추천 (F3). 모양은 피그마 페이지 2 홈의 "이것도 만들 수 있어요" 목록(70:84)을 따른다.
@@ -13,9 +13,9 @@ export default function RecommendPage() {
     return (
       <Page title="추천">
         {isPending ? (
-          <Loading message="추천을 불러오는 중" />
+          <ScreenLoading message="추천을 불러오는 중" />
         ) : (
-          <ErrorState message="추천을 불러오지 못했어요" onRetry={() => refetch()} />
+          <ScreenError message="추천을 불러오지 못했어요" onRetry={() => refetch()} />
         )}
       </Page>
     );
@@ -29,7 +29,7 @@ export default function RecommendPage() {
   return (
     <Page title="추천">
       {sections.length === 0 ? (
-        <EmptyState icon="🍳" title="만들 수 있는 요리가 아직 없어요" description="내 냉장고에 재료를 더 추가해 보세요" />
+        <ScreenEmpty icon="bowl" title="만들 수 있는 요리가 아직 없어요" description="내 냉장고에 재료를 더 추가해 보세요" />
       ) : (
         sections.map((section) => (
           <section key={section.title}>

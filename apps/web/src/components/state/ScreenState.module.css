@@ -1,0 +1,75 @@
+/* 제목 줄과 하단 탭 사이 가운데 (피그마 body).
+   90 = 화면 위 여백 16 + 제목 줄 34 + 제목 아래 16 + 화면 아래 여백 24. 넘치면 스크롤이 생긴다 */
+.center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: calc(100dvh - 90px - var(--size-tab-bar) - env(safe-area-inset-bottom));
+}
+/* 장보기: 입력 줄 48 + 아래 16 만큼 뺀다 */
+.underForm {
+  min-height: calc(100dvh - 90px - var(--size-tab-bar) - var(--size-input) - var(--space-md) - env(safe-area-inset-bottom));
+}
+
+/* 64 자리 안에 아이콘 30 (피그마 icon 354:504 등) */
+.icon {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: var(--radius-pill);
+  color: var(--color-text-faint);
+}
+.icon svg {
+  width: 30px;
+  height: 30px;
+}
+.icon [data-fill] {
+  fill: currentColor;
+}
+
+/* 빈 목록: 아이콘·제목·설명 간격 5, 제목 18/26 (피그마 Heading) */
+.empty {
+  gap: 5px;
+}
+.empty > div {
+  gap: 5px;
+  padding: 0 var(--space-md);
+}
+.empty h2 {
+  font-size: var(--font-section);
+  line-height: 26px;
+}
+.empty p {
+  line-height: normal;
+}
+
+/* 연결 오류: 회색 동그라미 안 빨간 느낌표. ErrorState의 ⚠️는 숨기고 간격 8을 이어 쓴다 */
+.error {
+  gap: var(--space-sm);
+  padding-top: var(--space-lg); /* ErrorState 아래 여백 24와 짝을 맞춘다 */
+}
+.errorIcon {
+  background: var(--color-surface);
+  color: var(--color-danger-strong);
+}
+.error [role='alert'] {
+  min-height: 0;
+  padding-top: 0;
+  align-self: stretch;
+}
+.error h2 {
+  line-height: 26px; /* 피그마 Heading 18/26 */
+}
+.error p {
+  line-height: 18px; /* 피그마 Caption 13/18 */
+}
+.error [role='alert'] > span:first-child {
+  display: none;
+}
+/* 다시 시도: 피그마는 회색 테두리·검은 글자 (공통 Button의 ghost 모양). ErrorState는 outline으로 고정이라 여기서 맞춘다 */
+.error [role='alert'] button {
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+}
