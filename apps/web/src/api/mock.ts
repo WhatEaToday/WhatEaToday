@@ -17,7 +17,7 @@ import type {
 import { isBasicIngredient } from '../lib/basicIngredients.ts';
 import { daysUntil, todayString } from '../lib/expiry.ts';
 import type { Api } from './client';
-import { ApiError } from './http.ts';
+import { ApiError, startAsGuest } from './http.ts';
 
 /** 오늘 + days일을 '2026-12-05' 형식으로 (기기 날짜 기준이라 한국 시간 새벽에도 하루 밀리지 않음) */
 const dayFromToday = (days: number) => {
@@ -245,12 +245,14 @@ export const mockApi: Api = {
     const user = { id: newId(), email: email.trim().toLowerCase(), nickname: nickname.trim() };
     accounts.push({ user, password });
     me = user;
+    startAsGuest(); // 가짜 데이터는 토큰을 저장하지 않아서, 첫 화면으로 되돌아가지 않게 "시작함"만 표시한다
     return ok<AuthUser>(user);
   },
   login: ({ email, password }) => {
     const account = findAccount(email);
     if (account?.password !== password) return Promise.reject(new ApiError(401, '이메일 또는 비밀번호가 맞지 않아요'));
     me = account.user;
+    startAsGuest();
     return ok<AuthUser>(me);
   },
   logout: () => {
