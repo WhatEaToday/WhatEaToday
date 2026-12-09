@@ -4,7 +4,8 @@ import { Link } from 'react-router';
 import { api } from '../api/client';
 import { useAddShoppingItem, useDeleteShoppingItem, useSetShoppingItemChecked, useShoppingItems } from '../api/hooks';
 import { Page } from '../components/layout/Page';
-import { Button, EmptyState, ErrorState, Loading, TextField } from '../components/ui';
+import { ScreenEmpty, ScreenError, ScreenLoading } from '../components/state/ScreenState';
+import { Button, TextField } from '../components/ui';
 import styles from './Shopping.module.css';
 
 // 장보기 (F5): 직접 추가, 산 것 체크(줄 긋기), 삭제, 어느 레시피에서 담았는지 표시
@@ -27,9 +28,9 @@ export default function ShoppingPage() {
     return (
       <Page title="장보기">
         {items.isPending ? (
-          <Loading message="장보기 목록을 불러오는 중" />
+          <ScreenLoading message="장보기 목록을 불러오는 중" />
         ) : (
-          <ErrorState message="장보기 목록을 불러오지 못했어요" onRetry={() => items.refetch()} />
+          <ScreenError message="장보기 목록을 불러오지 못했어요" onRetry={() => items.refetch()} />
         )}
       </Page>
     );
@@ -75,7 +76,8 @@ export default function ShoppingPage() {
       ) : null}
 
       {sorted.length === 0 ? (
-        <EmptyState
+        <ScreenEmpty
+          underForm
           icon="🛒"
           title="장보기 목록이 비어 있어요"
           description={'레시피에서 부족한 재료를 담거나\n위에서 직접 추가해 보세요'}
