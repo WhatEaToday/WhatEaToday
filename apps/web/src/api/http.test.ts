@@ -237,3 +237,34 @@ test('재발급이 401이면 로그아웃하고, 돌아갈 게스트가 없으�
   assert.equal(store.get(REFRESH), undefined);
   assert.deepEqual(went, ['/welcome']);
 });
+
+test('첫 화면에서 바로 가입하다 실패하면(409) 게스트로 남지 않고 첫 화면 그대로', async () => {
+  store.clear();
+  reply = () => [409, { message: '이미 가입한 이메일이에요' }];
+  await assert.rejects(signup({ email: 'a@b.co', password: 'password1', nickname: 'a' }), status(409));
+  assert.equal(hasStarted(), false);
+});
+
+test('게스트로 쓰다가 가입에 실패하면 게스트는 그대로, 시작 표시도 새로 남지 않는다', async () => {
+  reply = () => [409, { message: '이미 가입한 이메일이에요' }];
+  await assert.rejects(signup({ email: 'a@b.co', password: 'password1', nickname: 'a' }), status(409));
+  assert.equal(store.get(GUEST), 'g1');
+  assert.equal(store.has('whateatoday.startedAsGuest'), false);
+});
+
+test('로그인한 채 가입에 실패해도 표시가 남지 않아, 로그아웃하면 첫 화면으로', async () => {
+  store.clear();
+  store.set(TOKEN, 't1');
+  reply = () => [409, { message: '이미 가입한 이메일이에요' }];
+  await assert.rejects(signup({ email: 'a@b.co', password: 'password1', nickname: 'a' }), status(409));
+  await logout();
+  assert.equal(hasStarted(), false);
+});
+
+test('만료된 토큰으로 가입하다 401이 나면 표시가 남지 않아 첫 화면으로', async () => {
+  store.clear();
+  store.set(TOKEN, 'old');
+  reply = () => [401, { message: '만료' }];
+  await assert.rejects(signup({ email: 'a@b.co', password: 'password1', nickname: 'a' }), status(401));
+  assert.equal(hasStarted(), false);
+});

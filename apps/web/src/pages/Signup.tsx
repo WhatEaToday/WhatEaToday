@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router';
+import { useLocation, useNavigate } from 'react-router';
 import { ApiError } from '../api/http';
 import { useIngredients, useSignup } from '../api/hooks';
 import { PasswordField } from '../components/auth/PasswordField';
-import { isEmail } from '../lib/auth';
+import { isEmail, returnTo } from '../lib/auth';
 import { isBasicIngredient } from '../lib/basicIngredients';
 import styles from '../components/auth/Auth.module.css';
 import { Page } from '../components/layout/Page';
@@ -12,6 +12,8 @@ import { Button, TextField } from '../components/ui';
 /** 회원가입 (A9, 피그마 71:352 · 이메일 중복 84:516). 지금 게스트 재료·장보기가 그대로 이어진다 (ADR-002) */
 export default function SignupPage() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const from = returnTo(location.state); // 첫 화면이 넘겨 준 원래 주소(공유받은 레시피 등)
   const signup = useSignup();
   const fridge = useIngredients();
   const [email, setEmail] = useState('');
@@ -39,7 +41,7 @@ export default function SignupPage() {
           if (!isEmail(email) || password.length < 8 || !nickname.trim()) return;
           signup.mutate(
             { email: email.trim(), password, nickname: nickname.trim() },
-            { onSuccess: () => navigate('/', { replace: true }) },
+            { onSuccess: () => navigate(from, { replace: true }) },
           );
         }}
       >

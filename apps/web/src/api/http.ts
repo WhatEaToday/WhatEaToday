@@ -182,9 +182,22 @@ function endSession(token: string | null): void {
 }
 
 /** 지금 게스트에 이메일·비밀번호를 붙인다. 재료·장보기가 그대로 이어진다 */
-export const signup = (input: SignupInput) => {
-  startAsGuest(); // 가입은 게스트 줄에 이메일을 붙이는 방식이라, 첫 화면에서 바로 와도 게스트를 먼저 받는다
-  return request<AuthResponse>('/auth/signup', send('POST', input)).then(startSession);
+export const signup = async (input: SignupInput) => {
+  const hadMark = localStorage.getItem(STARTED_KEY);
+  const hadGuest = localStorage.getItem(GUEST_KEY);
+  // 토큰이 있으면(만료 포함) 표시를 미리 쓰지 않는다: 만료 401로 로그아웃될 때 첫 화면으로 가게
+  if (!localStorage.getItem(TOKEN_KEY)) startAsGuest(); // 가입은 게스트 줄에 이메일을 붙이는 방식이라, 첫 화면에서 바로 와도 게스트를 먼저 받는다
+  try {
+    return startSession(await request<AuthResponse>('/auth/signup', send('POST', input)));
+  } catch (e) {
+    // 가입에 실패하면(이메일 중복 등) 이번에 새로 만든 표시·게스트만 되돌린다: 고르지 않은 게스트로 남거나,
+    // 로그인한 사람이 로그아웃할 때 첫 화면 대신 몰래 게스트가 되지 않게
+    // shortcut: 서버에 생긴 게스트 줄은 남는다(빈 줄), 게스트 없이 가입(#65)이 되면 없어진다
+    if (!hadMark) localStorage.removeItem(STARTED_KEY);
+    const issued = localStorage.getItem(GUEST_KEY);
+    if (!hadGuest && issued) forgetGuestId(issued);
+    throw e;
+  }
 };
 
 /** request()를 쓰지 않는다: 비밀번호만 틀려도 401이라, 게스트 ID가 지워지면 안 된다 */

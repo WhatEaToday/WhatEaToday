@@ -3,6 +3,7 @@ import { hasStarted, startAsGuest } from '../api/http';
 import authStyles from '../components/auth/Auth.module.css';
 import pageStyles from '../components/layout/Page.module.css';
 import { Button } from '../components/ui';
+import { returnTo } from '../lib/auth';
 import styles from './Welcome.module.css';
 
 /**
@@ -12,7 +13,7 @@ import styles from './Welcome.module.css';
 export default function WelcomePage() {
   const navigate = useNavigate();
   // 공유받은 주소로 들어왔으면 StartGate가 넘겨 준 원래 주소
-  const from = (useLocation().state as { from?: string } | null)?.from ?? '/';
+  const from = returnTo(useLocation().state);
   if (hasStarted()) return <Navigate to={from} replace />;
 
   return (
@@ -38,8 +39,8 @@ export default function WelcomePage() {
           <p id="guest-note" className={styles.note}>
             게스트는 이 기기에만 저장돼요. 다른 기기에서도 보려면 가입해 주세요
           </p>
-          <Button title="회원가입하고 시작하기" variant="outline" block onClick={() => navigate('/signup')} />
-          <Button title="이미 계정이 있어요 · 로그인" variant="ghost" block onClick={() => navigate('/login')} />
+          <Button title="회원가입하고 시작하기" variant="outline" block onClick={() => navigate('/signup', { state: { from } })} />
+          <Button title="이미 계정이 있어요 · 로그인" variant="ghost" block onClick={() => navigate('/login', { state: { from } })} />
         </div>
       </div>
     </main>
