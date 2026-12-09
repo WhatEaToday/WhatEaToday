@@ -19,5 +19,7 @@ export async function seedMasters(
         create: { name, category, shelfDays, aliases, typos },
       }),
     ),
+    // 한국 → Neon 원격 DB 왕복 시 93건 upsert가 기본 5초를 넘길 수 있어 넉넉히 잡는다
+    { timeout: 120_000, maxWait: 10_000 },
   );
 }
