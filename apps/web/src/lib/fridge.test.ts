@@ -30,12 +30,21 @@ test('날짜 더하기는 달을 넘어간다', () => {
 test('조사', () => {
   assert.equal(`대파${josa('대파', '을', '를')}`, '대파를');
   assert.equal(`계란${josa('계란', '을', '를')}`, '계란을');
+  // ㄹ 받침은 '으로'가 아니라 '로'
+  assert.equal(`마늘${josa('마늘', '으로', '로')}`, '마늘로');
+  assert.equal(`달걀${josa('달걀', '으로', '로')}`, '달걀로');
+  assert.equal(`계란${josa('계란', '으로', '로')}`, '계란으로');
+  assert.equal(`대파${josa('대파', '으로', '로')}`, '대파로');
+  assert.equal(`마늘${josa('마늘', '이', '가')}`, '마늘이');
 });
 
 test('알림 제목은 곧 상하는 재료 중 가장 늦은 날로', () => {
   const item = (expiryDate: string) => ({ id: expiryDate, name: 'x', quantity: 1, unit: '개', storage: 'FRIDGE' as const, expiryDate, createdAt: '2026-12-01' });
   assert.equal(soonTitle([item('2026-12-05'), item('2026-12-06')], '2026-12-04'), '이틀 안에 상해요');
-  assert.equal(soonTitle([item('2026-12-03')], '2026-12-04'), '오늘 안에 상해요');
+  assert.equal(soonTitle([item('2026-12-04')], '2026-12-04'), '오늘 안에 상해요');
+  // 모두 이미 지났으면 '안에 상해요'가 아니다 (#57 리뷰)
+  assert.equal(soonTitle([item('2026-12-03')], '2026-12-04'), '유통기한이 지났어요');
+  assert.equal(soonTitle([item('2026-12-03'), item('2026-12-05')], '2026-12-04'), '하루 안에 상해요');
   assert.equal(soonTitle([item('2026-12-07')], '2026-12-04'), '3일 안에 상해요');
 });
 

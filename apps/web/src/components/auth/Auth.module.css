@@ -1,0 +1,96 @@
+/* 로그인·회원가입 (피그마 71:314, 71:352) */
+.eye {
+  display: grid;
+  place-items: center;
+  width: var(--size-touch);
+  height: var(--size-touch);
+  margin-right: -10px;
+  border: none;
+  background: none;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding-bottom: 96px; /* 아래 고정 버튼 자리 */
+}
+.title {
+  font-size: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.3;
+}
+.sub {
+  margin-top: 6px;
+  font-size: var(--font-small);
+  color: var(--color-text-muted);
+}
+.switch {
+  text-align: center;
+  font-size: var(--font-small);
+  color: var(--color-text-muted);
+}
+.switch a {
+  margin-left: 6px;
+  font-weight: 700;
+  color: var(--color-primary);
+  text-decoration: none;
+}
+.bottom {
+  position: fixed;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: var(--app-max-width);
+  padding: 12px var(--space-md) calc(12px + env(safe-area-inset-bottom));
+  background: var(--color-background);
+  border-top: 1px solid var(--color-divider);
+}
+
+/* 로그인 위쪽 연한 초록 판 + 앱 아이콘 */
+.hero {
+  position: relative;
+  height: 180px;
+  margin: calc(-1 * max(var(--space-md), env(safe-area-inset-top))) calc(-1 * var(--space-md)) 40px;
+  padding: max(var(--space-md), env(safe-area-inset-top)) var(--space-md) 0;
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  background: var(--color-primary-soft);
+}
+.heroBack {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: 50%;
+  background: var(--color-background);
+  color: var(--color-text);
+  cursor: pointer;
+}
+.heroIcon {
+  position: absolute;
+  left: var(--space-md);
+  bottom: -24px;
+  width: 56px;
+  height: 56px;
+  border: 3px solid var(--color-background);
+  border-radius: var(--radius-lg);
+}
+
+/* 회원가입: "지금 냉장고 재료 N개가 그대로 옮겨져요" */
+.carry {
+  padding: 14px var(--space-md);
+  border-radius: var(--radius-md);
+  background: var(--color-primary-soft);
+  font-size: var(--font-small);
+  font-weight: 700;
+  color: var(--color-primary-strong);
+}
+.formError {
+  margin: 0 0 var(--space-sm);
+  text-align: center;
+  font-size: var(--font-small);
+  color: var(--color-danger);
+}

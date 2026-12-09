@@ -4,6 +4,7 @@ import { useDeleteIngredient, useIngredients, useRecommendations, useUpdateIngre
 import { IngredientForm } from '../components/fridge/IngredientForm';
 import { Page } from '../components/layout/Page';
 import { Button, ErrorState, Loading } from '../components/ui';
+import { daysUntil } from '../lib/expiry';
 import { josa } from '../lib/fridge';
 import styles from './Ingredient.module.css';
 
@@ -18,7 +19,9 @@ export default function IngredientEditPage() {
   const item = data?.find((i) => i.id === id);
   // 이 재료를 쓰는 추천 요리 하나 (바로 가능 먼저). 없거나 못 불러오면 칸을 안 보인다
   const recs = useRecommendations();
-  const related = item
+  // 이미 지난 재료에는 "상하기 전에"가 맞지 않아서 숨긴다 (#57 리뷰)
+  const expired = item?.expiryDate ? daysUntil(item.expiryDate) < 0 : false;
+  const related = item && !expired
     ? [...(recs.data?.readyNow ?? []), ...(recs.data?.almost ?? [])].find((r) => r.have.includes(item.name))
     : undefined;
 

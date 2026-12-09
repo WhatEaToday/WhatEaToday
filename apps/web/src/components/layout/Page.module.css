@@ -17,6 +17,7 @@
 }
 .title {
   font-size: var(--font-heading);
+  line-height: 34px; /* 피그마 Title/M 26/34 */
   font-weight: 700;
 }
 .back {

@@ -72,7 +72,8 @@ export default function FridgePage() {
   const soon = expiringSoon(data);
   const q = search?.trim() ?? '';
   const shown = q ? data.filter((i) => i.name.includes(q)) : data;
-  const groups = STORAGES.filter((s) => filter === 'ALL' || s.type === filter)
+  // 찾는 동안에는 보관 위치 탭과 상관없이 전체에서 찾는다 (#57 리뷰: 냉장 탭에서 냉동 재료를 못 찾던 문제)
+  const groups = STORAGES.filter((s) => q !== '' || filter === 'ALL' || s.type === filter)
     .map((s) => ({ ...s, items: sortByExpiry(shown.filter((i) => i.storage === s.type)) }))
     .filter((g) => g.items.length > 0);
   const count = (type: StorageType) => data.filter((i) => i.storage === type).length;
