@@ -61,9 +61,9 @@ export default function MyPage() {
           onClick={() => logout.mutate(undefined, { onSuccess: () => navigate('/', { replace: true }) })}
         />
         <p className={styles.note}>
-          로그아웃해도 넣어 둔 재료는 계정에 그대로 남아 있어요.
+          로그아웃하면 빈 냉장고로 새로 시작해요.
           <br />
-          다시 로그인하면 이어서 볼 수 있어요.
+          넣어 둔 재료는 계정에 그대로 남아 있어요.
         </p>
       </Page>
     </div>

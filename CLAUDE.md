@@ -28,7 +28,7 @@ Claude(AI 도우미)가 이 저장소에서 일할 때 먼저 읽는 파일이�
   - 공통 컴포넌트 미리보기 `/dev/components` (개발 서버에서만)
 - `apps/server`: NestJS 12 + Prisma 7 + PostgreSQL. 재료 이름은 저장할 때 표준 이름으로 정규화(`IngredientMaster`의 `name`·`aliases`, `docs/backend.md`). 표 5개: User·Ingredient·Recipe·IngredientMaster·ShoppingItem
 - `packages/shared`: 앱·서버 공용 API 타입. 바꿀 땐 프론트·백엔드 모두 리뷰
-- 결정 기록: `docs/decisions/` — ADR-001 TypeScript 풀스택, ADR-002 선택 로그인(처음이면 첫 화면에서 게스트·가입·로그인 고름 — 12-09 개정, 가입하면 게스트 데이터 유지), ADR-003 앱(Expo) → 모바일 웹(React + Vite)
+- 결정 기록: `docs/decisions/` — ADR-001 TypeScript 풀스택, ADR-002 선택 로그인(게스트로 시작, 홈 버튼으로 가입, 가입하면 게스트 데이터 유지), ADR-003 앱(Expo) → 모바일 웹(React + Vite)
 
 ## 명령
 ```bash

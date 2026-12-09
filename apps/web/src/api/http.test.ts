@@ -23,7 +23,7 @@ globalThis.fetch = (async (url: string, init: RequestInit) => {
   return new Response(JSON.stringify(body), { status });
 }) as typeof fetch;
 
-const { ApiError, hasStarted, login, logout, onSessionChange, request, signup, startAsGuest } = await import('./http.ts');
+const { ApiError, login, logout, onSessionChange, request, signup } = await import('./http.ts');
 
 let changes = 0;
 onSessionChange(() => changes++);
@@ -63,13 +63,12 @@ test('다른 계정으로 로그인했다 로그아웃하면 원래 게스트로
   assert.equal(changes, 2);
 });
 
-test('가입은 지금 게스트로 보내고, 로그아웃하면 새 게스트 대신 첫 화면으로 (#44, 12-09 첫 화면)', async () => {
+test('가입은 지금 게스트로 보내고, 로그아웃하면 새 게스트를 받는다 (#44)', async () => {
   reply = (_, path) => [200, path === '/auth/signup' ? session('g1') : []];
   await signup({ email: 'a@b.co', password: 'x', nickname: 'a' });
   await logout();
-  assert.equal(hasStarted(), false);
-  await assert.rejects(request('/ingredients'), status(401));
-  assert.deepEqual(calls, ['g1 /auth/signup']);
+  await request('/ingredients');
+  assert.deepEqual(calls, ['g1 /auth/signup', '없음 /users/guest', 'new-guest /ingredients']);
 });
 
 test('토큰이 만료되면 로그아웃만 하고, 게스트 ID는 두고 게스트로 다시 보내지 않는다', async () => {
@@ -91,42 +90,4 @@ test('늦게 온 옛 토큰의 401은 새로 로그인한 토큰을 지우지 �
   await assert.rejects(request('/ingredients'), status(401));
   assert.equal(store.get(TOKEN), 'new');
   assert.equal(changes, 0);
-});
-
-test('첫 화면: 아무 기록이 없으면 시작 전, "게스트로 시작"·게스트 ID·로그인 중 하나라도 있으면 시작함', () => {
-  store.clear();
-  assert.equal(hasStarted(), false);
-  startAsGuest();
-  assert.equal(hasStarted(), true);
-  store.clear();
-  store.set(GUEST, 'g1');
-  assert.equal(hasStarted(), true);
-  store.clear();
-  store.set(TOKEN, 't');
-  assert.equal(hasStarted(), true);
-});
-
-test('게스트로 시작했다가 가입하고 로그아웃하면 첫 화면으로 (몰래 새 게스트가 되지 않게)', async () => {
-  store.clear();
-  startAsGuest();
-  store.set(GUEST, 'g1');
-  reply = () => [200, session('g1')];
-  await signup({ email: 'a@b.co', password: 'password1', nickname: 'a' });
-  await logout();
-  assert.equal(hasStarted(), false);
-});
-
-test('첫 화면에서 고르기 전에는 게스트를 발급하지 않는다 (로그아웃 직후 화면이 다시 불러도)', async () => {
-  store.clear();
-  reply = () => [200, []];
-  await assert.rejects(request('/ingredients'), status(401));
-  assert.deepEqual(calls, []);
-});
-
-test('첫 화면에서 바로 회원가입해도 게스트를 먼저 받아 그 줄에 가입한다', async () => {
-  store.clear();
-  reply = () => [200, session('new-guest')];
-  await signup({ email: 'a@b.co', password: 'password1', nickname: 'a' });
-  assert.deepEqual(calls, ['없음 /users/guest', 'new-guest /auth/signup']);
-  assert.equal(hasStarted(), true);
 });
