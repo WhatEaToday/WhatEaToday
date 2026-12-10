@@ -215,4 +215,52 @@ describe('로그인 API (e2e, B10)', () => {
       .expect(200);
     expect(res.body).toEqual({ id, email: null, nickname: '게스트' });
   });
+
+  it('리프레시 토큰으로 재발급하면 새 쌍을 받고, 옛 리프레시 토큰은 재사용 불가(401)', async () => {
+    const email = newEmail();
+    const signed = await signup(await newGuest(), email).expect(201);
+    expect(typeof signed.body.refreshToken).toBe('string');
+
+    const refreshed = await request(server())
+      .post('/auth/refresh')
+      .send({ refreshToken: signed.body.refreshToken })
+      .expect(200);
+    expect(refreshed.body.token).toBeTruthy();
+    expect(refreshed.body.refreshToken).toBeTruthy();
+    expect(refreshed.body.refreshToken).not.toBe(signed.body.refreshToken);
+
+    // 새 액세스 토큰으로 /auth/me 조회 성공
+    const me = await request(server())
+      .get('/auth/me')
+      .set(bearer(refreshed.body.token))
+      .expect(200);
+    expect(me.body.email).toBe(email);
+
+    // 이미 쓴 옛 리프레시 토큰은 401
+    await request(server())
+      .post('/auth/refresh')
+      .send({ refreshToken: signed.body.refreshToken })
+      .expect(401);
+
+    // 없는/잘못된 리프레시 토큰도 401
+    await request(server())
+      .post('/auth/refresh')
+      .send({ refreshToken: 'not-a-valid-refresh-token-value' })
+      .expect(401);
+  });
+
+  it('로그아웃하면 리프레시 토큰이 폐기되어 재발급이 401이 된다', async () => {
+    const email = newEmail();
+    const signed = await signup(await newGuest(), email).expect(201);
+
+    await request(server())
+      .post('/auth/logout')
+      .send({ refreshToken: signed.body.refreshToken })
+      .expect(204);
+
+    await request(server())
+      .post('/auth/refresh')
+      .send({ refreshToken: signed.body.refreshToken })
+      .expect(401);
+  });
 });

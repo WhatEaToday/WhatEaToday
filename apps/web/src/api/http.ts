@@ -2,11 +2,19 @@
  * 서버에 요청을 보내는 곳. "이 요청은 누구 것인가"(로그인 토큰 또는 게스트 ID)를 여기 한 군데서 정한다 (ADR-002).
  * - 로그인했으면 Authorization: Bearer <토큰>, 아니면 X-User-Id: <게스트 ID>
  */
-import type { AuthResponse, AuthUser, GuestResponse, LoginInput, SignupInput } from '@whateatoday/shared';
+import type {
+  AuthResponse,
+  AuthUser,
+  GuestResponse,
+  LoginInput,
+  RefreshResponse,
+  SignupInput,
+} from '@whateatoday/shared';
 import { forgetGuestId, getGuestId } from './guest.ts';
 
 const BASE_URL = import.meta.env?.VITE_API_URL ?? 'http://localhost:3000';
 const TOKEN_KEY = 'whateatoday.token';
+const REFRESH_KEY = 'whateatoday.refreshToken';
 
 /** 서버가 거절한 요청. message는 화면에 그대로 보여 줘도 되는 한국어 문장이다 */
 export class ApiError extends Error {
@@ -41,9 +49,19 @@ export async function request<T>(path: string, init?: RequestInit): Promise<T> {
     try {
       return await call<T>(path, init, { Authorization: `Bearer ${token}` });
     } catch (e) {
-      // 토큰 만료(30일): 로그아웃만 한다. 게스트 ID는 지우지 않고, 이 요청을 게스트로 다시 보내지도 않는다
-      if (isUnauthorized(e)) endSession(token);
-      throw e;
+      if (!isUnauthorized(e)) throw e;
+      // 액세스 토큰 만료(30분): 리프레시 토큰이 있으면 1번 재발급해 원래 요청을 다시 보낸다
+      const renewed = await refreshSession(token);
+      if (!renewed) {
+        endSession(token);
+        throw e;
+      }
+      try {
+        return await call<T>(path, init, { Authorization: `Bearer ${renewed}` });
+      } catch (retryErr) {
+        if (isUnauthorized(retryErr)) endSession(renewed);
+        throw retryErr;
+      }
     }
   }
   // 게스트. 서버가 모르는 ID(401)면 한 번만 새로 받아 다시 부른다
@@ -70,8 +88,39 @@ export function onSessionChange(fn: () => void): void {
   notify = fn;
 }
 
-function startSession({ token, user }: AuthResponse): AuthUser {
+let refreshing: { forToken: string; promise: Promise<string | null> } | null = null;
+
+/**
+ * 만료된 액세스 토큰을 리프레시 토큰으로 교체한다.
+ * 동시에 여러 요청이 401을 받아도 /auth/refresh는 한 번만 호출한다 (Rotation 충돌 방지).
+ */
+function refreshSession(failedToken: string): Promise<string | null> {
+  const refreshToken = localStorage.getItem(REFRESH_KEY);
+  if (!refreshToken || localStorage.getItem(TOKEN_KEY) !== failedToken) {
+    return Promise.resolve(null);
+  }
+  if (refreshing?.forToken === failedToken) return refreshing.promise;
+
+  const promise = call<RefreshResponse>('/auth/refresh', send('POST', { refreshToken }))
+    .then((next) => {
+      // 응답을 기다리는 사이 다른 계정으로 다시 로그인했으면 덮어쓰지 않는다
+      if (localStorage.getItem(TOKEN_KEY) !== failedToken) return null;
+      localStorage.setItem(TOKEN_KEY, next.token);
+      localStorage.setItem(REFRESH_KEY, next.refreshToken);
+      return next.token;
+    })
+    .catch(() => null)
+    .finally(() => {
+      if (refreshing?.forToken === failedToken) refreshing = null;
+    });
+
+  refreshing = { forToken: failedToken, promise };
+  return promise;
+}
+
+function startSession({ token, refreshToken, user }: AuthResponse): AuthUser {
   localStorage.setItem(TOKEN_KEY, token);
+  localStorage.setItem(REFRESH_KEY, refreshToken);
   // 방금 가입했으면 저장된 게스트 ID가 이제 가입한 계정이라, 로그아웃 뒤에 쓰면 401이다 (#44).
   // 다른 계정으로 로그인한 경우에는 id가 달라서 게스트 ID가 남고, 로그아웃하면 게스트 데이터가 다시 보인다
   forgetGuestId(user.id);
@@ -83,6 +132,7 @@ function startSession({ token, user }: AuthResponse): AuthUser {
 function endSession(token: string | null): void {
   if (!token || localStorage.getItem(TOKEN_KEY) !== token) return;
   localStorage.removeItem(TOKEN_KEY);
+  localStorage.removeItem(REFRESH_KEY);
   notify();
 }
 
@@ -94,4 +144,11 @@ export const signup = (input: SignupInput) =>
 export const login = (input: LoginInput) =>
   call<AuthResponse>('/auth/login', send('POST', input)).then(startSession);
 
-export const logout = async () => endSession(localStorage.getItem(TOKEN_KEY));
+export const logout = async () => {
+  const token = localStorage.getItem(TOKEN_KEY);
+  const refreshToken = localStorage.getItem(REFRESH_KEY);
+  endSession(token);
+  if (refreshToken) {
+    await call<void>('/auth/logout', send('POST', { refreshToken })).catch(() => undefined);
+  }
+};

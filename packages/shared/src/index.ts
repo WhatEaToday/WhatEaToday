@@ -125,13 +125,21 @@ export interface AuthUser {
 }
 
 /**
- * 가입·로그인 응답. token을 브라우저에 저장하고 요청마다 `Authorization: Bearer <token>`으로 보낸다.
- * 토큰이 있으면 X-User-Id는 보내지 않아도 된다. 30일 뒤 만료되면 401 → 다시 로그인
- * 가입한 계정은 X-User-Id만으로는 401이다 (id를 알아도 남이 못 들어오게)
+ * 가입·로그인 응답.
+ * - token: 액세스 토큰 (30분 유효). 요청마다 `Authorization: Bearer <token>`으로 보낸다.
+ * - refreshToken: 리프레시 토큰 (14일 유효). 액세스 토큰이 만료(401)되면 `POST /auth/refresh`로 새 토큰 쌍을 받는다.
+ * 토큰이 있으면 X-User-Id는 보내지 않아도 된다. 가입한 계정은 X-User-Id만으로는 401이다 (id를 알아도 남이 못 들어오게)
  */
 export interface AuthResponse {
   token: string;
+  refreshToken: string;
   user: AuthUser;
+}
+
+/** 토큰 재발급 응답 (`POST /auth/refresh`). 기존 리프레시 토큰은 폐기되고 새 쌍을 돌려준다 */
+export interface RefreshResponse {
+  token: string;
+  refreshToken: string;
 }
 
 /**

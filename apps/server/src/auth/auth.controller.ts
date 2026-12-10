@@ -11,13 +11,23 @@ import {
   Req,
   UnauthorizedException,
 } from '@nestjs/common';
-import type { AuthResponse, AuthUser } from '@whateatoday/shared';
+import type {
+  AuthResponse,
+  AuthUser,
+  RefreshResponse,
+} from '@whateatoday/shared';
 import type { Request } from 'express';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { Public, UserId } from '../users/current-user.guard.js';
 import { clientIp, LoginLimiter } from './login-limiter.js';
 import { hashPassword, verifyPassword } from './password.js';
-import { jwtSecret, signToken } from './token.js';
+import {
+  createRefreshToken,
+  hashRefreshToken,
+  jwtSecret,
+  refreshExpiresAt,
+  signToken,
+} from './token.js';
 
 // 응답에 passwordHash가 섞이지 않게 칸을 직접 고른다
 const PUBLIC_USER = { id: true, email: true, nickname: true } as const;
@@ -46,7 +56,7 @@ const parsePassword = (body: unknown) => {
   return v as string;
 };
 
-/** 선택 로그인 (tasks.md B10, ADR-002). 리프레시 토큰·비밀번호 찾기는 넣지 않는다 */
+/** 선택 로그인 (tasks.md B10, ADR-002). 액세스 30분 + 리프레시 14일(Rotation) */
 @Controller('auth')
 export class AuthController {
   private readonly secret = jwtSecret();
@@ -57,13 +67,23 @@ export class AuthController {
   private readonly emailLimiter = new LoginLimiter(20);
   // 가입은 성공·실패와 상관없이 IP당 10분에 20번: 매번 scrypt를 돌려 CPU를 쓰게 하거나 409로 가입된 이메일을 훑지 못하게
   private readonly signupLimiter = new LoginLimiter(20);
+  // 리프레시 실패 제한: IP당 10분에 60번 (무작위 대입·DB 부하 방지, 성공하면 되돌림)
+  private readonly refreshLimiter = new LoginLimiter(60);
   // 없는 이메일일 때도 같은 scrypt 계산을 해서, 응답 시간으로 가입 여부를 알 수 없게 한다
   private readonly dummyHash = hashPassword('dummy-password-for-timing');
 
   constructor(private readonly prisma: PrismaService) {}
 
-  private respond(user: AuthUser): AuthResponse {
-    return { token: signToken(user.id, this.secret), user };
+  private async respond(user: AuthUser): Promise<AuthResponse> {
+    const refreshToken = createRefreshToken();
+    await this.prisma.refreshToken.create({
+      data: {
+        userId: user.id,
+        tokenHash: hashRefreshToken(refreshToken),
+        expiresAt: refreshExpiresAt(),
+      },
+    });
+    return { token: signToken(user.id, this.secret), refreshToken, user };
   }
 
   /** 지금 게스트에 이메일·비밀번호를 붙인다: 새 사용자를 만들지 않아 재료·장보기가 그대로 이어진다 */
@@ -160,6 +180,81 @@ export class AuthController {
       id: user.id,
       email: user.email,
       nickname: user.nickname,
+    });
+  }
+
+  @Public()
+  @Post('refresh')
+  @HttpCode(200)
+  async refresh(
+    @Req() req: Request,
+    @Body() body: unknown,
+  ): Promise<RefreshResponse> {
+    const ip = clientIp(req);
+    if (this.refreshLimiter.isBlocked(ip)) {
+      throw new HttpException(
+        '요청이 너무 많아요. 10분 뒤에 다시 해 주세요',
+        HttpStatus.TOO_MANY_REQUESTS,
+      );
+    }
+    this.refreshLimiter.fail(ip);
+
+    const raw = field(body, 'refreshToken');
+    if (typeof raw !== 'string' || raw.length < 16 || raw.length > 200) {
+      throw new UnauthorizedException(
+        '로그인이 만료됐어요. 다시 로그인해 주세요',
+      );
+    }
+
+    const tokenHash = hashRefreshToken(raw);
+    const now = new Date();
+    const rotated = await this.prisma.$transaction(async (tx) => {
+      const row = await tx.refreshToken.findUnique({
+        where: { tokenHash },
+        select: { id: true, userId: true, expiresAt: true },
+      });
+      if (!row) return null;
+      // 원자적 소비: 동시에 같은 리프레시 토큰으로 2번 요청이 와도 1건만 성공한다
+      const { count } = await tx.refreshToken.deleteMany({
+        where: { id: row.id },
+      });
+      if (count === 0 || row.expiresAt <= now) return null;
+
+      await tx.refreshToken.deleteMany({
+        where: { userId: row.userId, expiresAt: { lte: now } },
+      });
+      const nextRefreshToken = createRefreshToken();
+      await tx.refreshToken.create({
+        data: {
+          userId: row.userId,
+          tokenHash: hashRefreshToken(nextRefreshToken),
+          expiresAt: refreshExpiresAt(now.getTime()),
+        },
+      });
+      return {
+        token: signToken(row.userId, this.secret, now.getTime()),
+        refreshToken: nextRefreshToken,
+      };
+    });
+
+    if (!rotated) {
+      throw new UnauthorizedException(
+        '로그인이 만료됐어요. 다시 로그인해 주세요',
+      );
+    }
+    this.refreshLimiter.release(ip);
+    return rotated;
+  }
+
+  /** 로그아웃: 전달된 리프레시 토큰을 DB에서 지운다 (액세스 토큰이 이미 만료됐어도 호출 가능) */
+  @Public()
+  @Post('logout')
+  @HttpCode(204)
+  async logout(@Body() body: unknown): Promise<void> {
+    const raw = field(body, 'refreshToken');
+    if (typeof raw !== 'string' || raw.length < 16 || raw.length > 200) return;
+    await this.prisma.refreshToken.deleteMany({
+      where: { tokenHash: hashRefreshToken(raw) },
     });
   }
 
