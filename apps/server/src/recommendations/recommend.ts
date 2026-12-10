@@ -38,7 +38,8 @@ export const BASIC_INGREDIENTS: ReadonlySet<string> = new Set(
   Object.keys(BASIC),
 );
 
-const EXPIRING_DAYS = 3;
+// 웹 홈·냉장고의 "임박"(내일까지, #76)과 같은 기준
+const EXPIRING_DAYS = 1;
 const EXPIRING_BONUS = 20;
 
 const daysBetween = (from: string, to: string) =>

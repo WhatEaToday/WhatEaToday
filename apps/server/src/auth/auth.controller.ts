@@ -42,7 +42,7 @@ const parseEmail = (body: unknown) => {
 const parsePassword = (body: unknown) => {
   const v = field(body, 'password');
   if (typeof v !== 'string' || v.length < 8 || v.length > 72)
-    bad('비밀번호는 8~72자로 보내 주세요');
+    bad('비밀번호는 8~72자로 적어 주세요');
   return v as string;
 };
 

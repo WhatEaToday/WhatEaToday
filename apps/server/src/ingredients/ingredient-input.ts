@@ -23,7 +23,7 @@ export function parseDate(value: string): Date {
   const date = new Date(`${value}T00:00:00.000Z`);
   // new Date는 2026-02-30을 3월 2일로 넘겨 버려서, 되돌린 문자열이 같은지 확인한다
   if (!ok || Number.isNaN(date.getTime()) || toDateString(date) !== value) {
-    bad('유통기한은 2026-12-05처럼 실제 날짜로 보내 주세요');
+    bad('유통기한은 2026-12-05처럼 실제 날짜로 적어 주세요');
   }
   return date;
 }

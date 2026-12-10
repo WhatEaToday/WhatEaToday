@@ -65,7 +65,7 @@ export interface Recommendation {
   have: string[];
   /** 더 사야 하는 재료 이름 */
   missing: string[];
-  /** 유통기한이 3일 이내인 재료를 쓰는지 */
+  /** 유통기한이 오늘·내일인 재료를 쓰는지 */
   usesExpiringSoon: boolean;
   /** 정렬용 점수. 높을수록 위 */
   score: number;
