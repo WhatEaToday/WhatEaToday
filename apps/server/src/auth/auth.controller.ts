@@ -267,6 +267,8 @@ export class AuthController {
         HttpStatus.TOO_MANY_REQUESTS,
       );
     }
+    // DB를 기다리기 전에 자리를 잡는다: 동시에 몰려온 요청도 모두 세어진다. 진짜 토큰을 지웠으면 되돌린다
+    this.logoutLimiter.fail(ip);
     const raw = field(body, 'refreshToken');
     const { count } =
       typeof raw === 'string' && raw.length >= 16 && raw.length <= 200
@@ -274,7 +276,7 @@ export class AuthController {
             where: { tokenHash: hashRefreshToken(raw) },
           })
         : { count: 0 };
-    if (count === 0) this.logoutLimiter.fail(ip);
+    if (count > 0) this.logoutLimiter.release(ip);
   }
 
   @Get('me')
