@@ -188,64 +188,78 @@
   color: var(--color-text-muted);
 }
 
-/* 곧 상하는 재료: 가로로 넘기는 동그라미 */
-.soonList {
+/* 곧 상하는 재료: 오늘 / 내일 / 상한 것 표. 줄마다 가로선, 재료는 옆으로 넘긴다 (피그마 12-11) */
+.table {
+  margin-top: var(--space-xs);
+  border-bottom: 1px solid var(--color-divider);
+}
+.tableRow {
   display: flex;
-  gap: 12px;
-  margin: 0 calc(-1 * var(--space-md));
-  padding: var(--space-xs) var(--space-md);
+  align-items: center;
+  min-height: 48px;
+  border-top: 1px solid var(--color-divider);
+}
+.tableLabel {
+  flex-shrink: 0;
+  width: 58px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--color-text-muted);
+}
+.tableItems {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 0 calc(-1 * var(--space-md)) 0 0;
+  padding: 8px var(--space-md) 8px 0;
   overflow-x: auto;
   list-style: none;
   scrollbar-width: none;
 }
+.tableItems li {
+  flex-shrink: 0;
+}
 .soonItem {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
+  padding: 0;
   border: none;
   background: none;
   font: inherit;
+  font-size: 15px;
+  font-weight: 700;
   color: var(--color-text);
+  white-space: nowrap;
   cursor: pointer;
 }
-.circle {
+.qty {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--color-text-muted);
+}
+/* 상한 것: 회색 알약 + 빨간 ✕ (누르면 바로 지우고 되돌리기 알림) */
+.tableItems:has(.spoiled) {
+  gap: 8px;
+}
+.spoiled {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 32px;
+  padding-left: 12px;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+}
+.throw {
   display: grid;
   place-items: center;
-  width: 64px;
-  height: 64px;
-  margin-bottom: 4px;
-  border: 2.5px solid var(--color-border);
-  border-radius: 50%;
-  background: var(--color-surface);
-  font-size: 22px;
-  font-weight: 700;
-}
-.circle.expired,
-.circle.soon {
-  border-color: var(--color-danger);
-}
-.circle.warning {
-  border-color: var(--color-warning);
-}
-.soonName {
-  max-width: 72px; /* 동그라미 폭쯤. 긴 이름은 한 줄로 줄인다 */
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 14px;
-  font-weight: 500;
-}
-.soonDay {
-  font-size: var(--font-small);
-  font-weight: 700;
-}
-.soonDay.expired,
-.soonDay.soon {
-  color: var(--color-danger-strong);
-}
-.soonDay.warning {
-  color: var(--color-warning-text);
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--color-danger);
+  cursor: pointer;
 }
 
 /* 이것도 만들 수 있어요 */
@@ -263,21 +277,41 @@
   font-weight: 700;
 }
 
-/* 냉장고가 비었을 때 */
+/* 냉장고가 비었을 때 (피그마 12-11): 가운데 그림·제목, 아래 첫 재료 넣기와 눌러서 바로 넣기 */
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 72px 0 12px;
+  text-align: center;
+}
+.emptyIcon {
+  display: grid;
+  place-items: center;
+  width: 88px;
+  height: 88px;
+  margin-bottom: 8px;
+  border-radius: 50%;
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
 .emptyTitle {
-  margin-top: var(--space-md);
-  font-size: 28px;
+  font-size: 22px;
   font-weight: 700;
-  line-height: 38px;
-  letter-spacing: -0.03em;
+  line-height: 26px;
+  letter-spacing: -0.02em;
 }
 .sub {
-  margin: var(--space-xs) 0 var(--space-lg);
+  margin-bottom: var(--space-sm);
   font-size: 14px;
   color: var(--color-text-muted);
 }
+.empty + button {
+  margin-top: 20px;
+}
 .quickTitle {
-  margin: var(--space-lg) 0 12px;
+  margin: 28px 0 12px;
   font-size: 14px;
   font-weight: 700;
   color: var(--color-text-muted);
@@ -288,8 +322,11 @@
   gap: var(--space-sm);
 }
 .chip {
-  min-height: 40px;
-  padding: 0 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 4px 12px 4px 4px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-pill);
   background: var(--color-background);
@@ -298,8 +335,18 @@
   color: var(--color-text);
   cursor: pointer;
 }
+.chipAvatar {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--color-surface);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-text-muted);
+}
 .plus {
-  margin-left: 4px;
   font-weight: 700;
   color: var(--color-primary);
 }

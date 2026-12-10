@@ -5,7 +5,7 @@ import { api } from '../api/client';
 import { useAddShoppingItem, useDeleteShoppingItem, useSetShoppingItemChecked, useShoppingItems } from '../api/hooks';
 import { Page } from '../components/layout/Page';
 import { ScreenEmpty, ScreenError, ScreenLoading } from '../components/state/ScreenState';
-import { Button, TextField } from '../components/ui';
+import { Button, Checkbox, IconButton, TextField, Toast } from '../components/ui';
 import styles from './Shopping.module.css';
 
 // 장보기 (F5): 직접 추가, 산 것 체크(줄 긋기), 삭제, 어느 레시피에서 담았는지 표시
@@ -15,6 +15,7 @@ export default function ShoppingPage() {
   const setChecked = useSetShoppingItemChecked();
   const remove = useDeleteShoppingItem();
   const [name, setName] = useState('');
+  const [copied, setCopied] = useState(false);
 
   // 담은 레시피 이름: 상세 화면과 같은 캐시(['recipes', id])라 이미 본 레시피는 다시 부르지 않는다
   const recipeIds = [...new Set(items.data?.flatMap((i) => (i.fromRecipeId ? [i.fromRecipeId] : [])) ?? [])];
@@ -53,10 +54,38 @@ export default function ShoppingPage() {
 
   // 아직 안 산 것을 위로, 산 것은 아래로
   const sorted = [...items.data].sort((a, b) => Number(a.checked) - Number(b.checked));
+
+  // 공유: 아직 안 산 것만 글로 보낸다. 휴대폰은 기본 공유 창(카톡·메시지·메모), PC는 복사 (피그마 장보기 · 공유)
+  const toBuy = sorted.filter((i) => !i.checked);
+  const share = async () => {
+    const line = (i: (typeof toBuy)[number]) => {
+      const from = i.fromRecipeId ? recipeTitle.get(i.fromRecipeId) : undefined;
+      return `- ${i.name}${from ? ` (${from})` : ''}`;
+    };
+    const text = ['[오늘 뭐 먹지] 장보기 목록', ...toBuy.map(line)].join('\n');
+    if (navigator.share) {
+      try {
+        await navigator.share({ text });
+      } catch {
+        // 공유 창을 그냥 닫은 것 (AbortError). 할 일 없음
+      }
+      return;
+    }
+    await navigator.clipboard.writeText(text);
+    setCopied(true);
+  };
+  const shareButton =
+    toBuy.length > 0 ? (
+      <IconButton label="장보기 목록 보내기" onClick={share}>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+          <path d="M12 15V3M7 8l5-5 5 5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" />
+        </svg>
+      </IconButton>
+    ) : null;
   const failed = add.isError || setChecked.isError || remove.isError;
 
   return (
-    <Page title="장보기">
+    <Page title="장보기" right={shareButton}>
       <form className={styles.form} onSubmit={submit}>
         <TextField
           className={styles.input}
@@ -87,12 +116,12 @@ export default function ShoppingPage() {
           {sorted.map((item) => (
             <li key={item.id} className={styles.row}>
               <label className={styles.check}>
-                <input
-                  type="checkbox"
+                <Checkbox
+                  label={`${item.name} 샀어요`}
                   checked={item.checked}
-                  onChange={(e) => {
+                  onChange={(checked) => {
                     clearErrors();
-                    setChecked.mutate({ id: item.id, checked: e.target.checked });
+                    setChecked.mutate({ id: item.id, checked });
                   }}
                 />
                 <span className={item.checked ? styles.done : styles.name}>{item.name}</span>
@@ -119,6 +148,8 @@ export default function ShoppingPage() {
           ))}
         </ul>
       )}
+
+      {copied ? <Toast message="장보기 목록을 복사했어요" onClose={() => setCopied(false)} /> : null}
     </Page>
   );
 }

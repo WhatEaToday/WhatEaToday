@@ -42,13 +42,6 @@
   min-height: var(--size-touch);
   cursor: pointer;
 }
-.check input {
-  width: 22px;
-  height: 22px;
-  flex: none;
-  margin: 0;
-  accent-color: var(--color-primary);
-}
 .name,
 .done {
   font-size: var(--font-body);

@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { Page } from '../components/layout/Page';
-import { Badge, Button, Card, EmptyState, ErrorState, ExpiryBadge, Loading, StatusIcon, TextField } from '../components/ui';
+import { Badge, Button, Card, Checkbox, ConfirmDialog, EmptyState, ErrorState, ExpiryBadge, IconButton, Loading, Segmented, StatusIcon, TextField, Toast } from '../components/ui';
 import { todayString } from '../lib/expiry';
 import styles from './DevComponents.module.css';
 
@@ -18,6 +18,10 @@ const day = (n: number) => {
 export default function DevComponentsPage() {
   const [name, setName] = useState('');
   const [show, setShow] = useState(false);
+  const [checked, setChecked] = useState(true);
+  const [unit, setUnit] = useState('개');
+  const [dialog, setDialog] = useState(false);
+  const [toast, setToast] = useState(false);
 
   return (
     <Page title="공통 컴포넌트" back>
@@ -45,6 +49,34 @@ export default function DevComponentsPage() {
           <Badge tone="danger">🔥 대파 곧 상해요</Badge>
           <Badge tone="success">✓ 가진 재료 5/5</Badge>
         </div>
+      </Section>
+
+      <Section title="IconButton / Checkbox">
+        <div className={styles.row}>
+          <IconButton label="찾기">🔍</IconButton>
+          <Checkbox label="고르기" checked={checked} onChange={setChecked} />
+          <Checkbox label="고르기" checked={!checked} onChange={(c) => setChecked(!c)} />
+        </div>
+      </Section>
+
+      <Section title="Segmented">
+        <Segmented label="단위" value={unit} onChange={setUnit} options={['개', 'g', 'ml', '모'].map((u) => ({ value: u, label: u }))} />
+      </Section>
+
+      <Section title="ConfirmDialog / Toast">
+        <div className={styles.row}>
+          <Button title="확인 창" variant="ghost" size="sm" onClick={() => setDialog(true)} />
+          <Button title="알림" variant="ghost" size="sm" onClick={() => setToast(true)} />
+        </div>
+        <ConfirmDialog
+          open={dialog}
+          title="계란을 지울까요?"
+          description="지우면 되돌릴 수 없어요."
+          confirmLabel="삭제"
+          onConfirm={() => setDialog(false)}
+          onClose={() => setDialog(false)}
+        />
+        {toast ? <Toast message="재료 2개를 삭제했어요" onClose={() => setToast(false)} /> : null}
       </Section>
 
       <Section title="StatusIcon">

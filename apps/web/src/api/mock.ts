@@ -35,6 +35,10 @@ let ingredients: Ingredient[] = [
   { id: '3', name: '김치', quantity: 500, unit: 'g', storage: 'FRIDGE', expiryDate: null, createdAt: dayFromToday(-10) },
   { id: '4', name: '밥', quantity: 2, unit: '공기', storage: 'FREEZER', expiryDate: dayFromToday(20), createdAt: dayFromToday(-2) },
   { id: '5', name: '두부', quantity: 1, unit: '모', storage: 'FRIDGE', expiryDate: dayFromToday(5), createdAt: dayFromToday(-1) },
+  // 홈 '곧 상하는 재료' 표의 오늘·상한 것 줄을 시연하려고 넣었다
+  { id: '6', name: '우유', quantity: 1, unit: '개', storage: 'FRIDGE', expiryDate: dayFromToday(0), createdAt: dayFromToday(-6) },
+  { id: '7', name: '식빵', quantity: 4, unit: '장', storage: 'ROOM', expiryDate: dayFromToday(0), createdAt: dayFromToday(-3) },
+  { id: '8', name: '햄', quantity: 1, unit: '개', storage: 'FRIDGE', expiryDate: dayFromToday(-2), createdAt: dayFromToday(-9) },
 ];
 
 // 사진: 식품안전나라 레시피 사진(서버 데이터와 같은 곳). 계란찜은 사진 없는 경우를 보려고 비워 둔다

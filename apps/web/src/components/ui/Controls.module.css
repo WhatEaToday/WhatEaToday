@@ -1,0 +1,169 @@
+/* 동그란 아이콘 버튼 (피그마 IconButton 44) */
+.iconButton {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: var(--size-touch);
+  height: var(--size-touch);
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: var(--color-surface);
+  color: var(--color-text);
+  cursor: pointer;
+}
+.iconButton[aria-expanded='true'] {
+  background: var(--color-primary-soft);
+  color: var(--color-primary-strong);
+}
+
+/* 체크 칸 (피그마 Checkbox 24 · 모서리 7) */
+.checkbox {
+  flex-shrink: 0;
+  appearance: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  border: 2px solid var(--color-border-strong);
+  border-radius: 7px;
+  background: var(--color-background);
+  cursor: pointer;
+}
+.checkbox:checked {
+  border-color: var(--color-primary);
+  background: var(--color-primary)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3.5 8.3 3 3 6-6.6'/%3E%3C/svg%3E")
+    center / 14px no-repeat;
+}
+.checkbox:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* 묶음 버튼 (피그마 Segmented 48 · 모서리 12, 안쪽 칸 40 · 9) */
+.segmented {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+.seg {
+  flex: 1;
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 4px;
+  border: none;
+  border-radius: 9px;
+  background: none;
+  font: inherit;
+  font-size: 15px;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.seg[aria-pressed='true'] {
+  background: var(--color-background);
+  color: var(--color-text);
+  font-weight: 700;
+  box-shadow: 0 1px 3px rgb(22 32 27 / 0.08);
+}
+
+/* 아래 알림 (피그마 Toast 48 · 모서리 14). 하단 탭과 + 버튼 위 */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--size-tab-bar) + env(safe-area-inset-bottom) + 92px);
+  transform: translateX(-50%);
+  width: calc(100% - 32px);
+  max-width: calc(var(--app-max-width) - 32px);
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 6px 6px 10px;
+  border-radius: 14px;
+  background: var(--color-text);
+  color: var(--color-on-primary);
+  font-size: 14px;
+  box-shadow: 0 3px 10px rgb(0 0 0 / 0.08);
+  z-index: 6;
+}
+.toastIcon {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--color-primary);
+  font-size: 13px;
+  font-weight: 700;
+}
+.toastText {
+  flex: 1;
+  min-width: 0;
+  font-weight: 500;
+}
+.toastAction {
+  flex-shrink: 0;
+  min-height: 36px;
+  padding: 0 10px;
+  border: none;
+  background: none;
+  font: inherit;
+  font-weight: 700;
+  color: var(--color-on-primary);
+  cursor: pointer;
+}
+
+/* 가운데 확인 창 (피그마 삭제 확인: 폭 342 · 모서리 24) */
+.dialog {
+  width: calc(100% - 52px);
+  max-width: 342px;
+  margin: auto;
+  padding: 0;
+  border: none;
+  border-radius: 24px;
+  background: var(--color-background);
+  color: inherit;
+}
+.dialog::backdrop {
+  background: var(--color-scrim);
+}
+.dialogBody {
+  padding: 40px var(--space-md) 28px;
+  text-align: center;
+}
+.dialogTitle {
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.dialogText {
+  margin-top: 12px;
+  font-size: 14px;
+  color: var(--color-text-muted);
+}
+.dialogError {
+  margin-top: 8px;
+  font-size: var(--font-small);
+  color: var(--color-danger-strong);
+}
+.dialogActions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 28px;
+}
+.dialogActions button {
+  height: 46px;
+}

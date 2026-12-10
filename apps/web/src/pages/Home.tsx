@@ -1,11 +1,10 @@
-import type { Recommendation } from '@whateatoday/shared';
+import type { Ingredient, Recommendation } from '@whateatoday/shared';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
-import { useIngredients, useMe, useRecommendations } from '../api/hooks';
+import { useAddIngredient, useDeleteIngredient, useIngredients, useMe, useRecommendations } from '../api/hooks';
 import { RecipeRow } from '../components/recipe/RecipeRow';
-import { Button, ErrorState, Loading } from '../components/ui';
-import { expiryLabel, expiryLevel } from '../lib/expiry';
-import { expiringSoon, josa } from '../lib/fridge';
+import { Button, ErrorState, Loading, Toast } from '../components/ui';
+import { expiringSoon, josa, soonTable } from '../lib/fridge';
 import styles from './Home.module.css';
 
 const QUICK = ['계란', '대파', '두부', '양파', '김치', '밥'];
@@ -17,6 +16,10 @@ export default function HomePage() {
   const me = useMe();
   const navigate = useNavigate();
   const [pick, setPick] = useState(0);
+  const remove = useDeleteIngredient();
+  const add = useAddIngredient();
+  // 상한 재료를 ✕로 지우면 "애호박을 지웠어요 · 되돌리기" (되돌리면 같은 내용으로 다시 넣는다)
+  const [thrown, setThrown] = useState<Ingredient>();
 
   if (fridge.isPending) return <Loading message="오늘 뭐 먹을지 고르는 중이에요" />;
   if (!fridge.data) return <ErrorState onRetry={() => fridge.refetch()} />;
@@ -42,20 +45,27 @@ export default function HomePage() {
   );
 
   if (fridge.data.length === 0) {
+    // 피그마 '홈 · 냉장고 비었을 때' (12-11): 냉장고 그림 + 첫 재료 넣기 + 눌러서 바로 넣기
     return (
       <div className={styles.page}>
         {header}
-        <h1 className={styles.emptyTitle}>
-          냉장고에
-          <br />
-          뭐가 있나요?
-        </h1>
-        <p className={styles.sub}>재료를 넣으면 지금 만들 수 있는 요리를 찾아 드려요</p>
+        <div className={styles.empty}>
+          <span className={styles.emptyIcon} aria-hidden>
+            <svg width="40" height="40" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M5.6 2.25h6.8a1.5 1.5 0 0 1 1.5 1.5v10.5a1.5 1.5 0 0 1-1.5 1.5H5.6a1.5 1.5 0 0 1-1.5-1.5V3.75a1.5 1.5 0 0 1 1.5-1.5ZM4.1 7.5h9.8M6.75 4.5v1.1M6.75 9.75V12" />
+            </svg>
+          </span>
+          <h1 className={styles.emptyTitle}>냉장고가 비었어요</h1>
+          <p className={styles.sub}>재료를 넣으면 지금 만들 수 있는 요리를 찾아 드려요</p>
+        </div>
         <Button title="첫 재료 넣기" block onClick={() => navigate('/fridge/add')} />
         <h2 className={styles.quickTitle}>눌러서 바로 넣기</h2>
         <div className={styles.chips}>
           {QUICK.map((name) => (
             <button key={name} type="button" className={styles.chip} onClick={() => navigate('/fridge/add', { state: { name } })}>
+              <span className={styles.chipAvatar} aria-hidden>
+                {name.slice(0, 1)}
+              </span>
               {name} <span className={styles.plus}>+</span>
             </button>
           ))}
@@ -65,6 +75,7 @@ export default function HomePage() {
   }
 
   const soon = expiringSoon(fridge.data);
+  const table = soonTable(fridge.data);
   const soonNames = new Set(soon.map((i) => i.name));
   const all: Recommendation[] = recs.data ? [...recs.data.readyNow, ...recs.data.almost] : [];
   const top = all.length > 0 ? all[pick % all.length] : undefined;
@@ -111,6 +122,7 @@ export default function HomePage() {
         </div>
       ) : null}
 
+      {/* 곧 상하는 재료: 오늘 / 내일 / 상한 것 표. 가로선만, 옆으로 넘긴다 (피그마 12-11) */}
       {soon.length > 0 ? (
         <section className={styles.section}>
           <div className={styles.sectionHead}>
@@ -121,22 +133,53 @@ export default function HomePage() {
               냉장고 보기
             </button>
           </div>
-          <ul className={styles.soonList}>
-            {soon.map((i) => {
-              const level = expiryLevel(i.expiryDate);
-              return (
-                <li key={i.id}>
-                  <button type="button" className={styles.soonItem} onClick={() => navigate(`/fridge/${i.id}`)}>
-                    <span className={`${styles.circle} ${styles[level]}`} aria-hidden>
-                      {i.name.slice(0, 1)}
-                    </span>
-                    <span className={styles.soonName}>{i.name}</span>
-                    <span className={`${styles.soonDay} ${styles[level]}`}>{expiryLabel(i.expiryDate)}</span>
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
+          <div className={styles.table}>
+            {(
+              [
+                ['오늘', table.today],
+                ['내일', table.tomorrow],
+              ] as const
+            ).map(([label, items]) =>
+              items.length > 0 ? (
+                <div key={label} className={styles.tableRow}>
+                  <span className={styles.tableLabel}>{label}</span>
+                  <ul className={styles.tableItems}>
+                    {items.map((i) => (
+                      <li key={i.id}>
+                        <button type="button" className={styles.soonItem} onClick={() => navigate(`/fridge/${i.id}`)}>
+                          {i.name} <span className={styles.qty}>{`${i.quantity}${i.unit}`}</span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null,
+            )}
+            {table.spoiled.length > 0 ? (
+              <div className={styles.tableRow}>
+                <span className={styles.tableLabel}>상한 것</span>
+                <ul className={styles.tableItems}>
+                  {table.spoiled.map((i) => (
+                    <li key={i.id} className={styles.spoiled}>
+                      <button type="button" className={styles.soonItem} onClick={() => navigate(`/fridge/${i.id}`)}>
+                        {i.name} <span className={styles.qty}>{`${i.quantity}${i.unit}`}</span>
+                      </button>
+                      <button
+                        type="button"
+                        className={styles.throw}
+                        aria-label={`${i.name} 지우기`}
+                        onClick={() => remove.mutate(i.id, { onSuccess: () => setThrown(i) })}
+                      >
+                        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
+                          <path d="m3.5 3.5 7 7M10.5 3.5l-7 7" />
+                        </svg>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
+          </div>
         </section>
       ) : null}
 
@@ -154,6 +197,20 @@ export default function HomePage() {
             ))}
           </ul>
         </section>
+      ) : null}
+
+      {thrown ? (
+        <Toast
+          key={thrown.id}
+          message={`${thrown.name}${josa(thrown.name, '을', '를')} 지웠어요`}
+          icon={thrown.name.slice(0, 1)}
+          action={{
+            label: '되돌리기',
+            onClick: () =>
+              add.mutate({ name: thrown.name, quantity: thrown.quantity, unit: thrown.unit, storage: thrown.storage, expiryDate: thrown.expiryDate }),
+          }}
+          onClose={() => setThrown(undefined)}
+        />
       ) : null}
     </div>
   );
