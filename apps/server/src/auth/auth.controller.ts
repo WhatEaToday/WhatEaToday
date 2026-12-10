@@ -87,7 +87,7 @@ export class AuthController {
     const n = field(body, 'nickname');
     const nickname = typeof n === 'string' ? n.trim() : '';
     if (nickname.length === 0 || nickname.length > 20)
-      bad('닉네임은 1~20자로 보내 주세요');
+      bad('닉네임은 1~20자로 적어 주세요');
 
     // 무거운 scrypt 전에 먼저 거른다: 가입한 토큰으로 계속 보내 CPU만 쓰게 하지 못하게
     const me = await this.prisma.user.findUnique({
