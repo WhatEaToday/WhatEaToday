@@ -15,8 +15,11 @@ export function RecipeRow({ item, badge = true }: { item: Recommendation; badge?
         {imageUrl ? (
           <img className={styles.dish} src={imageUrl} alt="" />
         ) : (
+          // 사진이 없으면 그릇 그림 (피그마 홈 · 사진 없을 때)
           <span className={styles.dish} aria-hidden>
-            {title[0]}
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
+              <path d="M4 11h16a8 8 0 0 1-16 0ZM10 8c0-1 1-1.2 1-2.2M14 8c0-1 1-1.2 1-2.2" />
+            </svg>
           </span>
         )}
         <span className={styles.text}>

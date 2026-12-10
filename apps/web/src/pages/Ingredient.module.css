@@ -102,6 +102,16 @@
   padding: var(--space-xl) 0 var(--space-sm);
   text-align: center;
 }
+.noResultIcon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  margin-bottom: var(--space-sm);
+  border-radius: 50%;
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+}
 .noResultTitle {
   font-size: var(--font-section);
   font-weight: 700;

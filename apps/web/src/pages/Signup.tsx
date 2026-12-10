@@ -70,6 +70,7 @@ export default function SignupPage() {
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           error={passwordBad}
+          hint="8자 이상 적어 주세요"
         />
         <TextField
           label="닉네임"
@@ -79,6 +80,7 @@ export default function SignupPage() {
           value={nickname}
           onChange={(e) => setNickname(e.target.value)}
           error={nicknameBad}
+          hint="홈 오른쪽 위에 보여요"
         />
         <div className={styles.bottom}>
           {err && !emailTaken ? (
