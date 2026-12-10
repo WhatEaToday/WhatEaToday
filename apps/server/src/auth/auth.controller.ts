@@ -258,17 +258,8 @@ export class AuthController {
   @Post('logout')
   @HttpCode(204)
   async logout(@Body() body: unknown, @Req() req: Request): Promise<void> {
-    // 아무 문자열로 DB 삭제를 계속 부르지 못하게, 맞지 않는 토큰만 IP당 10분 60번까지 센다.
-    // 넘으면 조용히 넘어가지 않고 429: 같은 와이파이의 누가 한도를 채워도 진짜 로그아웃이 "된 척"하고 토큰이 살아 있지 않게
-    const ip = clientIp(req);
-    if (this.logoutLimiter.isBlocked(ip)) {
-      throw new HttpException(
-        '요청이 너무 많아요. 10분 뒤에 다시 해 주세요',
-        HttpStatus.TOO_MANY_REQUESTS,
-      );
-    }
-    // DB를 기다리기 전에 자리를 잡는다: 동시에 몰려온 요청도 모두 세어진다. 진짜 토큰을 지웠으면 되돌린다
-    this.logoutLimiter.fail(ip);
+    // 진짜 토큰은 IP 제한과 상관없이 항상 지운다: 같은 와이파이의 누가 한도를 채워도 로그아웃이 막혀
+    // 웹(토큰을 먼저 지움)만 로그아웃되고 서버 토큰이 14일 살아 있지 않게. 지우기는 해시 색인 한 번이라 가볍다
     const raw = field(body, 'refreshToken');
     const { count } =
       typeof raw === 'string' && raw.length >= 16 && raw.length <= 200
@@ -276,7 +267,16 @@ export class AuthController {
             where: { tokenHash: hashRefreshToken(raw) },
           })
         : { count: 0 };
-    if (count > 0) this.logoutLimiter.release(ip);
+    if (count > 0) return;
+    // 맞지 않는 토큰만 IP당 10분 60번까지 받고, 넘으면 429 (아무 문자열로 계속 두드리는 것)
+    const ip = clientIp(req);
+    if (this.logoutLimiter.isBlocked(ip)) {
+      throw new HttpException(
+        '요청이 너무 많아요. 10분 뒤에 다시 해 주세요',
+        HttpStatus.TOO_MANY_REQUESTS,
+      );
+    }
+    this.logoutLimiter.fail(ip);
   }
 
   @Get('me')

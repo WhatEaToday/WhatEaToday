@@ -263,4 +263,28 @@ describe('로그인 API (e2e, B10)', () => {
       .send({ refreshToken: signed.body.refreshToken })
       .expect(401);
   });
+
+  it('같은 IP가 맞지 않는 토큰으로 로그아웃 제한을 채워도 진짜 토큰은 지워진다', async () => {
+    const signed = await signup(await newGuest(), newEmail()).expect(201);
+    const ip = {
+      'CF-Connecting-IP': `203.0.113.${Math.floor(Math.random() * 250) + 1}`,
+    };
+    const bad = () =>
+      request(server())
+        .post('/auth/logout')
+        .set(ip)
+        .send({ refreshToken: `bad-token-${randomUUID()}` });
+    for (let i = 0; i < 60; i++) await bad().expect(204);
+    await bad().expect(429);
+
+    await request(server())
+      .post('/auth/logout')
+      .set(ip)
+      .send({ refreshToken: signed.body.refreshToken })
+      .expect(204);
+    await request(server())
+      .post('/auth/refresh')
+      .send({ refreshToken: signed.body.refreshToken })
+      .expect(401);
+  });
 });
