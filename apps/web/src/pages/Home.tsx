@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { useAddIngredient, useDeleteIngredient, useIngredients, useMe, useRecommendations } from '../api/hooks';
 import { RecipeRow } from '../components/recipe/RecipeRow';
-import { Button, ErrorState, Loading, Toast } from '../components/ui';
+import { Button, ErrorState, Toast } from '../components/ui';
 import { expiringSoon, josa, soonTable } from '../lib/fridge';
 import styles from './Home.module.css';
 
@@ -20,9 +20,6 @@ export default function HomePage() {
   const add = useAddIngredient();
   // 상한 재료를 ✕로 지우면 "애호박을 지웠어요 · 되돌리기" (되돌리면 같은 내용으로 다시 넣는다)
   const [thrown, setThrown] = useState<Ingredient>();
-
-  if (fridge.isPending) return <Loading message="오늘 뭐 먹을지 고르는 중이에요" />;
-  if (!fridge.data) return <ErrorState onRetry={() => fridge.refetch()} />;
 
   const header = (
     <header className={styles.header}>
@@ -43,6 +40,37 @@ export default function HomePage() {
       ) : null}
     </header>
   );
+
+  // 피그마 '홈 · 불러오는 중': 회색 뼈대 화면 (냉장고나 추천을 아직 받는 중)
+  if (fridge.isPending || (fridge.data?.length && recs.isPending)) {
+    return (
+      <div className={styles.page}>
+        {header}
+        <div className={styles.skeleton} role="status" aria-label="오늘 뭐 먹을지 고르는 중이에요">
+          <div className={styles.skHero} />
+          <div className={styles.skLine} style={{ width: 220, height: 28 }} />
+          <div className={styles.skLine} style={{ width: 140, height: 16 }} />
+          <div className={styles.skButton} />
+          <div className={styles.skLine} style={{ width: 120, height: 22, marginTop: 68 }} />
+          <div className={styles.skCircles}>
+            {[0, 1, 2, 3].map((i) => (
+              <span key={i} />
+            ))}
+          </div>
+          {[0, 1].map((i) => (
+            <div key={i} className={styles.skRow}>
+              <span className={styles.skThumb} />
+              <span className={styles.skText}>
+                <span className={styles.skLine} style={{ width: 140, height: 16 }} />
+                <span className={styles.skLine} style={{ width: 96, height: 12 }} />
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+  if (!fridge.data) return <ErrorState onRetry={() => fridge.refetch()} />;
 
   if (fridge.data.length === 0) {
     // 피그마 '홈 · 냉장고 비었을 때' (12-11): 냉장고 그림 + 첫 재료 넣기 + 눌러서 바로 넣기
@@ -97,7 +125,6 @@ export default function HomePage() {
         <>
           {header}
           {/* 추천을 못 받으면 초록 판 자리에 이유를 보여 준다 (서버 붙이면 생김) */}
-          {recs.isPending ? <Loading message="추천 요리를 고르는 중이에요" /> : null}
           {recs.isError ? <ErrorState message="추천을 불러오지 못했어요" onRetry={() => recs.refetch()} /> : null}
           {recs.isSuccess ? (
             <div className={styles.noRecipe}>

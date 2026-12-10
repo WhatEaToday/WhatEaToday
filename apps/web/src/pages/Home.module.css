@@ -338,3 +338,57 @@
   font-weight: 700;
   color: var(--color-primary);
 }
+
+/* 불러오는 중 뼈대 (피그마 '홈 · 불러오는 중' 75:194) */
+.skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: var(--space-md);
+}
+.skHero,
+.skLine,
+.skButton,
+.skCircles span,
+.skThumb {
+  background: var(--color-surface);
+}
+.skHero {
+  height: 300px;
+  border-radius: var(--radius-lg);
+}
+.skLine {
+  display: block;
+  max-width: 100%;
+  border-radius: 6px;
+}
+.skButton {
+  height: 52px;
+  border-radius: var(--radius-button);
+}
+.skCircles {
+  display: flex;
+  gap: 14px;
+  margin-top: 2px;
+}
+.skCircles span {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+}
+.skRow {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 2px;
+}
+.skThumb {
+  width: 64px;
+  height: 64px;
+  border-radius: var(--radius-sm);
+}
+.skText {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
