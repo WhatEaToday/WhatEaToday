@@ -149,16 +149,34 @@ test('리프레시도 401로 실패하면 토큰·리프레시 토큰을 모두 
   assert.equal(changes, 1);
 });
 
-test('늦게 온 옛 토큰의 401은 새로 로그인한 토큰을 지우지 않고, 새 토큰으로 다시 보낸다', async () => {
-  store.set(TOKEN, 'old');
+// 서버 토큰처럼 가운데에 sub가 든 가짜 JWT (서명은 보지 않는다)
+const jwt = (sub: string, n: number) => `h.${btoa(JSON.stringify({ sub, n }))}.s`;
+
+test('다른 탭이 같은 사람의 새 토큰을 받아 두었으면, 재발급 없이 그 토큰으로 다시 보낸다', async () => {
+  const [old, fresh] = [jwt('u1', 1), jwt('u1', 2)];
+  store.set(TOKEN, old);
+  store.set(REFRESH, 'r1');
   reply = (who) => {
-    if (who !== 'Bearer old') return [200, ['ok']];
-    store.set(TOKEN, 'new'); // 응답을 기다리는 사이 다시 로그인(또는 다른 탭이 재발급)
+    if (who !== `Bearer ${old}`) return [200, ['ok']];
+    store.set(TOKEN, fresh); // 응답을 기다리는 사이 다른 탭이 재발급
     return [401, { message: '만료' }];
   };
   assert.deepEqual(await request('/ingredients'), ['ok']);
-  assert.deepEqual(calls, ['Bearer old /ingredients', 'Bearer new /ingredients']);
-  assert.equal(store.get(TOKEN), 'new');
+  assert.deepEqual(calls, [`Bearer ${old} /ingredients`, `Bearer ${fresh} /ingredients`]);
+  assert.equal(changes, 0);
+});
+
+test('기다리는 사이 다른 계정으로 로그인했으면 옛 요청을 그 계정으로 다시 보내지 않고, 새 토큰도 지우지 않는다', async () => {
+  const [old, other] = [jwt('u1', 1), jwt('u2', 1)];
+  store.set(TOKEN, old);
+  store.set(REFRESH, 'r1');
+  reply = () => {
+    store.set(TOKEN, other); // 로그아웃 뒤 다른 계정으로 로그인
+    return [401, { message: '만료' }];
+  };
+  await assert.rejects(request('/ingredients'), status(401));
+  assert.deepEqual(calls, [`Bearer ${old} /ingredients`]);
+  assert.equal(store.get(TOKEN), other);
   assert.equal(changes, 0);
 });
 

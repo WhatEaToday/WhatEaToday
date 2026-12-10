@@ -69,6 +69,7 @@ export class AuthController {
   private readonly signupLimiter = new LoginLimiter(20);
   // 리프레시 실패 제한: IP당 10분에 60번 (무작위 대입·DB 부하 방지, 성공하면 되돌림)
   private readonly refreshLimiter = new LoginLimiter(60);
+  private readonly logoutLimiter = new LoginLimiter(60);
   // 없는 이메일일 때도 같은 scrypt 계산을 해서, 응답 시간으로 가입 여부를 알 수 없게 한다
   private readonly dummyHash = hashPassword('dummy-password-for-timing');
 
@@ -256,7 +257,11 @@ export class AuthController {
   @Public()
   @Post('logout')
   @HttpCode(204)
-  async logout(@Body() body: unknown): Promise<void> {
+  async logout(@Body() body: unknown, @Req() req: Request): Promise<void> {
+    // IP당 10분에 60번: 공개 경로라 아무 문자열로 DB 삭제를 계속 부르지 못하게. 넘으면 조용히 204 (로그아웃은 화면에서 이미 끝났다)
+    const ip = clientIp(req);
+    if (this.logoutLimiter.isBlocked(ip)) return;
+    this.logoutLimiter.fail(ip);
     const raw = field(body, 'refreshToken');
     if (typeof raw !== 'string' || raw.length < 16 || raw.length > 200) return;
     await this.prisma.refreshToken.deleteMany({

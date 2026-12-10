@@ -102,6 +102,23 @@ let refreshing: { forToken: string; promise: Promise<string | null> } | null = n
 const acrossTabs = <T,>(fn: () => Promise<T>): Promise<T> =>
   globalThis.navigator?.locks ? navigator.locks.request('whateatoday.refresh', fn) : fn();
 
+/** 토큰의 사용자 id(sub). 서명 검사는 서버가 하고, 여기서는 "같은 사람의 토큰인가"만 본다 */
+const userOf = (token: string | null): string | null => {
+  try {
+    const part = token?.split('.')[1];
+    return part ? (JSON.parse(atob(part.replace(/-/g, '+').replace(/_/g, '/'))).sub ?? null) : null;
+  } catch {
+    return null;
+  }
+};
+
+/** 다른 탭이 이미 받은 새 토큰은 같은 사람 것일 때만 쓴다: 로그아웃 뒤 다른 계정으로 로그인했으면 옛 요청을 그 계정으로 다시 보내지 않는다 */
+const sameUserToken = (failedToken: string): string | null => {
+  const current = localStorage.getItem(TOKEN_KEY);
+  const who = userOf(current);
+  return who !== null && who === userOf(failedToken) ? current : null;
+};
+
 /**
  * 만료된 액세스 토큰을 리프레시 토큰으로 교체한다.
  * 동시에 여러 요청이 401을 받아도 /auth/refresh는 한 번만 호출한다 (Rotation 충돌 방지).
@@ -110,15 +127,14 @@ function refreshSession(failedToken: string): Promise<string | null> {
   if (refreshing?.forToken === failedToken) return refreshing.promise;
 
   const promise = acrossTabs(async () => {
-    // 기다리는 사이 다른 탭이 이미 새 토큰을 받았으면 그걸 쓴다 (로그아웃됐으면 null)
-    const current = localStorage.getItem(TOKEN_KEY);
-    if (current !== failedToken) return current;
+    // 기다리는 사이 다른 탭이 이미 새 토큰을 받았으면 그걸 쓴다 (로그아웃·다른 계정이면 null)
+    if (localStorage.getItem(TOKEN_KEY) !== failedToken) return sameUserToken(failedToken);
     const refreshToken = localStorage.getItem(REFRESH_KEY);
     if (!refreshToken) return null;
     // 실패하면 그대로 던진다: 401이면 로그아웃, 그 밖(429·5xx·네트워크)은 로그인을 유지하도록 request()가 가른다
     const next = await call<RefreshResponse>('/auth/refresh', send('POST', { refreshToken }));
     // 응답을 기다리는 사이 로그아웃·다시 로그인했으면 덮어쓰지 않는다
-    if (localStorage.getItem(TOKEN_KEY) !== failedToken) return localStorage.getItem(TOKEN_KEY);
+    if (localStorage.getItem(TOKEN_KEY) !== failedToken) return sameUserToken(failedToken);
     localStorage.setItem(TOKEN_KEY, next.token);
     localStorage.setItem(REFRESH_KEY, next.refreshToken);
     return next.token;
