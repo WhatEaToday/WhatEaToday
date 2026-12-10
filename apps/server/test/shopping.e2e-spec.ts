@@ -143,6 +143,37 @@ describe('장보기 API (e2e, B9)', () => {
     expect(again.body).toEqual([]);
   });
 
+  it('냉장고에서 지운 기본 재료는 부족한 재료로 담는다 (#70)', async () => {
+    const as = await newGuest();
+    const fridge = await request(server())
+      .get('/ingredients')
+      .set(as)
+      .expect(200);
+    const salt = fridge.body.find((i: { name: string }) => i.name === '소금');
+    await request(server())
+      .delete(`/ingredients/${salt.id}`)
+      .set(as)
+      .expect(204);
+    const detail = await request(server())
+      .get(`/recipes/${recipeId}`)
+      .set(as)
+      .expect(200);
+    expect(
+      detail.body.ingredients.find((i: { name: string }) => i.name === '소금')
+        .have,
+    ).toBe(false);
+    const res = await request(server())
+      .post(`/shopping-items/from-recipe/${recipeId}`)
+      .set(as)
+      .expect(201);
+    expect(res.body.map((i: { name: string }) => i.name)).toEqual([
+      '계란',
+      '대파',
+      '두부',
+      '소금',
+    ]);
+  });
+
   it('산 것으로 체크된 재료는 다시 담으면 체크가 풀리고 응답에 원문 순서로 들어간다 (#43 리뷰)', async () => {
     const as = await newGuest();
     const first = await request(server())

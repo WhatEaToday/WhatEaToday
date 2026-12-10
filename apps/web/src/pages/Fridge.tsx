@@ -5,6 +5,7 @@ import { useDeleteIngredient, useIngredients } from '../api/hooks';
 import { Button, Checkbox, ConfirmDialog, EmptyState, ErrorState, IconButton, Loading, Segmented, Toast } from '../components/ui';
 import { daysUntil, todayString } from '../lib/expiry';
 import { ingredientDetail, josa, monthDay, sortByExpiry, STORAGE_ICON, STORAGES } from '../lib/fridge';
+import { isPresetBasic } from '../lib/basicIngredients';
 import styles from './Fridge.module.css';
 
 const ADD_PATH = '/fridge/add';
@@ -15,7 +16,9 @@ const ADD_PATH = '/fridge/add';
  * - 재료 추가 화면에서 오면 "OO를 냉장고에 넣었어요 · 되돌리기"
  */
 export default function FridgePage() {
-  const { data, isPending, isError, refetch } = useIngredients();
+  const { data: all, isPending, isError, refetch } = useIngredients();
+  // 처음 넣어 둔 기본 재료(물·소금 등)는 목록·개수에서 숨긴다 (#71)
+  const data = all?.filter((i) => !isPresetBasic(i));
   const [filter, setFilter] = useState<StorageType | 'ALL'>('ALL');
   // 오른쪽 위 돋보기: null이면 닫힘, 문자열이면 이름으로 거른다
   const [search, setSearch] = useState<string | null>(null);

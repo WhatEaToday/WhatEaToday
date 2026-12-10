@@ -40,6 +40,36 @@ describe('recommend', () => {
     expect(res.almost[0].score).toBe(50);
   });
 
+  it('지운 기본 재료도 점수 분모에 넣어, 2개 부족이 1개 부족보다 위에 뜨지 않는다 (#70)', () => {
+    const res = recommend(
+      ['계란', '두부', '대파'].map((n) => item(n)),
+      [
+        recipe('a', ['계란', '소금', '후추']),
+        recipe('b', ['계란', '두부', '대파', '양파']),
+      ],
+      TODAY,
+    );
+    expect(res.almost.map((r) => [r.recipe.id, r.score])).toEqual([
+      ['b', 75],
+      ['a', 33],
+    ]);
+  });
+
+  it('기본 재료를 냉장고에서 지웠으면 부족으로 센다 (#70)', () => {
+    const res = recommend(
+      [item('계란'), item('물')],
+      [
+        recipe('a', ['계란', '물', '소금']),
+        recipe('b', ['계란', '소금', '간장', '식초']),
+      ],
+      TODAY,
+    );
+    expect(res.readyNow).toEqual([]);
+    expect(res.almost.map((r) => [r.recipe.id, r.missing, r.score])).toEqual([
+      ['a', ['소금'], 50],
+    ]);
+  });
+
   it('냉장고에 같은 재료가 두 개여도 have에 한 번만', () => {
     const res = recommend(
       [item('계란'), item('계란')],
@@ -49,9 +79,9 @@ describe('recommend', () => {
     expect(res.readyNow[0].have).toEqual(['계란']);
   });
 
-  it('기본 양념·물은 have·missing·점수에서 뺀다', () => {
+  it('기본 재료가 냉장고에 있으면 have·점수에서 빼고, 부족으로도 세지 않는다', () => {
     const res = recommend(
-      [item('계란')],
+      ['계란', '소금', '물', '간장', '된장'].map((n) => item(n)),
       [recipe('r', ['계란', '소금', '물', '간장', '된장', '고추장'])],
       TODAY,
     );

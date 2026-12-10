@@ -4,6 +4,7 @@ import { randomUUID } from 'node:crypto';
 import request from 'supertest';
 import { App } from 'supertest/types.js';
 import { AppModule } from './../src/app.module.js';
+import { BASIC_INGREDIENTS } from './../src/recommendations/recommend.js';
 
 describe('로그인 API (e2e, B10)', () => {
   let app: INestApplication<App>;
@@ -60,7 +61,11 @@ describe('로그인 API (e2e, B10)', () => {
       .get('/ingredients')
       .set(bearer(res.body.token))
       .expect(200);
-    expect(list.body.map((i: { name: string }) => i.name)).toEqual(['두부']);
+    expect(
+      list.body
+        .map((i: { name: string }) => i.name)
+        .filter((n: string) => !BASIC_INGREDIENTS.has(n)),
+    ).toEqual(['두부']);
   });
 
   it('로그인: 이메일 대소문자 무시, 틀리면 이유를 구분하지 않고 401', async () => {

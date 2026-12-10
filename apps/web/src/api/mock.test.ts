@@ -39,9 +39,12 @@ test('같은 재료가 두 줄이어도 한 번만 센다', () => {
 });
 
 // 아래는 서버 추천(B7, #40)과 맞춘 규칙
-test('기본 재료(물·소금 등)는 세지 않는다', () => {
-  const res = recommend([item('계란')], [recipe('egg', ['계란', '물', '소금'])], '2026-12-01');
-  assert.deepEqual(res.readyNow.map((r) => [r.recipe.id, r.have, r.missing, r.score]), [['egg', ['계란'], [], 100]]);
+test('기본 재료(물·소금 등)는 냉장고에 있으면 점수에서 빼고, 지웠으면 부족으로 센다 (#70)', () => {
+  const egg = [recipe('egg', ['계란', '물', '소금'])];
+  const kept = recommend([item('계란'), item('물'), item('소금')], egg, '2026-12-01');
+  assert.deepEqual(kept.readyNow.map((r) => [r.recipe.id, r.have, r.missing, r.score]), [['egg', ['계란'], [], 100]]);
+  const deleted = recommend([item('계란'), item('물')], egg, '2026-12-01');
+  assert.deepEqual(deleted.almost.map((r) => [r.recipe.id, r.missing]), [['egg', ['소금']]]);
 });
 
 test('가진 재료가 0개인 요리와 기본 재료뿐인 요리는 뺀다', () => {
