@@ -148,7 +148,25 @@
   scrollbar-width: none;
 }
 .scrollRow::-webkit-scrollbar { display: none; }
-.scrollRow .chip { min-height: 38px; }
+.scrollRow .chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding-left: 4px;
+}
+/* 재료 사진 자리: 첫 글자 (피그마는 사진) */
+.chipAvatar {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--color-surface);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--color-text-muted);
+}
 
 /* 고른 재료 카드 */
 .picked {
@@ -192,17 +210,6 @@
   font-size: 24px;
   font-weight: 700;
 }
-.trash {
-  display: grid;
-  place-items: center;
-  width: var(--size-header-button);
-  height: var(--size-header-button);
-  border: none;
-  background: none;
-  color: var(--color-danger-strong);
-  cursor: pointer;
-}
-
 /* 재료 수정: "○○이 상하기 전에" 추천 요리 (피그마 71:218) */
 .related {
   margin-top: var(--space-xl);
@@ -265,5 +272,5 @@
   color: var(--color-primary);
 }
 .relatedMissing {
-  color: var(--color-text-muted);
+  color: var(--color-danger);
 }

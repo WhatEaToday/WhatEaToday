@@ -1,20 +1,17 @@
-import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
-import { useDeleteIngredient, useIngredients, useRecommendations, useUpdateIngredient } from '../api/hooks';
+import { useIngredients, useRecommendations, useUpdateIngredient } from '../api/hooks';
 import { IngredientForm } from '../components/fridge/IngredientForm';
 import { Page } from '../components/layout/Page';
-import { ConfirmDialog, ErrorState, Loading } from '../components/ui';
+import { ErrorState, Loading } from '../components/ui';
 import { daysUntil } from '../lib/expiry';
 import { josa } from '../lib/fridge';
 import styles from './Ingredient.module.css';
 
-/** 재료 수정·삭제 (A5) */
+/** 재료 수정 (A5). 지우기는 내 냉장고 휴지통에서 (피그마 재료 수정엔 삭제 버튼이 없다) */
 export default function IngredientEditPage() {
   const { id = '' } = useParams();
   const { data, isPending, isError, refetch } = useIngredients();
   const update = useUpdateIngredient();
-  const remove = useDeleteIngredient();
-  const [confirm, setConfirm] = useState(false);
   const navigate = useNavigate();
   const item = data?.find((i) => i.id === id);
   // 이 재료를 쓰는 추천 요리 하나 (바로 가능 먼저). 없거나 못 불러오면 칸을 안 보인다
@@ -64,7 +61,7 @@ export default function IngredientEditPage() {
         <span className={styles.relatedText}>
           <span className={styles.relatedName}>{related.recipe.title}</span>
           <span className={related.missing.length ? styles.relatedMissing : styles.relatedReady}>
-            {related.missing.length ? `${related.missing.join(', ')}만 있으면 돼요` : '✓ 재료 다 있어요'}
+            {related.missing.length ? `✕ 재료 ${related.missing.length}개 부족해요` : '✓ 재료 다 있어요'}
           </span>
         </span>
         <svg className={styles.chevron} width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
@@ -75,18 +72,7 @@ export default function IngredientEditPage() {
   ) : null;
 
   return (
-    <Page
-      title="재료 수정"
-      back
-      small
-      right={
-        <button type="button" className={styles.trash} aria-label={`${item.name} 지우기`} onClick={() => setConfirm(true)}>
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-            <path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6" />
-          </svg>
-        </button>
-      }
-    >
+    <Page title="재료 수정" back small>
       <IngredientForm
         initial={{ quantity: item.quantity, unit: item.unit, storage: item.storage, expiryDate: item.expiryDate }}
         submitLabel="저장"
@@ -105,19 +91,6 @@ export default function IngredientEditPage() {
         </div>
       </IngredientForm>
 
-      <ConfirmDialog
-        open={confirm}
-        title={`${item.name}${josa(item.name, '을', '를')} 지울까요?`}
-        description="지우면 되돌릴 수 없어요."
-        confirmLabel="삭제"
-        loading={remove.isPending}
-        error={remove.isError ? '지우지 못했어요. 다시 눌러 주세요' : undefined}
-        onConfirm={() => remove.mutate(id, { onSuccess: () => navigate('/fridge', { replace: true }) })}
-        onClose={() => {
-          setConfirm(false);
-          remove.reset();
-        }}
-      />
     </Page>
   );
 }

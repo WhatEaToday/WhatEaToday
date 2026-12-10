@@ -108,10 +108,12 @@ export function IngredientForm({ initial, submitLabel, saving, error, onSubmit, 
             0보다 큰 수를 적어 주세요
           </p>
         ) : null}
-        {/* 피그마 재료 추가에는 단위 칸이 없지만, 재료마다 기본 단위가 없어서 둘 다 보인다 (김치 500g처럼) */}
-        <div className={styles.under}>
-          <Segmented label="단위" value={v.unit} onChange={(unit) => set({ unit })} options={units.map((u) => ({ value: u, label: u }))} />
-        </div>
+        {/* 단위는 재료 수정에서만 (피그마 재료 추가엔 없다. 추가할 땐 재료의 기본 단위) */}
+        {edit ? (
+          <div className={styles.under}>
+            <Segmented label="단위" value={v.unit} onChange={(unit) => set({ unit })} options={units.map((u) => ({ value: u, label: u }))} />
+          </div>
+        ) : null}
       </section>
 
       {edit ? null : storage}
@@ -119,14 +121,18 @@ export function IngredientForm({ initial, submitLabel, saving, error, onSubmit, 
       <section className={styles.section}>
         <div className={styles.labelRow}>
           <h2 className={styles.label}>유통기한</h2>
-          {/* 지금 고른 날짜 (피그마 12-11: 유통기한 오른쪽) */}
-          {v.expiryDate ? (
+          {/* 지금 날짜는 재료 수정에서만 (피그마 재료 추가엔 없다) */}
+          {edit ? (
             <span className={styles.dateNow}>
-              {monthDay(v.expiryDate)}까지 <ExpiryBadge expiryDate={v.expiryDate} />
+              {v.expiryDate ? (
+                <>
+                  {monthDay(v.expiryDate)}까지 <ExpiryBadge expiryDate={v.expiryDate} />
+                </>
+              ) : (
+                '기한 없음'
+              )}
             </span>
-          ) : (
-            <span className={styles.dateNow}>기한 없음</span>
-          )}
+          ) : null}
         </div>
         <Segmented
           label="유통기한"

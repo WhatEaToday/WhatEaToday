@@ -92,7 +92,6 @@ export default function IngredientAddPage() {
         <input
           autoFocus
           type="search"
-          placeholder="재료 이름을 적어 주세요"
           aria-label="재료 이름"
           value={q}
           onChange={(e) => setQ(e.target.value)}
@@ -170,6 +169,9 @@ export default function IngredientAddPage() {
       <div className={`${styles.chips} ${styles.scrollRow}`}>
         {FREQUENT.map((n) => (
           <button key={n} type="button" className={styles.chip} onClick={() => setName(n)}>
+            <span className={styles.chipAvatar} aria-hidden>
+              {n.slice(0, 1)}
+            </span>
             {n}
           </button>
         ))}

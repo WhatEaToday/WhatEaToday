@@ -14,12 +14,13 @@ li:last-child > .row {
 .row:active {
   opacity: 0.6;
 }
-/* 요리 사진: 모서리 각지게 (피그마). 사진이 없으면 첫 글자 */
+/* 요리 사진 (피그마: 모서리 둥글게). 사진이 없으면 첫 글자 */
 .dish {
   flex: none;
   width: 64px;
   height: 64px;
   object-fit: cover;
+  border-radius: var(--radius-sm);
   background: var(--color-surface);
   display: inline-flex;
   align-items: center;
@@ -70,12 +71,7 @@ li:last-child > .row {
   color: var(--color-primary-strong);
 }
 .missing {
-  font-size: var(--font-caption);
   font-weight: 700;
-  line-height: 16px;
-  color: var(--color-warning-text);
-  background: var(--color-warning-soft);
-  padding: 1px var(--space-sm);
-  border-radius: var(--radius-pill);
+  color: var(--color-danger);
   flex: none;
 }

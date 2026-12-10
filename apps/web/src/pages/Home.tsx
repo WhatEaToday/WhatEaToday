@@ -76,7 +76,6 @@ export default function HomePage() {
 
   const soon = expiringSoon(fridge.data);
   const table = soonTable(fridge.data);
-  const soonNames = new Set(soon.map((i) => i.name));
   const all: Recommendation[] = recs.data ? [...recs.data.readyNow, ...recs.data.almost] : [];
   const top = all.length > 0 ? all[pick % all.length] : undefined;
   const others = all.filter((r) => r !== top).slice(0, 3);
@@ -92,7 +91,7 @@ export default function HomePage() {
             <path d="M4 11h16a8 8 0 0 1-16 0ZM10 8c0-1 1-1.2 1-2.2M14 8c0-1 1-1.2 1-2.2" />
           </svg>
           {header}
-          <Hero item={top} soonNames={soonNames} />
+          <Hero item={top} />
         </section>
       ) : (
         <>
@@ -193,7 +192,7 @@ export default function HomePage() {
           </div>
           <ul className={styles.recipeList}>
             {others.map((r) => (
-              <RecipeRow key={r.recipe.id} item={r} />
+              <RecipeRow key={r.recipe.id} item={r} badge={false} />
             ))}
           </ul>
         </section>
@@ -216,16 +215,9 @@ export default function HomePage() {
   );
 }
 
-function Hero({ item, soonNames }: { item: Recommendation; soonNames: Set<string> }) {
-  const using = item.have.filter((n) => soonNames.has(n));
+function Hero({ item }: { item: Recommendation }) {
   return (
     <div className={styles.heroBody}>
-      {using.length > 0 ? (
-        <span className={styles.pill}>
-          곧 상하는 {using.join('·')}
-          {josa(using[using.length - 1], '을', '를')} 써요
-        </span>
-      ) : null}
       <h1 className={styles.heroTitle}>
         오늘은
         <br />
@@ -236,8 +228,8 @@ function Hero({ item, soonNames }: { item: Recommendation; soonNames: Set<string
   );
 }
 
-/** 오늘의 추천 판: "✓ 재료 다 있어요" 또는 "돼지고기 없음" */
+/** 오늘의 추천 판: "✓ 재료 다 있어요" 또는 "✕ 재료 N개 부족해요" (피그마) */
 function Ready({ item }: { item: Recommendation }) {
   if (item.missing.length === 0) return <span className={styles.readyLight}>✓ 재료 다 있어요</span>;
-  return <span className={styles.missing}>{item.missing.join('·')} 없음</span>;
+  return <span className={styles.missing}>✕ 재료 {item.missing.length}개 부족해요</span>;
 }

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { useNavigate } from 'react-router';
 import { ApiError } from '../api/http';
 import { useIngredients, useSignup } from '../api/hooks';
 import { PasswordField } from '../components/auth/PasswordField';
@@ -70,7 +70,6 @@ export default function SignupPage() {
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           error={passwordBad}
-          hint="8자 이상"
         />
         <TextField
           label="닉네임"
@@ -80,14 +79,7 @@ export default function SignupPage() {
           value={nickname}
           onChange={(e) => setNickname(e.target.value)}
           error={nicknameBad}
-          hint="홈 오른쪽 위에 보여요"
         />
-        <p className={styles.switch}>
-          이미 계정이 있나요?
-          <Link to="/login" replace>
-            로그인
-          </Link>
-        </p>
         <div className={styles.bottom}>
           {err && !emailTaken ? (
             <p className={styles.formError} role="alert">
