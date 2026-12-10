@@ -149,13 +149,25 @@ test('리프레시도 401로 실패하면 토큰·리프레시 토큰을 모두 
   assert.equal(changes, 1);
 });
 
-test('늦게 온 옛 토큰의 401은 새로 로그인한 토큰을 지우지 않는다', async () => {
+test('늦게 온 옛 토큰의 401은 새로 로그인한 토큰을 지우지 않고, 새 토큰으로 다시 보낸다', async () => {
   store.set(TOKEN, 'old');
-  reply = () => {
-    store.set(TOKEN, 'new'); // 응답을 기다리는 사이 다시 로그인
+  reply = (who) => {
+    if (who !== 'Bearer old') return [200, ['ok']];
+    store.set(TOKEN, 'new'); // 응답을 기다리는 사이 다시 로그인(또는 다른 탭이 재발급)
     return [401, { message: '만료' }];
   };
-  await assert.rejects(request('/ingredients'), status(401));
+  assert.deepEqual(await request('/ingredients'), ['ok']);
+  assert.deepEqual(calls, ['Bearer old /ingredients', 'Bearer new /ingredients']);
   assert.equal(store.get(TOKEN), 'new');
+  assert.equal(changes, 0);
+});
+
+test('리프레시가 401이 아닌 이유(503·429·네트워크)로 실패하면 로그인을 유지한다', async () => {
+  store.set(TOKEN, 'expired');
+  store.set(REFRESH, 'r1');
+  reply = (_, path) => (path === '/auth/refresh' ? [503, { message: '잠시 뒤 다시 시도해 주세요' }] : [401, { message: '만료' }]);
+  await assert.rejects(request('/ingredients'), status(503));
+  assert.equal(store.get(TOKEN), 'expired');
+  assert.equal(store.get(REFRESH), 'r1');
   assert.equal(changes, 0);
 });

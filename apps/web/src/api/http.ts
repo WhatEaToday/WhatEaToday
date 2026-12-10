@@ -51,7 +51,15 @@ export async function request<T>(path: string, init?: RequestInit): Promise<T> {
     } catch (e) {
       if (!isUnauthorized(e)) throw e;
       // 액세스 토큰 만료(30분): 리프레시 토큰이 있으면 1번 재발급해 원래 요청을 다시 보낸다
-      const renewed = await refreshSession(token);
+      let renewed: string | null;
+      try {
+        renewed = await refreshSession(token);
+      } catch (refreshErr) {
+        // 리프레시 토큰도 만료·폐기(401)일 때만 로그아웃. 서버가 잠깐 안 될 때(429·5xx·네트워크·콜드 스타트)는 로그인을 유지한다
+        if (!isUnauthorized(refreshErr)) throw refreshErr;
+        endSession(token);
+        throw e;
+      }
       if (!renewed) {
         endSession(token);
         throw e;
@@ -90,27 +98,31 @@ export function onSessionChange(fn: () => void): void {
 
 let refreshing: { forToken: string; promise: Promise<string | null> } | null = null;
 
+/** 탭끼리 /auth/refresh를 한 번에 하나만 (Rotation이라 같은 리프레시 토큰을 두 탭이 쓰면 늦은 쪽이 401). 잠금이 없는 환경(테스트)이면 바로 */
+const acrossTabs = <T,>(fn: () => Promise<T>): Promise<T> =>
+  globalThis.navigator?.locks ? navigator.locks.request('whateatoday.refresh', fn) : fn();
+
 /**
  * 만료된 액세스 토큰을 리프레시 토큰으로 교체한다.
  * 동시에 여러 요청이 401을 받아도 /auth/refresh는 한 번만 호출한다 (Rotation 충돌 방지).
  */
 function refreshSession(failedToken: string): Promise<string | null> {
-  const refreshToken = localStorage.getItem(REFRESH_KEY);
-  if (!refreshToken || localStorage.getItem(TOKEN_KEY) !== failedToken) {
-    return Promise.resolve(null);
-  }
   if (refreshing?.forToken === failedToken) return refreshing.promise;
 
-  const promise = call<RefreshResponse>('/auth/refresh', send('POST', { refreshToken }))
-    .then((next) => {
-      // 응답을 기다리는 사이 다른 계정으로 다시 로그인했으면 덮어쓰지 않는다
-      if (localStorage.getItem(TOKEN_KEY) !== failedToken) return null;
-      localStorage.setItem(TOKEN_KEY, next.token);
-      localStorage.setItem(REFRESH_KEY, next.refreshToken);
-      return next.token;
-    })
-    .catch(() => null)
-    .finally(() => {
+  const promise = acrossTabs(async () => {
+    // 기다리는 사이 다른 탭이 이미 새 토큰을 받았으면 그걸 쓴다 (로그아웃됐으면 null)
+    const current = localStorage.getItem(TOKEN_KEY);
+    if (current !== failedToken) return current;
+    const refreshToken = localStorage.getItem(REFRESH_KEY);
+    if (!refreshToken) return null;
+    // 실패하면 그대로 던진다: 401이면 로그아웃, 그 밖(429·5xx·네트워크)은 로그인을 유지하도록 request()가 가른다
+    const next = await call<RefreshResponse>('/auth/refresh', send('POST', { refreshToken }));
+    // 응답을 기다리는 사이 로그아웃·다시 로그인했으면 덮어쓰지 않는다
+    if (localStorage.getItem(TOKEN_KEY) !== failedToken) return localStorage.getItem(TOKEN_KEY);
+    localStorage.setItem(TOKEN_KEY, next.token);
+    localStorage.setItem(REFRESH_KEY, next.refreshToken);
+    return next.token;
+  }).finally(() => {
       if (refreshing?.forToken === failedToken) refreshing = null;
     });
 

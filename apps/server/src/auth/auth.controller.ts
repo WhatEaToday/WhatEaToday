@@ -76,13 +76,19 @@ export class AuthController {
 
   private async respond(user: AuthUser): Promise<AuthResponse> {
     const refreshToken = createRefreshToken();
-    await this.prisma.refreshToken.create({
-      data: {
-        userId: user.id,
-        tokenHash: hashRefreshToken(refreshToken),
-        expiresAt: refreshExpiresAt(),
-      },
-    });
+    // 14일 지난 이 사용자의 토큰도 같이 지운다: refresh 없이 로그인만 반복하는 기기의 만료 줄이 쌓이지 않게
+    await this.prisma.$transaction([
+      this.prisma.refreshToken.deleteMany({
+        where: { userId: user.id, expiresAt: { lte: new Date() } },
+      }),
+      this.prisma.refreshToken.create({
+        data: {
+          userId: user.id,
+          tokenHash: hashRefreshToken(refreshToken),
+          expiresAt: refreshExpiresAt(),
+        },
+      }),
+    ]);
     return { token: signToken(user.id, this.secret), refreshToken, user };
   }
 
