@@ -2,12 +2,17 @@ import type {
   BasicIngredient,
   Recommendation,
   RecommendResponse,
+  StorageType,
 } from '@whateatoday/shared';
 
 export interface FridgeItem {
   name: string;
   /** 'YYYY-MM-DD' */
   expiryDate: string | null;
+  /** 없으면 냉장으로 본다 */
+  storage?: StorageType;
+  /** 냉장고에 넣은 날 'YYYY-MM-DD' (한국 날짜). 유통기한이 없을 때 보통 보관 일수로 급함을 어림한다 */
+  addedOn?: string;
 }
 
 export interface RecipeRow {
@@ -15,6 +20,13 @@ export interface RecipeRow {
   title: string;
   imageUrl: string | null;
   ingredients: { name: string }[];
+}
+
+/** 재료 사전(IngredientMaster)에서 쓰는 칸 */
+export interface MasterInfo {
+  category: string | null;
+  /** 냉장 기준 보통 보관 일수 */
+  shelfDays: number | null;
 }
 
 // 목록은 packages/shared의 BasicIngredient가 기준: 하나를 더하거나 빼면 웹(basicIngredients.ts)과 여기 모두 타입 검사가 깨져 같이 고친다
@@ -33,62 +45,199 @@ const BASIC = {
   된장: true,
 } satisfies Record<BasicIngredient, true>;
 
-/** 집에 거의 늘 있는 기본 재료. 새 사용자 냉장고에 처음부터 넣고(#70), 지우면 부족으로 센다. 점수에는 넣지 않는다. 고추장·카레가루처럼 없을 수 있는 건 넣지 않는다 */
+/** 집에 거의 늘 있는 기본 재료. 새 사용자 냉장고에 처음부터 넣고(#70), 냉장고에 있으면 세지 않는다. 지웠으면 부족한 부재료로 센다. 고추장·카레가루처럼 없을 수 있는 건 넣지 않는다 */
 export const BASIC_INGREDIENTS: ReadonlySet<string> = new Set(
   Object.keys(BASIC),
 );
 
-// 웹 홈·냉장고의 "임박"(내일까지, #76)과 같은 기준
+/**
+ * 부재료: 없어도 요리가 거의 되는 양념·향신 채소. 사전 분류 '양념'에 더해 손으로 고른다.
+ * 이름 끝 글자(가루·잎)로 어림하지 않는다: 호박잎(쌈)·메밀가루(반죽)처럼 주재료가 빠진다
+ */
+// shortcut: 레시피 200개(B5)에서 사전에 없는 이름을 보고 고른 목록. 레시피가 늘면 사전에 '부재료' 칸을 둔다
+const MINOR_EXTRA: ReadonlySet<string> = new Set([
+  // 향신 채소 (사전 분류는 채소)
+  '마늘',
+  '생강',
+  '홍고추',
+  '청양고추',
+  '풋고추',
+  '쪽파',
+  '다시마',
+  '통마늘',
+  '다진파',
+  '마늘다진것',
+  '마늘칩',
+  // 사전에 없는 양념·향신료·육수
+  '튀김기름',
+  '파슬리가루',
+  '파슬리',
+  '바질',
+  '건바질',
+  '오레가노',
+  '월계수잎',
+  '이태리시즈닝',
+  '토마토페이스트',
+  '토마토소스',
+  '발사믹소스',
+  '칠리소스',
+  '머스터드',
+  '디종머스터드',
+  '르네디종 홀그레인머스터',
+  '와사비',
+  '겨자가루',
+  '강황가루',
+  '계피가루',
+  '생강가루',
+  '생강즙',
+  '파프리카가루',
+  '파마산가루',
+  '레몬즙',
+  '라임주스',
+  '가쓰오부시',
+  '가다랑어포',
+  '새우젓',
+  '까나리액젓',
+  '미소된장',
+  '일식된장',
+  '하얀된장',
+  '타가토스',
+  '베이킹파우더',
+  '녹말',
+  '라면스프',
+  '쇠고기육수',
+  '사골육수',
+  '닭 육수',
+  '육수용 멸치',
+  '쌀뜨물',
+]);
+
+/** 기본 재료를 다르게 적은 것: 기본 재료처럼 늘 있다고 보고 세지 않는다 (소금이 있는데 '볶은소금 없음'이 뜨지 않게) */
+const BASIC_VARIANTS: ReadonlySet<string> = new Set([
+  '볶은소금',
+  '저염소금',
+  '함초소금',
+  '저염 간장',
+  '검은 깨',
+  '콩기름',
+]);
+
 const EXPIRING_DAYS = 1;
-const EXPIRING_BONUS = 20;
 
 const daysBetween = (from: string, to: string) =>
-  (Date.parse(to) - Date.parse(from)) / 86_400_000;
+  Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000);
 
-/** 추천 규칙 (tasks.md B7). 웹 가짜 데이터의 recommend()와 같은 규칙에 기본 재료 제외만 더했다 */
+/** 실제 유통기한까지 남은 날 → 급함 (지난 것은 0: 상한 재료로 요리하라고 밀어주지 않는다) */
+const URGENCY_BY_DAYS = [1, 0.8, 0.5, 0.3];
+
+/**
+ * 이 재료를 빨리 써야 하는 정도 0~1.
+ * - 실제 유통기한: 오늘 1, 내일 0.8, 모레 0.5, 사흘 0.3, 그 뒤·지남 0. 냉동은 ×0.3
+ * - 유통기한이 없는 냉장 재료: 넣은 날 + 보통 보관 일수로 어림해 절반만 (확실하지 않아서).
+ *   어림한 날이 지났으면 0이 아니라 0.5: 날짜를 안 적은 고기·두부는 오래될수록 빨리 써야 한다
+ * - 유통기한 없는 냉동·실온, 보관 일수를 모르는 재료: 0
+ */
+function urgency(
+  item: FridgeItem,
+  master: MasterInfo | undefined,
+  today: string,
+): number {
+  const storage = item.storage ?? 'FRIDGE';
+  if (item.expiryDate) {
+    const d = daysBetween(today, item.expiryDate);
+    const u = d < 0 ? 0 : (URGENCY_BY_DAYS[d] ?? 0);
+    return storage === 'FREEZER' ? u * 0.3 : u;
+  }
+  if (storage !== 'FRIDGE' || !item.addedOn || !master?.shelfDays) return 0;
+  const d = daysBetween(today, item.addedOn) + master.shelfDays;
+  return d < 0 ? 0.5 : (URGENCY_BY_DAYS[d] ?? 0) * 0.5;
+}
+
+/** 요리 이름에 들어간 재료는 부재료로 보지 않는다 (들깨칼국수의 들깨가루, 카레의 카레가루) */
+function inTitle(name: string, title: string): boolean {
+  const stem = name.replace(/(가루|소스|즙|페이스트|육수)$/, '');
+  return stem.length >= 2 && title.includes(stem);
+}
+
+const MINOR_WEIGHT = 0.3;
+
+/**
+ * 추천 규칙 (tasks.md B7, 2026-12-11 개편).
+ * 레시피(식품안전나라)는 기본 재료를 빼도 재료가 보통 8~9개라, 재료를 모두 같게 세면 거의 다 "3개 이상 부족"으로 빠진다.
+ * 그래서 주재료와 부재료(양념·향신 채소)를 나눠 센다.
+ * - 가진 주재료가 0개면 뺀다
+ * - readyNow: 부족한 주재료 0개, 부족한 부재료 2개 이하 (missing에 "고추장 없음"처럼 그대로 보인다)
+ * - almost: 그 밖에 부족한 주재료 2개 이하이고 부족한 것 모두 3개 이하 (주재료는 다 있고 부재료만 3개 없는 것도)
+ * - 점수(0~100, 자르지 않아도 이 안에 든다): 20 + 가중 충족률(주재료 1, 부재료 0.3) × 40
+ *   + 쓰는 주재료 수(최대 5개) × 3 + 급함 합(부재료는 0.3배) × 12(최대 25) − 부족한 주재료 8씩 − 부족한 부재료 2씩
+ */
 export function recommend(
   fridge: FridgeItem[],
   recipes: RecipeRow[],
   today: string,
+  masters: ReadonlyMap<string, MasterInfo> = new Map(),
 ): RecommendResponse {
-  const owned = new Set(fridge.map((i) => i.name));
-  // 이미 지난 재료는 가산점을 주지 않는다: 상한 재료로 요리하라고 밀어주지 않게
-  const expiring = new Set(
-    fridge
-      .filter((i) => {
-        if (!i.expiryDate) return false;
-        const d = daysBetween(today, i.expiryDate);
-        return d >= 0 && d <= EXPIRING_DAYS;
-      })
-      .map((i) => i.name),
-  );
+  // 같은 이름이 여러 줄이면 가장 급한 줄로 본다
+  const urgencyOf = new Map<string, number>();
+  const expiring = new Set<string>();
+  for (const item of fridge) {
+    const u = urgency(item, masters.get(item.name), today);
+    urgencyOf.set(item.name, Math.max(urgencyOf.get(item.name) ?? 0, u));
+    if (item.expiryDate) {
+      const d = daysBetween(today, item.expiryDate);
+      if (d >= 0 && d <= EXPIRING_DAYS) expiring.add(item.name);
+    }
+  }
+  const isMinor = (name: string, title: string) =>
+    (masters.get(name)?.category === '양념' || MINOR_EXTRA.has(name)) &&
+    !inTitle(name, title);
 
   const result: RecommendResponse = { readyNow: [], almost: [] };
   for (const recipe of recipes) {
     // 같은 재료가 두 줄이어도(국물용·고명용 대파) 한 번만 센다
-    const all = [...new Set(recipe.ingredients.map((i) => i.name))];
-    // 점수와 "하나는 가져야 한다"는 기본 재료를 빼고 본다: 기본 재료를 다 가진 사람은 예전(늘 있다고 봄)과 같은 추천이 나오게
-    const names = all.filter((n) => !BASIC_INGREDIENTS.has(n));
-    if (names.length === 0) continue;
-    const have = names.filter((n) => owned.has(n));
-    // 기본 재료도 냉장고에서 지웠으면 부족으로 센다 (#70)
-    const missing = all.filter((n) => !owned.has(n));
-    // 빈 냉장고에 재료 2개짜리 요리가 "조금 부족"으로 뜨지 않게, 하나는 가져야 한다
-    if (have.length === 0 || missing.length > 2) continue;
-    const usesExpiringSoon = have.some((n) => expiring.has(n));
-    // 지운 기본 재료도 분모에 넣는다: 소금·후추 2개 부족한 요리가 1개 부족한 요리보다 위에 뜨지 않게. 기본 재료를 다 가지면 예전 점수와 같다
-    const total =
-      names.length + missing.filter((n) => BASIC_INGREDIENTS.has(n)).length;
+    // 기본 재료는 냉장고에 있으면 세지 않고, 지웠으면 부족한 부재료로 센다 (#70). 다르게 적은 것(볶은소금 등)은 늘 있다고 본다
+    const names = [...new Set(recipe.ingredients.map((i) => i.name))].filter(
+      (n) =>
+        !BASIC_VARIANTS.has(n) &&
+        !(BASIC_INGREDIENTS.has(n) && urgencyOf.has(n)),
+    );
+    const minor = new Set(
+      names.filter((n) => BASIC_INGREDIENTS.has(n) || isMinor(n, recipe.title)),
+    );
+    const have = names.filter((n) => urgencyOf.has(n));
+    const missing = names.filter((n) => !urgencyOf.has(n));
+    const haveMain = have.filter((n) => !minor.has(n));
+    const missingMain = missing.filter((n) => !minor.has(n)).length;
+    const missingMinor = missing.length - missingMain;
+    // 빈 냉장고에 재료 2개짜리 요리가 "조금 부족"으로 뜨지 않게, 주재료 하나는 가져야 한다
+    if (haveMain.length === 0) continue;
+    const ready = missingMain === 0 && missingMinor <= 2;
+    const almost = !ready && missingMain <= 2 && missing.length <= 3;
+    if (!ready && !almost) continue;
+
+    const weight = (n: string) => (minor.has(n) ? MINOR_WEIGHT : 1);
+    const sum = (list: string[]) => list.reduce((s, n) => s + weight(n), 0);
+    const coverage = sum(have) / sum(names);
+    // 배지(usesExpiringSoon)가 부재료도 보므로 급함도 부재료를 가볍게 센다
+    const urgent = have.reduce(
+      (s, n) => s + (urgencyOf.get(n) ?? 0) * weight(n),
+      0,
+    );
+    const score =
+      20 +
+      coverage * 40 +
+      Math.min(haveMain.length, 5) * 3 +
+      Math.min(urgent * 12, 25) -
+      missingMain * 8 -
+      missingMinor * 2;
     const rec: Recommendation = {
       recipe: { id: recipe.id, title: recipe.title, imageUrl: recipe.imageUrl },
       have,
       missing,
-      usesExpiringSoon,
-      score:
-        Math.round((have.length / total) * 100) +
-        (usesExpiringSoon ? EXPIRING_BONUS : 0),
+      usesExpiringSoon: have.some((n) => expiring.has(n)),
+      score: Math.max(0, Math.min(100, Math.round(score))),
     };
-    (missing.length === 0 ? result.readyNow : result.almost).push(rec);
+    (ready ? result.readyNow : result.almost).push(rec);
   }
   // 동점이면 제목 순: DB가 주는 순서에 따라 매번 바뀌지 않게
   const byScore = (a: Recommendation, b: Recommendation) =>
