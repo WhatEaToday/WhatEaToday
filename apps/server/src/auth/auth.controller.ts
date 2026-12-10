@@ -258,15 +258,23 @@ export class AuthController {
   @Post('logout')
   @HttpCode(204)
   async logout(@Body() body: unknown, @Req() req: Request): Promise<void> {
-    // IP당 10분에 60번: 공개 경로라 아무 문자열로 DB 삭제를 계속 부르지 못하게. 넘으면 조용히 204 (로그아웃은 화면에서 이미 끝났다)
+    // 아무 문자열로 DB 삭제를 계속 부르지 못하게, 맞지 않는 토큰만 IP당 10분 60번까지 센다.
+    // 넘으면 조용히 넘어가지 않고 429: 같은 와이파이의 누가 한도를 채워도 진짜 로그아웃이 "된 척"하고 토큰이 살아 있지 않게
     const ip = clientIp(req);
-    if (this.logoutLimiter.isBlocked(ip)) return;
-    this.logoutLimiter.fail(ip);
+    if (this.logoutLimiter.isBlocked(ip)) {
+      throw new HttpException(
+        '요청이 너무 많아요. 10분 뒤에 다시 해 주세요',
+        HttpStatus.TOO_MANY_REQUESTS,
+      );
+    }
     const raw = field(body, 'refreshToken');
-    if (typeof raw !== 'string' || raw.length < 16 || raw.length > 200) return;
-    await this.prisma.refreshToken.deleteMany({
-      where: { tokenHash: hashRefreshToken(raw) },
-    });
+    const { count } =
+      typeof raw === 'string' && raw.length >= 16 && raw.length <= 200
+        ? await this.prisma.refreshToken.deleteMany({
+            where: { tokenHash: hashRefreshToken(raw) },
+          })
+        : { count: 0 };
+    if (count === 0) this.logoutLimiter.fail(ip);
   }
 
   @Get('me')
