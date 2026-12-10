@@ -50,6 +50,12 @@ describe('toErrorResponse', () => {
         message: '잠시 연결이 늦어지고 있어요. 조금 뒤 다시 시도해 주세요',
       },
     });
+    // 연결 시간 초과는 코드 없이 메시지로만 온다
+    expect(
+      toErrorResponse(
+        new Error('Connection terminated due to connection timeout'),
+      ).status,
+    ).toBe(503);
     // 다른 Prisma 오류(중복 등)는 그대로 500
     expect(
       toErrorResponse(Object.assign(new Error('x'), { code: 'P2002' })).status,

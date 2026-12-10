@@ -10,6 +10,8 @@ export class PrismaService extends PrismaClient implements OnModuleDestroy {
     super({
       adapter: new PrismaPg({
         connectionString: config.getOrThrow<string>('DATABASE_URL'),
+        // 기본값 0은 DB가 응답 없을 때 끝없이 기다린다. 10초 넘으면 503으로 "다시 시도"를 알린다 (Neon이 깨는 데는 보통 1~2초)
+        connectionTimeoutMillis: 10_000,
       }),
     });
   }
