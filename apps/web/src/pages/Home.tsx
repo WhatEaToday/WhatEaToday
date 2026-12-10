@@ -51,10 +51,22 @@ export default function HomePage() {
           <div className={styles.skLine} style={{ width: 220, height: 28 }} />
           <div className={styles.skLine} style={{ width: 140, height: 16 }} />
           <div className={styles.skButton} />
-          <div className={styles.skLine} style={{ width: 120, height: 22, marginTop: 68 }} />
-          <div className={styles.skCircles}>
-            {[0, 1, 2, 3].map((i) => (
-              <span key={i} />
+          <div className={styles.skLine} style={{ width: 120, height: 22, marginTop: 16 }} />
+          {/* 곧 상하는 재료 표 자리: 오늘·내일·상한 것 3줄 */}
+          <div className={styles.skTable}>
+            {[
+              [40, 64, 48],
+              [40, 56],
+              [48, 72],
+            ].map(([label, ...items], i) => (
+              <div key={i} className={styles.skTableRow}>
+                <span className={styles.skLabel}>
+                  <span className={styles.skLine} style={{ width: label, height: 16 }} />
+                </span>
+                {items.map((w, j) => (
+                  <span key={j} className={styles.skLine} style={{ width: w, height: 16 }} />
+                ))}
+              </div>
             ))}
           </div>
           {[0, 1].map((i) => (

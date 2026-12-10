@@ -349,7 +349,6 @@
 .skHero,
 .skLine,
 .skButton,
-.skCircles span,
 .skThumb {
   background: var(--color-surface);
 }
@@ -366,15 +365,20 @@
   height: 52px;
   border-radius: var(--radius-button);
 }
-.skCircles {
+.skTable {
   display: flex;
-  gap: 14px;
+  flex-direction: column;
+  gap: 10px;
   margin-top: 2px;
 }
-.skCircles span {
-  width: 68px;
-  height: 68px;
-  border-radius: 50%;
+/* 피그마: 왼쪽 칸 58 + 사이 16 = 재료 자리는 74에서 시작 */
+.skTableRow {
+  display: flex;
+  gap: 16px;
+}
+.skLabel {
+  flex: none;
+  width: 58px;
 }
 .skRow {
   display: flex;
