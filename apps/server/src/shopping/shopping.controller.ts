@@ -34,7 +34,7 @@ export class ShoppingController {
     const raw = field(body, 'name');
     const name = typeof raw === 'string' ? raw.trim() : '';
     if (name.length === 0 || name.length > 50) {
-      throw new BadRequestException('이름은(는) 1~50자로 보내 주세요');
+      throw new BadRequestException('이름은 1~50자로 적어 주세요');
     }
     return this.shopping.add(userId, name);
   }

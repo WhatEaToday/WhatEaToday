@@ -31,10 +31,11 @@ export function parseDate(value: string): Date {
 /** DB의 날짜(UTC 자정)를 'YYYY-MM-DD'로. 로컬 시간 함수(getDate 등)를 쓰면 하루 밀릴 수 있다. */
 export const toDateString = (date: Date) => date.toISOString().slice(0, 10);
 
-const text = (value: unknown, label: string, max: number) => {
+// subject는 조사까지 붙여 받는다 (이름은·단위는): 화면에 그대로 보이는 문구라 "은(는)"을 쓰지 않는다
+const text = (value: unknown, subject: string, max: number) => {
   const s = typeof value === 'string' ? value.trim() : '';
   if (s.length === 0 || s.length > max)
-    bad(`${label}은(는) 1~${max}자로 보내 주세요`);
+    bad(`${subject} 1~${max}자로 적어 주세요`);
   return s;
 };
 
@@ -53,18 +54,18 @@ export function parseIngredientInput(
   const has = (key: string) => input[key] !== undefined || !partial;
   const out: Partial<ParsedIngredientInput> = {};
 
-  if (has('name')) out.name = text(input.name, '이름', 50);
+  if (has('name')) out.name = text(input.name, '이름은', 50);
   if (has('quantity')) {
     const q = input.quantity;
     if (typeof q !== 'number' || !Number.isFinite(q) || q <= 0 || q > 10000) {
-      bad('수량은 0보다 크고 10000 이하인 숫자로 보내 주세요');
+      bad('수량은 0보다 크고 10000 이하인 숫자로 적어 주세요');
     }
     out.quantity = q as number;
   }
-  if (has('unit')) out.unit = text(input.unit, '단위', 10);
+  if (has('unit')) out.unit = text(input.unit, '단위는', 10);
   if (has('storage')) {
     if (!STORAGES.includes(input.storage as StorageType)) {
-      bad('보관 위치는 FRIDGE, FREEZER, ROOM 중 하나입니다');
+      bad('보관 위치는 냉장·냉동·실온 중에서 골라 주세요');
     }
     out.storage = input.storage as StorageType;
   }
