@@ -15,6 +15,13 @@ export function parseQuery(q: unknown): string | null {
   return s || null;
 }
 
+/** 오타 찾기 켜기·끄기 (#64): 없으면 켜짐, 'true'·'false'만 받고 그 밖이나 여러 번 오면 400 */
+export function parseTypo(v: unknown): boolean {
+  if (v === undefined || v === 'true') return true;
+  if (v === 'false') return false;
+  throw new BadRequestException('typo는 true 또는 false로 한 번만 보내 주세요');
+}
+
 type MasterRow = Omit<IngredientMaster, 'aliases'> & { aliases: string[] };
 
 /** 정확히 같음 → 앞부분이 같음 → 나머지 순, 같은 등급은 이름순으로 20개. 응답 별칭에서 자기 이름은 뺀다 */
@@ -35,7 +42,8 @@ export function rankMasters(rows: MasterRow[], q: string): IngredientMaster[] {
 
 type MasterDbRow = Omit<MasterRow, 'id'> & { id: number; typos: string[] };
 
-const names = (r: MasterDbRow) => [r.name, ...r.aliases, ...r.typos];
+const names = (r: MasterDbRow, withTypos = true) =>
+  withTypos ? [r.name, ...r.aliases, ...r.typos] : [r.name, ...r.aliases];
 
 // 오타 칸은 응답에 싣지 않는다 (packages/shared IngredientMaster 모양 그대로)
 const toResponse = (r: MasterDbRow): MasterRow => ({
@@ -74,7 +82,7 @@ export function findTypos<
 export class IngredientMastersService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async search(q: string): Promise<IngredientMaster[]> {
+  async search(q: string, typo = true): Promise<IngredientMaster[]> {
     // 별칭은 배열 칸이라 DB에서 부분 검색이 안 된다: 전부 읽어 여기서 거른 뒤 정렬하고 자른다
     // shortcut: 마스터 93개 규모 가정, 수천 개를 넘으면 별칭을 검색용 칸·인덱스로 옮긴다
     const rows = await this.prisma.ingredientMaster.findMany({
@@ -88,11 +96,13 @@ export class IngredientMastersService {
       },
     });
     const query = q.toLowerCase();
+    // 오타 찾기를 끄면(#64) 오타 칸(dndb → 우유)도 보지 않는다
     const direct = rows.filter((r) =>
-      names(r).some((n) => n.toLowerCase().includes(query)),
+      names(r, typo).some((n) => n.toLowerCase().includes(query)),
     );
     // 글자가 그대로 맞는 게 하나도 없을 때만 오타로 찾는다: '배추'에 '부추'가 섞이지 않게
-    return direct.length > 0
+    // 오타 찾기를 끄면(#64) 글자가 맞는 것만
+    return direct.length > 0 || !typo
       ? rankMasters(direct.map(toResponse), q)
       : findTypos(rows, q).map(toResponse);
   }

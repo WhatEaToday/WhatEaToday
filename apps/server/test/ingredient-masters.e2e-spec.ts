@@ -82,6 +82,38 @@ describe('마스터 재료 시드와 자동완성 (e2e)', () => {
     expect(res.body[0]).not.toHaveProperty('typos');
   });
 
+  it('typo=false면 오타 찾기를 끈다, 글자가 맞는 재료는 그대로 (#64)', async () => {
+    const get = (qs: string) =>
+      request(app.getHttpServer()).get(`/ingredient-masters?${qs}`);
+    const off = await get(
+      `q=${encodeURIComponent('ㄷ라걀')}&typo=false`,
+    ).expect(200);
+    expect(off.body).toEqual([]);
+    const on = await get(`q=${encodeURIComponent('ㄷ라걀')}&typo=true`).expect(
+      200,
+    );
+    expect(on.body[0].name).toBe('계란');
+    const exact = await get(
+      `q=${encodeURIComponent('달걀')}&typo=false`,
+    ).expect(200);
+    expect(exact.body[0].name).toBe('계란');
+    // 영문 자판 오타 칸도 끈다
+    expect((await get('q=dndb&typo=false').expect(200)).body).toEqual([]);
+  });
+
+  it('typo가 true·false가 아니거나 두 번 오면 400', async () => {
+    const get = (qs: string) =>
+      request(app.getHttpServer()).get(`/ingredient-masters?q=a&${qs}`);
+    const res = await get('typo=abc').expect(400);
+    expect(res.body).toEqual({ message: expect.any(String) });
+    await get('typo=false&typo=false').expect(400);
+    await get('typo=').expect(400);
+    // 검색어가 없어도 잘못된 typo는 400
+    await request(app.getHttpServer())
+      .get('/ingredient-masters?typo=abc')
+      .expect(400);
+  });
+
   it('글자가 맞는 재료가 있으면 오타 후보는 섞지 않는다 (배추에 부추 없음)', async () => {
     const res = await search('배추').expect(200);
     expect(res.body.map((m: { name: string }) => m.name)).not.toContain('부추');
