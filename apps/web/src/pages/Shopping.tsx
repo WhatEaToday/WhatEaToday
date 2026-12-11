@@ -15,7 +15,7 @@ export default function ShoppingPage() {
   const setChecked = useSetShoppingItemChecked();
   const remove = useDeleteShoppingItem();
   const [name, setName] = useState('');
-  const [copied, setCopied] = useState(false);
+  const [shareNote, setShareNote] = useState<string | null>(null);
 
   // 담은 레시피 이름: 상세 화면과 같은 캐시(['recipes', id])라 이미 본 레시피는 다시 부르지 않는다
   const recipeIds = [...new Set(items.data?.flatMap((i) => (i.fromRecipeId ? [i.fromRecipeId] : [])) ?? [])];
@@ -66,13 +66,19 @@ export default function ShoppingPage() {
     if (navigator.share) {
       try {
         await navigator.share({ text });
-      } catch {
-        // 공유 창을 그냥 닫은 것 (AbortError). 할 일 없음
+        return;
+      } catch (e) {
+        // 공유 창을 그냥 닫은 것(AbortError)이면 끝. 다른 오류면 복사로 넘어간다
+        if (e instanceof DOMException && e.name === 'AbortError') return;
       }
-      return;
     }
-    await navigator.clipboard.writeText(text);
-    setCopied(true);
+    try {
+      await navigator.clipboard.writeText(text);
+      setShareNote('장보기 목록을 복사했어요');
+    } catch {
+      // 권한이 없거나 http라 복사가 막힌 경우
+      setShareNote('복사하지 못했어요');
+    }
   };
   const shareButton =
     toBuy.length > 0 ? (
@@ -149,7 +155,7 @@ export default function ShoppingPage() {
         </ul>
       )}
 
-      {copied ? <Toast message="장보기 목록을 복사했어요" onClose={() => setCopied(false)} /> : null}
+      {shareNote ? <Toast message={shareNote} onClose={() => setShareNote(null)} /> : null}
     </Page>
   );
 }
