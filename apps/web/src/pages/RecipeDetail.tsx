@@ -1,6 +1,5 @@
 import { useParams } from 'react-router';
 import { useAddMissingToShopping, useRecipe } from '../api/hooks';
-import checkIcon from '../assets/icons/check.svg';
 import { Page } from '../components/layout/Page';
 import { Button, ErrorState, Loading, StatusIcon } from '../components/ui';
 import styles from './RecipeDetail.module.css';
@@ -39,17 +38,6 @@ export default function RecipeDetailPage() {
           {title[0]}
         </div>
       )}
-      <p className={styles.summary}>
-        {missingCount === 0 ? (
-          <span className={styles.ready}>
-            <img src={checkIcon} alt="" width={14} height={14} />
-            재료 다 있어요
-          </span>
-        ) : (
-          <span className={styles.missing}>재료 {missingCount}개 없음</span>
-        )}
-        <span>· 재료 {new Set(ingredients.map((i) => i.name)).size}개</span>
-      </p>
 
       <h2 className={styles.head}>재료</h2>
       <ul className={styles.list}>

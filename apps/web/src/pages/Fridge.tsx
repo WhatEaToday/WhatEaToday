@@ -2,34 +2,73 @@ import type { StorageType } from '@whateatoday/shared';
 import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import { useDeleteIngredient, useIngredients } from '../api/hooks';
-import { Button, EmptyState, ErrorState, ExpiryBadge, Loading } from '../components/ui';
-import { expiryLabel, todayString } from '../lib/expiry';
-import { expiringSoon, ingredientDetail, josa, monthDay, soonTitle, sortByExpiry, STORAGE_ICON, STORAGES } from '../lib/fridge';
+import { Button, Checkbox, ConfirmDialog, EmptyState, ErrorState, IconButton, Loading, Segmented, Toast } from '../components/ui';
+import { daysUntil, todayString } from '../lib/expiry';
+import { ingredientDetail, josa, monthDay, sortByExpiry, STORAGE_ICON, STORAGES } from '../lib/fridge';
 import styles from './Fridge.module.css';
 
 const ADD_PATH = '/fridge/add';
 
+/**
+ * 내 냉장고 (피그마 12-11)
+ * - 돋보기: 이름으로 찾기 / 휴지통: 지울 재료 고르기 → 삭제하기 (n) → 확인 창 → "재료 n개를 삭제했어요"
+ * - 재료 추가 화면에서 오면 "OO를 냉장고에 넣었어요 · 되돌리기"
+ */
 export default function FridgePage() {
   const { data, isPending, isError, refetch } = useIngredients();
   const [filter, setFilter] = useState<StorageType | 'ALL'>('ALL');
   // 오른쪽 위 돋보기: null이면 닫힘, 문자열이면 이름으로 거른다
   const [search, setSearch] = useState<string | null>(null);
+  // 휴지통을 누르면 고르기 모드. 고른 재료 id
+  const [picking, setPicking] = useState(false);
+  const [picked, setPicked] = useState<Set<string>>(new Set());
+  const [confirm, setConfirm] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteFailed, setDeleteFailed] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
   const remove = useDeleteIngredient();
-  // 재료 추가 화면에서 넘어오면 "OO를 냉장고에 넣었어요 · 되돌리기"를 4초 보여 준다
-  const [added, setAdded] = useState<{ id: string; name: string } | undefined>(
-    (location.state as { added?: { id: string; name: string } } | null)?.added,
-  );
+  const [toast, setToast] = useState<{ message: string; icon?: string; undo?: () => void; id?: string } | undefined>(() => {
+    const added = (location.state as { added?: { id: string; name: string } } | null)?.added;
+    return added
+      ? { id: added.id, icon: added.name.slice(0, 1), message: `${added.name}${josa(added.name, '을', '를')} 냉장고에 넣었어요`, undo: () => remove.mutate(added.id) }
+      : undefined;
+  });
   useEffect(() => {
-    if (!added) return;
-    navigate('.', { replace: true, state: null }); // 새로고침하면 다시 뜨지 않게
-    const t = setTimeout(() => setAdded(undefined), 4000);
-    return () => clearTimeout(t);
-  }, [added, navigate]);
+    if (location.state) navigate('.', { replace: true, state: null }); // 새로고침하면 다시 뜨지 않게
+  }, [location.state, navigate]);
 
   if (isPending) return <Loading message="냉장고를 여는 중이에요" />;
   if (!data) return <ErrorState onRetry={() => refetch()} />;
+
+  const stopPicking = () => {
+    setPicking(false);
+    setPicked(new Set());
+  };
+  const toggle = (id: string) =>
+    setPicked((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  const deletePicked = async () => {
+    setDeleting(true);
+    setDeleteFailed(false);
+    const ids = [...picked];
+    const results = await Promise.allSettled(ids.map((id) => remove.mutateAsync(id)));
+    setDeleting(false);
+    const failed = ids.filter((_, i) => results[i].status === 'rejected');
+    if (failed.length > 0) {
+      // 지우지 못한 것만 고른 채로 남겨서 다시 누를 수 있게
+      setPicked(new Set(failed));
+      setDeleteFailed(true);
+      return;
+    }
+    setConfirm(false);
+    stopPicking();
+    setToast({ message: `재료 ${ids.length}개를 삭제했어요` });
+  };
 
   const header = (
     <header className={styles.header}>
@@ -39,21 +78,46 @@ export default function FridgePage() {
           재료 {data.length}개 · 오늘 {monthDay(todayString())}
         </p>
       </div>
-      {data.length > 0 ? (
-        <button
-          type="button"
-          className={styles.searchButton}
-          aria-label={search === null ? '냉장고에서 찾기' : '찾기 닫기'}
-          aria-expanded={search !== null}
-          onClick={() => setSearch(search === null ? '' : null)}
-        >
-          <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" strokeWidth="1.83" strokeLinecap="round" aria-hidden>
-            <path d="M16 10a6 6 0 1 1-12 0 6 6 0 0 1 12 0ZM18.3 18.3l-3.8-3.8" />
-          </svg>
+      {data.length === 0 ? null : picking ? (
+        <button type="button" className={styles.cancel} onClick={stopPicking}>
+          취소
         </button>
-      ) : null}
+      ) : (
+        <div className={styles.actions}>
+          <IconButton
+            label={search === null ? '냉장고에서 찾기' : '찾기 닫기'}
+            aria-expanded={search !== null}
+            onClick={() => setSearch(search === null ? '' : null)}
+          >
+            <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" strokeWidth="1.83" strokeLinecap="round" aria-hidden>
+              <path d="M16 10a6 6 0 1 1-12 0 6 6 0 0 1 12 0ZM18.3 18.3l-3.8-3.8" />
+            </svg>
+          </IconButton>
+          <IconButton
+            label="지울 재료 고르기"
+            onClick={() => {
+              setSearch(null);
+              setPicking(true);
+            }}
+          >
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
+            </svg>
+          </IconButton>
+        </div>
+      )}
     </header>
   );
+
+  const toastView = toast ? (
+    <Toast
+      key={toast.message}
+      message={toast.message}
+      icon={toast.icon}
+      action={toast.undo ? { label: '되돌리기', onClick: toast.undo } : undefined}
+      onClose={() => setToast(undefined)}
+    />
+  ) : null;
 
   if (data.length === 0) {
     return (
@@ -65,11 +129,11 @@ export default function FridgePage() {
           description={'가진 재료를 넣으면\n바로 만들 수 있는 요리를 찾아 드려요'}
           action={<Button title="재료 추가하기" icon="＋" block onClick={() => navigate(ADD_PATH)} />}
         />
+        {toastView}
       </div>
     );
   }
 
-  const soon = expiringSoon(data);
   const q = search?.trim() ?? '';
   const shown = q ? data.filter((i) => i.name.includes(q)) : data;
   // 찾는 동안에는 보관 위치 탭과 상관없이 전체에서 찾는다 (#57 리뷰: 냉장 탭에서 냉동 재료를 못 찾던 문제)
@@ -85,7 +149,10 @@ export default function FridgePage() {
       {/* 서버 연결이 끊겨도 마지막으로 받은 목록은 보여 준다 */}
       {isError ? (
         <div className={styles.offline} role="alert">
-          <div>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
+            <path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 8v5M12 16.5v.01" />
+          </svg>
+          <div className={styles.offlineText}>
             <p className={styles.offlineTitle}>연결이 끊겼어요</p>
             <p className={styles.offlineSub}>마지막으로 불러온 목록을 보여 줘요</p>
           </div>
@@ -95,46 +162,15 @@ export default function FridgePage() {
         </div>
       ) : null}
 
-      {soon.length > 0 ? (
-        <section className={styles.alert}>
-          {/* ponytail: 재료 사진이 데이터에 없어서 첫 글자. 사진이 생기면 여기서 바꾼다 */}
-          <span className={styles.alertAvatars} aria-hidden>
-            {soon.slice(0, 2).map((i) => (
-              <span key={i.id} className={styles.alertAvatar}>
-                {i.name.slice(0, 1)}
-              </span>
-            ))}
-          </span>
-          <div className={styles.alertText}>
-            <p className={styles.alertTitle}>{soonTitle(soon.slice(0, 3))}</p>
-            <p className={styles.alertSub}>
-              {soon
-                .slice(0, 3)
-                .map((i) => `${i.name} ${expiryLabel(i.expiryDate)}`)
-                .join(' · ')}
-            </p>
-          </div>
-          <button type="button" className={styles.pill} onClick={() => navigate('/recommend')}>
-            요리 찾기
-          </button>
-        </section>
-      ) : null}
-
-      <div className={styles.segmented} role="group" aria-label="보관 위치">
-        {[{ type: 'ALL' as const, label: '전체', n: data.length }, ...STORAGES.map((s) => ({ ...s, n: count(s.type) }))].map(
-          (s) => (
-            <button
-              key={s.type}
-              type="button"
-              aria-pressed={filter === s.type}
-              className={styles.seg}
-              onClick={() => setFilter(s.type)}
-            >
-              {s.label} {s.n}
-            </button>
-          ),
-        )}
-      </div>
+      <Segmented
+        label="보관 위치"
+        value={filter}
+        onChange={setFilter}
+        options={[{ type: 'ALL' as const, label: '전체', n: data.length }, ...STORAGES.map((s) => ({ ...s, n: count(s.type) }))].map((s) => ({
+          value: s.type,
+          label: `${s.label} ${s.n}`,
+        }))}
+      />
 
       {search !== null ? (
         <input
@@ -159,49 +195,63 @@ export default function FridgePage() {
             {g.label} <span className={styles.groupCount}>{g.items.length}</span>
           </h2>
           <ul className={styles.list}>
-            {g.items.map((i) => (
-              <li key={i.id}>
-                <button type="button" className={styles.row} onClick={() => navigate(`/fridge/${i.id}`)}>
-                {/* ponytail: 재료 사진이 데이터에 없어서 첫 글자로 대신한다. 사진이 생기면 여기서 바꾼다 */}
-                <span className={styles.avatar} aria-hidden>
-                  {i.name.slice(0, 1)}
-                </span>
-                <div className={styles.text}>
-                  <p className={styles.name}>{i.name}</p>
-                  <p className={styles.detail}>{ingredientDetail(i)}</p>
-                </div>
-                  <ExpiryBadge expiryDate={i.expiryDate} />
-                </button>
-              </li>
-            ))}
+            {g.items.map((i) => {
+              const days = i.expiryDate ? daysUntil(i.expiryDate) : null;
+              const on = picked.has(i.id);
+              return (
+                <li key={i.id} className={on || (!picking && toast?.id === i.id) ? styles.marked : undefined}>
+                  <button
+                    type="button"
+                    className={styles.row}
+                    aria-pressed={picking ? on : undefined}
+                    onClick={() => (picking ? toggle(i.id) : navigate(`/fridge/${i.id}`))}
+                  >
+                    {/* ponytail: 재료 사진이 데이터에 없어서 첫 글자로 대신한다. 사진이 생기면 여기서 바꾼다 */}
+                    <span className={styles.avatar} aria-hidden>
+                      {i.name.slice(0, 1)}
+                    </span>
+                    <div className={styles.text}>
+                      <p className={styles.name}>{i.name}</p>
+                      <p className={styles.detail}>{ingredientDetail(i)}</p>
+                    </div>
+                    {/* 내일까지 남았거나 지난 재료만 빨간 꼬리표 (피그마 '임박') */}
+                    {days !== null && days <= 1 ? <span className={styles.soon}>{days < 0 ? '지남' : '임박'}</span> : null}
+                  </button>
+                  {picking ? <Checkbox label={`${i.name} 고르기`} checked={on} onChange={() => toggle(i.id)} /> : null}
+                </li>
+              );
+            })}
           </ul>
         </section>
       ))}
 
-      <button type="button" className={styles.fab} aria-label="재료 추가" onClick={() => navigate(ADD_PATH)}>
-        <svg width="28" height="28" viewBox="0 0 22 22" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="square" aria-hidden>
-          <path d="M11 4.6v12.8M4.6 11h12.8" />
-        </svg>
-      </button>
-
-      {added ? (
-        <div className={styles.toast} role="status">
-          <span>
-            {added.name}
-            {josa(added.name, '을', '를')} 냉장고에 넣었어요
-          </span>
-          <button
-            type="button"
-            className={styles.toastUndo}
-            onClick={() => {
-              remove.mutate(added.id);
-              setAdded(undefined);
-            }}
-          >
-            되돌리기
-          </button>
+      {picking ? (
+        <div className={styles.bottom}>
+          <Button title={`삭제하기 (${picked.size})`} variant="danger" block disabled={picked.size === 0} onClick={() => setConfirm(true)} />
         </div>
-      ) : null}
+      ) : (
+        <button type="button" className={styles.fab} aria-label="재료 추가" onClick={() => navigate(ADD_PATH)}>
+          <svg width="28" height="28" viewBox="0 0 22 22" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="square" aria-hidden>
+            <path d="M11 4.6v12.8M4.6 11h12.8" />
+          </svg>
+        </button>
+      )}
+
+      <ConfirmDialog
+        open={confirm}
+        title={`재료 ${picked.size}개를 삭제할까요?`}
+        description="삭제하면 되돌릴 수 없어요."
+        confirmLabel="삭제"
+        loading={deleting}
+        error={deleteFailed ? '일부를 지우지 못했어요. 다시 눌러 주세요' : undefined}
+        onConfirm={deletePicked}
+        onClose={() => {
+          setConfirm(false);
+          setDeleteFailed(false);
+        }}
+      />
+
+      {toastView}
     </div>
   );
 }

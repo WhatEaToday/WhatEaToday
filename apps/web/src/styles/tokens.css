@@ -19,9 +19,13 @@
   --color-text-muted: #5b6660;
   --color-text-faint: #6a746f; /* 날짜·보조 설명 */
   --color-border: #e3e8e5;
+  --color-border-strong: #c9d1cc; /* 체크박스 테두리 */
   --color-divider: #eef1ef; /* 목록 사이 줄 */
   --color-background: #ffffff;
   --color-surface: #f3f6f4;
+  --color-scrim: rgb(22 32 27 / 0.5); /* 확인 창 뒤 어두운 막 */
+  --color-info: #15387a; /* 회원가입 안내 글자 */
+  --color-info-soft: #e6eff4;
 
   /* 간격 */
   --space-xs: 4px;

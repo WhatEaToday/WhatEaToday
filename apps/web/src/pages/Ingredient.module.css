@@ -102,6 +102,16 @@
   padding: var(--space-xl) 0 var(--space-sm);
   text-align: center;
 }
+.noResultIcon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  margin-bottom: var(--space-sm);
+  border-radius: 50%;
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+}
 .noResultTitle {
   font-size: var(--font-section);
   font-weight: 700;
@@ -148,7 +158,25 @@
   scrollbar-width: none;
 }
 .scrollRow::-webkit-scrollbar { display: none; }
-.scrollRow .chip { min-height: 38px; }
+.scrollRow .chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding-left: 4px;
+}
+/* 재료 사진 자리: 첫 글자 (피그마는 사진) */
+.chipAvatar {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--color-surface);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--color-text-muted);
+}
 
 /* 고른 재료 카드 */
 .picked {
@@ -192,60 +220,6 @@
   font-size: 24px;
   font-weight: 700;
 }
-.trash {
-  display: grid;
-  place-items: center;
-  width: var(--size-header-button);
-  height: var(--size-header-button);
-  border: none;
-  background: none;
-  color: var(--color-danger-strong);
-  cursor: pointer;
-}
-
-/* 삭제 확인 */
-.sheet {
-  width: 100%;
-  max-width: var(--app-max-width);
-  max-height: none;
-  margin: auto auto 0;
-  padding: 0;
-  border: none;
-  border-radius: 20px 20px 0 0;
-  background: var(--color-background);
-  color: inherit;
-}
-.sheet::backdrop {
-  background: rgb(0 0 0 / 0.5);
-}
-.sheetBody {
-  padding: 12px var(--space-md) calc(24px + env(safe-area-inset-bottom));
-}
-.handle {
-  display: block;
-  width: 36px;
-  height: 5px;
-  margin: 0 auto 16px;
-  border-radius: var(--radius-pill);
-  background: var(--color-border);
-}
-.sheetTitle {
-  margin-bottom: 4px;
-  font-size: var(--font-section);
-  font-weight: 700;
-}
-.errorText {
-  margin-top: 8px;
-  font-size: var(--font-small);
-  color: var(--color-danger-strong);
-}
-.sheetActions {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-top: var(--space-md);
-}
-
 /* 재료 수정: "○○이 상하기 전에" 추천 요리 (피그마 71:218) */
 .related {
   margin-top: var(--space-xl);
@@ -308,5 +282,5 @@
   color: var(--color-primary);
 }
 .relatedMissing {
-  color: var(--color-text-muted);
+  color: var(--color-danger);
 }

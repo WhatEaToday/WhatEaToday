@@ -60,6 +60,7 @@
 }
 .heroBack {
   display: grid;
+  margin-top: 15px; /* 위 16 + 15 = 31 (피그마 12-11, 다른 화면 뒤로 가기와 같은 높이) */
   place-items: center;
   width: 40px;
   height: 40px;
@@ -83,10 +84,10 @@
 .carry {
   padding: 14px var(--space-md);
   border-radius: var(--radius-md);
-  background: var(--color-primary-soft);
+  background: var(--color-info-soft);
   font-size: var(--font-small);
   font-weight: 700;
-  color: var(--color-primary-strong);
+  color: var(--color-info);
 }
 .formError {
   margin: 0 0 var(--space-sm);

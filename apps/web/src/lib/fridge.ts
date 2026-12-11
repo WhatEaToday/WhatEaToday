@@ -27,9 +27,20 @@ export function sortByExpiry(list: Ingredient[]): Ingredient[] {
   });
 }
 
-/** 유통기한이 3일 안에 끝나거나 지난 재료 (빠른 순) */
+/** 곧 상하는 재료: 유통기한이 내일까지이거나 지난 것 (빠른 순). '곧'은 내일까지 (12-11 결정) */
 export function expiringSoon(list: Ingredient[], today?: string): Ingredient[] {
-  return sortByExpiry(list.filter((i) => i.expiryDate && daysUntil(i.expiryDate, today) <= 3));
+  return sortByExpiry(list.filter((i) => i.expiryDate && daysUntil(i.expiryDate, today) <= 1));
+}
+
+/** 홈 '곧 상하는 재료' 표: 오늘 / 내일 / 상한 것 (피그마 홈 12-11) */
+export function soonTable(list: Ingredient[], today?: string): { today: Ingredient[]; tomorrow: Ingredient[]; spoiled: Ingredient[] } {
+  const soon = expiringSoon(list, today);
+  const days = (i: Ingredient) => daysUntil(i.expiryDate!, today);
+  return {
+    today: soon.filter((i) => days(i) === 0),
+    tomorrow: soon.filter((i) => days(i) === 1),
+    spoiled: soon.filter((i) => days(i) < 0),
+  };
 }
 
 /** '2026-12-05' → '12월 5일' */
@@ -59,13 +70,6 @@ export function josa(word: string, withFinal: string, withoutFinal: string): str
   // ㄹ 받침(8) 뒤에는 '으로'가 아니라 '로': 마늘로, 쌀로 (#57 리뷰)
   if (final === 0 || (final === 8 && withFinal === '으로')) return withoutFinal;
   return withFinal;
-}
-
-/** 냉장고 알림 제목: 곧 상하는 재료 중 가장 늦은 날 기준. '이틀 안에 상해요' (피그마). 모두 지났으면 '유통기한이 지났어요' */
-export function soonTitle(soon: Ingredient[], today?: string): string {
-  const days = Math.max(...soon.map((i) => (i.expiryDate ? daysUntil(i.expiryDate, today) : 0)));
-  if (days < 0) return '유통기한이 지났어요';
-  return `${['오늘', '하루', '이틀'][days] ?? `${days}일`} 안에 상해요`;
 }
 
 /** 보통 보관 기간: 7 → '1주', 30 → '한 달', 5 → '5일' (재료 검색·고른 뒤 안내) */

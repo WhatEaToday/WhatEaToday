@@ -9,3 +9,4 @@ export { EmptyState } from './EmptyState';
 export { ErrorState, Loading } from './Loading';
 export { StatusIcon } from './StatusIcon';
 export { TextField } from './TextField';
+export { Checkbox, ConfirmDialog, IconButton, Segmented, Toast } from './Controls';

@@ -119,6 +119,12 @@ export default function IngredientAddPage() {
 
       {query && masters.isSuccess && results.length === 0 ? (
         <div className={styles.noResult}>
+          {/* 피그마: 돋보기 동그라미 */}
+          <span className={styles.noResultIcon} aria-hidden>
+            <svg width="24" height="24" viewBox="0 0 22 22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+              <path d="M16 10a6 6 0 1 1-12 0 6 6 0 0 1 12 0ZM18.3 18.3l-3.8-3.8" />
+            </svg>
+          </span>
           <p className={styles.noResultTitle}>‘{query}’{josa(query, '은', '는')} 목록에 없어요</p>
           <p className={styles.muted}>목록에 없어도 그대로 넣을 수 있어요</p>
           <button type="button" className={styles.useAsIs} onClick={() => setName(query)}>
@@ -170,6 +176,9 @@ export default function IngredientAddPage() {
       <div className={`${styles.chips} ${styles.scrollRow}`}>
         {FREQUENT.map((n) => (
           <button key={n} type="button" className={styles.chip} onClick={() => setName(n)}>
+            <span className={styles.chipAvatar} aria-hidden>
+              {n.slice(0, 1)}
+            </span>
             {n}
           </button>
         ))}
