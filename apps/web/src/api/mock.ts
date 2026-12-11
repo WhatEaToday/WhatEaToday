@@ -132,13 +132,13 @@ let shopping: ShoppingItem[] = [{ id: 's1', name: '우유', checked: false, from
  * 추천 규칙. 서버 B7(apps/server/src/recommendations/recommend.ts)과 같게 둔다:
  * - 기본 재료(물·소금 등)는 세지 않는다. 같은 재료가 두 줄이어도(국물용·고명용 대파) 한 번만 센다
  * - 가진 재료가 0개면 뺀다. 부족 0개 → readyNow, 1~2개 → almost, 3개 이상 → 뺀다
- * - 점수 = 가진 재료 비율 × 100 + 유통기한 0~3일 남은 재료를 쓰면 20 (이미 지난 재료는 가산점 없음)
+ * - 점수 = 가진 재료 비율 × 100 + 유통기한이 오늘·내일인 재료를 쓰면 20 (이미 지난 재료는 가산점 없음)
  * - 점수가 같으면 제목 순
  */
 export function recommend(fridge: Ingredient[], list: Recipe[], today = dayFromToday(0)): RecommendResponse {
   const isSoon = (date: string) => {
     const d = daysUntil(date, today);
-    return d >= 0 && d <= 3;
+    return d >= 0 && d <= 1; // 서버 EXPIRING_DAYS와 같게: 오늘·내일
   };
 
   const owned = new Set(fridge.map((i) => i.name));
