@@ -23,7 +23,8 @@ export default function RecommendPage() {
 
   const sections = [
     { title: '지금 만들 수 있어요', items: data.readyNow },
-    { title: '1~2개만 더 있으면 돼요', items: data.almost },
+    // #78부터 almost는 부족한 것이 3개(주재료 2 + 양념 1)까지라 개수를 말하지 않는다 (#79)
+    { title: '조금만 더 있으면 돼요', items: data.almost },
   ].filter((s) => s.items.length > 0);
 
   return (
