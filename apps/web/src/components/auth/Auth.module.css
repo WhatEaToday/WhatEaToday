@@ -49,14 +49,14 @@
   border-top: 1px solid var(--color-divider);
 }
 
-/* 로그인 위쪽 연한 초록 판 + 앱 아이콘 */
+/* 로그인·첫 화면 위쪽 판: 연한 초록 + 재료 사진 (피그마 로그인 71:315, 첫 화면 466:491에서 2배로 내보냄) + 앱 아이콘 */
 .hero {
   position: relative;
-  height: 180px;
+  height: 264px;
   margin: calc(-1 * max(var(--space-md), env(safe-area-inset-top))) calc(-1 * var(--space-md)) 40px;
   padding: max(var(--space-md), env(safe-area-inset-top)) var(--space-md) 0;
   border-radius: 0 0 var(--radius-lg) var(--radius-lg);
-  background: var(--color-primary-soft);
+  background: var(--color-primary-soft) url('/hero-ingredients.webp') center bottom / auto 100% no-repeat;
 }
 .heroBack {
   display: grid;
