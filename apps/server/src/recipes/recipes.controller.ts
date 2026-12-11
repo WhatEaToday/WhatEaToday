@@ -2,6 +2,7 @@ import { Controller, Get, NotFoundException, Param } from '@nestjs/common';
 import type { Recipe } from '@whateatoday/shared';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { ParseIdPipe } from '../common/parse-id.pipe.js';
+import { ownedNames } from '../recommendations/recommend.js';
 import { UserId } from '../users/current-user.guard.js';
 import { toRecipeDetail } from './recipe-detail.js';
 import { toParts } from './recipe-parts.js';
@@ -35,7 +36,7 @@ export class RecipesController {
     if (!row) throw new NotFoundException('레시피를 찾을 수 없습니다');
     return toRecipeDetail(
       { ...row, ingredients: toParts(row.ingredients) },
-      new Set(fridge.map((i) => i.name)),
+      ownedNames(fridge.map((i) => i.name)),
     );
   }
 }

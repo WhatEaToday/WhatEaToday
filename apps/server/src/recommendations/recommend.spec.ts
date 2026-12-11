@@ -1,4 +1,5 @@
 import {
+  ownedNames,
   recommend,
   type FridgeItem,
   type MasterInfo,
@@ -124,6 +125,36 @@ describe('recommend', () => {
     expect(ids(res.almost)).toEqual(['three']);
     // 소금이 빠진 만큼 점수가 내려간다: 20 + 1/1.3 × 40 + 3 − 2
     expect(res.readyNow[0].score).toBe(52);
+  });
+
+  it('물은 냉장고에 없어도 있다고 보고, 기본재료 화면의 액젓은 부재료로 센다 (#81)', () => {
+    const res = run(
+      [item('계란')],
+      [recipe('soup', ['계란', '물']), recipe('fish', ['계란', '액젓'])],
+    );
+    expect(ids(res.readyNow)).toEqual(['fish', 'soup']);
+    expect(res.readyNow.find((r) => r.recipe.id === 'soup')!.missing).toEqual(
+      [],
+    );
+    expect(res.readyNow.find((r) => r.recipe.id === 'fish')!.missing).toEqual([
+      '액젓',
+    ]);
+  });
+
+  it('다진마늘이 있으면 레시피의 마늘 자리도 채운다 (반대는 아님)', () => {
+    const res = run(
+      [item('계란'), item('다진마늘', TODAY)],
+      [
+        recipe('garlic', ['계란', '마늘']),
+        recipe('minced', ['계란', '다진마늘']),
+      ],
+    );
+    const garlic = res.readyNow.find((r) => r.recipe.id === 'garlic')!;
+    expect(garlic.missing).toEqual([]);
+    // 다진마늘이 오늘까지라 마늘을 쓰는 요리에도 임박 배지
+    expect(garlic.usesExpiringSoon).toBe(true);
+    expect(ownedNames(['다진마늘']).has('마늘')).toBe(true);
+    expect(ownedNames(['마늘']).has('다진마늘')).toBe(false);
   });
 
   it('재료가 전부 기본 양념인 레시피는 추천하지 않는다', () => {

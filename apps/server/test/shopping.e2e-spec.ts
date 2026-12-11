@@ -32,10 +32,12 @@ describe('장보기 API (e2e, B9)', () => {
         sourceId,
         title: '장보기 테스트 찌개',
         steps: ['끓인다'],
-        ingredients: ['계란', '대파', '두부', '대파', '소금'].map((name) => ({
-          name,
-          amount: '1개',
-        })),
+        ingredients: ['계란', '대파', '두부', '대파', '소금', '물'].map(
+          (name) => ({
+            name,
+            amount: '1개',
+          }),
+        ),
       },
     });
     recipeId = recipe.id;
@@ -108,7 +110,7 @@ describe('장보기 API (e2e, B9)', () => {
       .expect(204);
   });
 
-  it('레시피의 부족한 재료를 한 번만 담는다: 냉장고·목록에 있는 것과 기본 재료는 뺀다', async () => {
+  it('레시피의 부족한 재료를 한 번만 담는다: 냉장고·목록에 있는 것, 등록한 기본 재료, 물은 뺀다', async () => {
     const as = await newGuest();
     await request(server())
       .post('/ingredients')
@@ -118,6 +120,17 @@ describe('장보기 API (e2e, B9)', () => {
         quantity: 2,
         unit: '개',
         storage: 'FRIDGE',
+        expiryDate: null,
+      })
+      .expect(201);
+    await request(server())
+      .post('/ingredients')
+      .set(as)
+      .send({
+        name: '소금',
+        quantity: 1,
+        unit: '개',
+        storage: 'ROOM',
         expiryDate: null,
       })
       .expect(201);
@@ -143,25 +156,17 @@ describe('장보기 API (e2e, B9)', () => {
     expect(again.body).toEqual([]);
   });
 
-  it('냉장고에서 지운 기본 재료는 부족한 재료로 담는다 (#70)', async () => {
+  it('등록하지 않은 기본 재료는 부족한 재료로 담고, 물은 담지 않는다 (#81)', async () => {
     const as = await newGuest();
-    const fridge = await request(server())
-      .get('/ingredients')
-      .set(as)
-      .expect(200);
-    const salt = fridge.body.find((i: { name: string }) => i.name === '소금');
-    await request(server())
-      .delete(`/ingredients/${salt.id}`)
-      .set(as)
-      .expect(204);
     const detail = await request(server())
       .get(`/recipes/${recipeId}`)
       .set(as)
       .expect(200);
-    expect(
-      detail.body.ingredients.find((i: { name: string }) => i.name === '소금')
-        .have,
-    ).toBe(false);
+    const have = (name: string) =>
+      detail.body.ingredients.find((i: { name: string }) => i.name === name)
+        .have;
+    expect(have('소금')).toBe(false);
+    expect(have('물')).toBe(true);
     const res = await request(server())
       .post(`/shopping-items/from-recipe/${recipeId}`)
       .set(as)
@@ -184,6 +189,7 @@ describe('장보기 API (e2e, B9)', () => {
       '계란',
       '대파',
       '두부',
+      '소금',
     ]);
     const leek = (first.body as Item[]).find((i) => i.name === '대파')!;
     await request(server())

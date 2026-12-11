@@ -4,6 +4,7 @@ import type { ShoppingItem as ShoppingRow } from '../generated/prisma/client.js'
 import { toStandardName } from '../ingredient-masters/alias-map.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { toParts } from '../recipes/recipe-parts.js';
+import { ownedNames } from '../recommendations/recommend.js';
 import { pickMissing } from './pick-missing.js';
 
 const toItem = (row: ShoppingRow): ShoppingItem => ({
@@ -85,7 +86,7 @@ export class ShoppingService {
     if (!recipe) throw new NotFoundException('레시피를 찾을 수 없습니다');
     const names = pickMissing(
       toParts(recipe.ingredients).map((i) => i.name),
-      new Set(fridge.map((i) => i.name)),
+      ownedNames(fridge.map((i) => i.name)),
       new Set(list.filter((i) => !i.checked).map((i) => i.name)),
     );
     const checked = new Set(list.filter((i) => i.checked).map((i) => i.name));

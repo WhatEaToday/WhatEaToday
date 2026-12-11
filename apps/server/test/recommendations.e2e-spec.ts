@@ -25,7 +25,7 @@ describe('추천 API (e2e, B7)', () => {
     await app.init();
     prisma = app.get(PrismaService);
     const recipes: [string, string[]][] = [
-      [`바로-${tag}`, [mine, mine, '소금']],
+      [`바로-${tag}`, [mine, mine, '물']],
       [`부족-${tag}`, [mine, other]],
     ];
     for (const [title, names] of recipes) {

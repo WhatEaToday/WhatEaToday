@@ -45,7 +45,7 @@ const BASIC = {
   된장: true,
 } satisfies Record<BasicIngredient, true>;
 
-/** 집에 거의 늘 있는 기본 재료. 새 사용자 냉장고에 처음부터 넣고(#70), 냉장고에 있으면 세지 않는다. 지웠으면 부족한 부재료로 센다. 고추장·카레가루처럼 없을 수 있는 건 넣지 않는다 */
+/** 기본 재료. 사용자가 기본재료 화면에서 등록한다(#81, 가입 때 미리 넣지 않음). 냉장고에 있으면 세지 않고, 없으면 부족한 부재료로 센다. 물은 늘 있다고 본다(ALWAYS_HAVE) */
 export const BASIC_INGREDIENTS: ReadonlySet<string> = new Set(
   Object.keys(BASIC),
 );
@@ -110,6 +110,8 @@ const MINOR_EXTRA: ReadonlySet<string> = new Set([
   '닭 육수',
   '육수용 멸치',
   '쌀뜨물',
+  // 기본재료 화면에서 등록하는 양념 중 사전에 없는 것 (#81)
+  '액젓',
 ]);
 
 /** 기본 재료를 다르게 적은 것: 기본 재료처럼 늘 있다고 보고 세지 않는다 (소금이 있는데 '볶은소금 없음'이 뜨지 않게) */
@@ -121,6 +123,23 @@ const BASIC_VARIANTS: ReadonlySet<string> = new Set([
   '검은 깨',
   '콩기름',
 ]);
+
+/** 냉장고에 없어도 늘 있다고 보는 것: 물(기본재료 화면에 없음, #81)과 기본 재료를 다르게 적은 것 */
+const ALWAYS_HAVE: ReadonlySet<string> = new Set(['물', ...BASIC_VARIANTS]);
+
+/**
+ * 냉장고에 있으면 레시피의 다른 재료 자리도 채우는 것. 다진마늘은 마늘과 다른 재료로 저장하지만(#81),
+ * 레시피의 "다진 마늘"은 원문 해석에서 마늘이 되므로 다진마늘이 있으면 마늘도 있다고 본다. 반대는 아니다
+ */
+const COVERS: ReadonlyMap<string, string> = new Map([['다진마늘', '마늘']]);
+
+/** 냉장고 재료 이름 + 그 재료가 채우는 것 + 늘 있다고 보는 것. 추천·레시피 상세·장보기 담기가 같이 쓴다 */
+export const ownedNames = (names: string[]): Set<string> =>
+  new Set([
+    ...names,
+    ...names.flatMap((n) => COVERS.get(n) ?? []),
+    ...ALWAYS_HAVE,
+  ]);
 
 const EXPIRING_DAYS = 1;
 
@@ -182,10 +201,14 @@ export function recommend(
   const expiring = new Set<string>();
   for (const item of fridge) {
     const u = urgency(item, masters.get(item.name), today);
-    urgencyOf.set(item.name, Math.max(urgencyOf.get(item.name) ?? 0, u));
-    if (item.expiryDate) {
-      const d = daysBetween(today, item.expiryDate);
-      if (d >= 0 && d <= EXPIRING_DAYS) expiring.add(item.name);
+    const soon =
+      item.expiryDate !== null &&
+      daysBetween(today, item.expiryDate) >= 0 &&
+      daysBetween(today, item.expiryDate) <= EXPIRING_DAYS;
+    const covered = COVERS.get(item.name);
+    for (const name of covered ? [item.name, covered] : [item.name]) {
+      urgencyOf.set(name, Math.max(urgencyOf.get(name) ?? 0, u));
+      if (soon) expiring.add(name);
     }
   }
   const isMinor = (name: string, title: string) =>
@@ -198,8 +221,7 @@ export function recommend(
     // 기본 재료는 냉장고에 있으면 세지 않고, 지웠으면 부족한 부재료로 센다 (#70). 다르게 적은 것(볶은소금 등)은 늘 있다고 본다
     const names = [...new Set(recipe.ingredients.map((i) => i.name))].filter(
       (n) =>
-        !BASIC_VARIANTS.has(n) &&
-        !(BASIC_INGREDIENTS.has(n) && urgencyOf.has(n)),
+        !ALWAYS_HAVE.has(n) && !(BASIC_INGREDIENTS.has(n) && urgencyOf.has(n)),
     );
     const minor = new Set(
       names.filter((n) => BASIC_INGREDIENTS.has(n) || isMinor(n, recipe.title)),

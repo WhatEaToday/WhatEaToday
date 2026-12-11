@@ -47,7 +47,14 @@ export const MASTER_SEED: MasterSeed[] = [
     name: '마늘',
     category: '채소',
     shelfDays: 14,
-    aliases: ['다진마늘', '다진 마늘', '깐마늘'],
+    aliases: ['깐마늘'],
+  },
+  // 다진마늘은 마늘과 따로 산다(병·냉동 제품). 기본재료 화면에서 양념으로 등록한다 (#81)
+  {
+    name: '다진마늘',
+    category: '양념',
+    shelfDays: 14,
+    aliases: ['다진 마늘'],
   },
   { name: '생강', category: '채소', shelfDays: 21, aliases: ['다진생강'] },
   { name: '감자', category: '채소', shelfDays: 30, aliases: [] },

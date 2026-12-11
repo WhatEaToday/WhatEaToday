@@ -50,17 +50,12 @@ describe('게스트와 재료 API (e2e)', () => {
       expect(await newGuest()).toMatch(/^[0-9a-f-]{36}$/);
     });
 
-    it('새 게스트 냉장고에는 기본 재료 11가지가 기한 없이 들어 있다 (#70)', async () => {
+    it('새 게스트 냉장고는 비어 있다: 기본 재료는 사용자가 기본재료 화면에서 등록한다 (#81)', async () => {
       const res = await request(app.getHttpServer())
         .get('/ingredients')
         .set(as(await newGuest()))
         .expect(200);
-      expect(res.body.map((i: { name: string }) => i.name).sort()).toEqual(
-        [...BASIC_INGREDIENTS].sort(),
-      );
-      expect(
-        res.body.every((i: { expiryDate: null }) => i.expiryDate === null),
-      ).toBe(true);
+      expect(res.body).toEqual([]);
     });
 
     it('X-User-Id가 없으면 401과 message를 준다', async () => {
