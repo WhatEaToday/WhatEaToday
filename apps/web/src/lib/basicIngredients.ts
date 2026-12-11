@@ -18,14 +18,14 @@ const SERVER_BASIC = {
 /**
  * 내 냉장고 > 기본재료 화면에서 고를 수 있는 양념 (12-11 정현 결정: 사용자가 직접 등록).
  * 물은 늘 있다고 보고 목록에 두지 않는다.
- * ponytail: 고추장부터 뒤는 웹에만 있다. 서버 추천(BASIC_INGREDIENTS)도 같이 늘리면 shared 타입으로 합친다
+ * ponytail: 고추장부터 뒤는 웹에만 있다 (서버는 사전 분류 '양념'으로 부재료로 본다, #83). 서버 추천(BASIC_INGREDIENTS)도 같이 늘리면 shared 타입으로 합친다
  */
 export const BASIC_CHOICES: readonly string[] = [
   ...Object.keys(SERVER_BASIC).filter((n) => n !== '물'),
   '고추장',
-  '다진마늘',
   '굴소스',
-  '올리고당',
+  // 서버 재료 사전의 표준 이름으로 적는다: 올리고당·다진마늘처럼 별칭(aliases)이면 저장할 때 물엿·마늘로 바뀌어 기본재료로 안 잡힌다 (#81 리뷰)
+  '물엿',
   '맛술',
   '케첩',
   '마요네즈',

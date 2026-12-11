@@ -20,7 +20,8 @@ export default function FridgePage() {
   const { data: all, isPending, isError, refetch } = useIngredients();
   // 처음 넣어 둔 기본 재료(물·소금 등)는 목록·개수에서 숨긴다 (#71)
   const data = all?.filter((i) => !isBasicItem(i));
-  const basicCount = (all?.length ?? 0) - (data?.length ?? 0);
+  // 기본재료 화면과 같게 물은 세지 않는다 (#83)
+  const basicCount = all?.filter((i) => isBasicItem(i) && i.name !== '물').length ?? 0;
   const [filter, setFilter] = useState<StorageType | 'ALL'>('ALL');
   // 오른쪽 위 돋보기: null이면 닫힘, 문자열이면 이름으로 거른다
   const [search, setSearch] = useState<string | null>(null);

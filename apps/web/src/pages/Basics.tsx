@@ -19,7 +19,8 @@ export default function BasicsPage() {
   if (isPending) return <Page title="기본재료" back small><Loading /></Page>;
   if (!data) return <Page title="기본재료" back small><ErrorState onRetry={() => refetch()} /></Page>;
 
-  const mine = data.filter(isBasicItem);
+  // 물은 늘 있다고 보니(#83) 보여 주지 않는다. #70 때 가입한 사용자는 물 줄이 남아 있다
+  const mine = data.filter((i) => isBasicItem(i) && i.name !== '물');
   const have = new Set(mine.map((i) => i.name));
   const query = q.trim();
   const rest = BASIC_CHOICES.filter((n) => !have.has(n) && n.includes(query));
