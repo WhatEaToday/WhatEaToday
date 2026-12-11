@@ -31,6 +31,7 @@ describe('레시피 상세 API (e2e, B8)', () => {
           { name: '두부', amount: '1/2모', raw: '두부 1/2모' },
           { name: '대파', amount: '약간', raw: '대파 약간' },
           { name: '소금', amount: '약간', raw: '소금 약간' },
+          { name: '물', amount: '2컵', raw: '물 2컵' },
         ],
       },
     ]);
@@ -80,7 +81,9 @@ describe('레시피 상세 API (e2e, B8)', () => {
         { name: '대파', amount: '1대', have: true },
         { name: '두부', amount: '1/2모', have: false },
         { name: '대파', amount: '약간', have: true },
-        { name: '소금', amount: '약간', have: true },
+        // 기본 재료는 등록해야 있다 (#81), 물은 늘 있다고 본다
+        { name: '소금', amount: '약간', have: false },
+        { name: '물', amount: '2컵', have: true },
       ],
     });
   });

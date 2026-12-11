@@ -5,7 +5,7 @@ type RecipeRow = Omit<Recipe, 'id' | 'ingredients'> & {
   ingredients: { name: string; amount: string }[];
 };
 
-/** 상세 응답 (tasks.md B8). 기본 재료도 냉장고에 있어야 "있다" (#70, 처음부터 냉장고에 들어 있다) */
+/** 상세 응답 (tasks.md B8). 기본 재료도 냉장고에 있어야 "있다" (#70·#81 기본재료 화면에서 등록). owned에는 늘 있는 물이 들어온다(ownedNames) */
 export function toRecipeDetail(row: RecipeRow, owned: Set<string>): Recipe {
   return {
     id: String(row.id),

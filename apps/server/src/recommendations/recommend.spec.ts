@@ -126,6 +126,20 @@ describe('recommend', () => {
     expect(res.readyNow[0].score).toBe(52);
   });
 
+  it('물은 냉장고에 없어도 있다고 보고, 기본재료 화면의 액젓은 부재료로 센다 (#81)', () => {
+    const res = run(
+      [item('계란')],
+      [recipe('soup', ['계란', '물']), recipe('fish', ['계란', '액젓'])],
+    );
+    expect(ids(res.readyNow)).toEqual(['fish', 'soup']);
+    expect(res.readyNow.find((r) => r.recipe.id === 'soup')!.missing).toEqual(
+      [],
+    );
+    expect(res.readyNow.find((r) => r.recipe.id === 'fish')!.missing).toEqual([
+      '액젓',
+    ]);
+  });
+
   it('재료가 전부 기본 양념인 레시피는 추천하지 않는다', () => {
     const res = run([item('계란')], [recipe('r', ['소금', '물'])]);
     expect(res).toEqual({ readyNow: [], almost: [] });
