@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { Link, useLocation, useNavigate } from 'react-router';
 import { useLogin } from '../api/hooks';
 import { PasswordField } from '../components/auth/PasswordField';
-import { isEmail } from '../lib/auth';
+import { isEmail, returnTo } from '../lib/auth';
 import styles from '../components/auth/Auth.module.css';
 import pageStyles from '../components/layout/Page.module.css';
 import { Button, TextField } from '../components/ui';
@@ -10,6 +10,8 @@ import { Button, TextField } from '../components/ui';
 /** 로그인 (A9, 피그마 71:314 · 틀렸을 때 74:779 · 잠겼을 때 84:571). 서버 메시지를 그대로 보여 준다 */
 export default function LoginPage() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const from = returnTo(location.state); // 첫 화면이 넘겨 준 원래 주소(공유받은 레시피 등)
   const login = useLogin();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -34,7 +36,7 @@ export default function LoginPage() {
           e.preventDefault();
           if (!isEmail(email)) return setEmailError('이메일 형식이 맞지 않아요');
           setEmailError(undefined);
-          login.mutate({ email: email.trim(), password }, { onSuccess: () => navigate('/', { replace: true }) });
+          login.mutate({ email: email.trim(), password }, { onSuccess: () => navigate(from, { replace: true }) });
         }}
       >
         <div>
@@ -67,7 +69,7 @@ export default function LoginPage() {
         />
         <p className={styles.switch}>
           처음 오셨나요?
-          <Link to="/signup" replace>
+          <Link to="/signup" replace state={location.state}>
             회원가입
           </Link>
         </p>
