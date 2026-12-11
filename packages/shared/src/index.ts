@@ -72,9 +72,9 @@ export interface Recommendation {
 }
 
 export interface RecommendResponse {
-  /** 지금 있는 재료로 바로 만들 수 있는 요리 */
+  /** 지금 있는 재료로 바로 만들 수 있는 요리 (양념 같은 부재료는 2개까지 없어도 된다, missing에 보임) */
   readyNow: Recommendation[];
-  /** 재료가 1~2개 모자란 요리 */
+  /** 주재료가 1~2개 모자란 요리 (양념 같은 부재료는 가볍게 센다) */
   almost: Recommendation[];
 }
 

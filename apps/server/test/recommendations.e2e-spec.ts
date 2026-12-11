@@ -78,12 +78,14 @@ describe('추천 API (e2e, B7)', () => {
       recipe: { imageUrl: 'https://example.com/a.jpg' },
       have: [mine],
       missing: [],
-      score: 100,
+      // 20 + 충족 40 + 쓰는 주재료 1개 3 (유통기한 없고 사전에 없는 재료라 급함 0)
+      score: 63,
     });
     expect(almost).toMatchObject({
       have: [mine],
       missing: [other],
-      score: 50,
+      // 20 + 충족 1/2 × 40 + 3 − 부족 주재료 8
+      score: 35,
     });
   });
 });

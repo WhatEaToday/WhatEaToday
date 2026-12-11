@@ -1,143 +1,205 @@
-import { recommend, type FridgeItem, type RecipeRow } from './recommend.js';
+import {
+  recommend,
+  type FridgeItem,
+  type MasterInfo,
+  type RecipeRow,
+} from './recommend.js';
 
-const recipe = (id: string, names: string[]): RecipeRow => ({
+const recipe = (
+  id: string,
+  names: string[],
+  title: string = id,
+): RecipeRow => ({
   id,
-  title: id,
+  title,
   imageUrl: `https://img/${id}.jpg`,
   ingredients: names.map((name) => ({ name })),
 });
-const item = (name: string, expiryDate: string | null = null): FridgeItem => ({
-  name,
-  expiryDate,
-});
+const item = (
+  name: string,
+  expiryDate: string | null = null,
+  extra: Partial<FridgeItem> = {},
+): FridgeItem => ({ name, expiryDate, ...extra });
 const TODAY = '2026-12-05';
+const MASTERS = new Map<string, MasterInfo>([
+  ['고추장', { category: '양념', shelfDays: null }],
+  ['카레가루', { category: '양념', shelfDays: null }],
+  ['닭고기', { category: '육류', shelfDays: 2 }],
+]);
+const run = (fridge: FridgeItem[], recipes: RecipeRow[]) =>
+  recommend(fridge, recipes, TODAY, MASTERS);
+const ids = (list: { recipe: { id: string } }[]) =>
+  list.map((r) => r.recipe.id).sort();
 
 describe('recommend', () => {
-  it('부족 0개는 readyNow, 1~2개는 almost, 3개 이상은 뺀다', () => {
-    const fridge = [item('계란'), item('대파')];
-    const res = recommend(
-      fridge,
+  it('부족한 주재료 0개는 readyNow, 1~2개는 almost, 3개 이상은 뺀다', () => {
+    const res = run(
+      [item('계란'), item('대파')],
       [
         recipe('ready', ['계란', '대파']),
         recipe('one', ['계란', '두부']),
         recipe('two', ['계란', '두부', '양파']),
         recipe('three', ['계란', '두부', '양파', '감자']),
       ],
-      TODAY,
     );
-    expect(res.readyNow.map((r) => r.recipe.id)).toEqual(['ready']);
-    expect(res.almost.map((r) => r.recipe.id).sort()).toEqual(['one', 'two']);
+    expect(ids(res.readyNow)).toEqual(['ready']);
+    expect(ids(res.almost)).toEqual(['one', 'two']);
+  });
+
+  it('양념·향신 채소(부재료)는 2개까지 없어도 readyNow, missing에는 그대로 보인다', () => {
+    const res = run(
+      [item('계란'), item('대파')],
+      [
+        recipe('minor2', ['계란', '대파', '고추장', '마늘']),
+        recipe('minor3', ['계란', '대파', '고추장', '마늘', '생강']),
+      ],
+    );
+    expect(ids(res.readyNow)).toEqual(['minor2']);
+    expect(res.readyNow[0].missing).toEqual(['고추장', '마늘']);
+    // 주재료는 다 있고 부재료만 3개 없으면 almost (주재료 2개 없는 요리보다 나쁘게 보지 않는다)
+    expect(ids(res.almost)).toEqual(['minor3']);
+  });
+
+  it('almost는 부족한 것이 모두 3개 이하일 때만 (주재료 2 + 부재료 2는 뺀다)', () => {
+    const res = run(
+      [item('계란')],
+      [
+        recipe('ok', ['계란', '두부', '양파', '고추장']),
+        recipe('over', ['계란', '두부', '양파', '고추장', '마늘']),
+      ],
+    );
+    expect(ids(res.almost)).toEqual(['ok']);
+  });
+
+  it('요리 이름에 들어간 양념은 주재료로 본다 (카레의 카레가루)', () => {
+    const res = run(
+      [item('감자')],
+      [
+        recipe('curry', ['감자', '카레가루'], '감자카레'),
+        recipe('stir', ['감자', '카레가루'], '감자볶음'),
+      ],
+    );
+    expect(ids(res.almost)).toEqual(['curry']);
+    expect(ids(res.readyNow)).toEqual(['stir']);
+  });
+
+  it('가진 것이 부재료뿐이면 추천하지 않는다', () => {
+    const res = run([item('마늘')], [recipe('r', ['마늘', '두부'])]);
+    expect(res).toEqual({ readyNow: [], almost: [] });
   });
 
   it('같은 재료가 두 줄이어도 한 번만 센다 (국물용·고명용 대파)', () => {
-    const res = recommend(
-      [item('계란')],
-      [recipe('r', ['계란', '대파', '대파'])],
-      TODAY,
-    );
+    const res = run([item('계란')], [recipe('r', ['계란', '대파', '대파'])]);
     expect(res.almost[0].missing).toEqual(['대파']);
     expect(res.almost[0].have).toEqual(['계란']);
-    expect(res.almost[0].score).toBe(50);
-  });
-
-  it('지운 기본 재료도 점수 분모에 넣어, 2개 부족이 1개 부족보다 위에 뜨지 않는다 (#70)', () => {
-    const res = recommend(
-      ['계란', '두부', '대파'].map((n) => item(n)),
-      [
-        recipe('a', ['계란', '소금', '후추']),
-        recipe('b', ['계란', '두부', '대파', '양파']),
-      ],
-      TODAY,
-    );
-    expect(res.almost.map((r) => [r.recipe.id, r.score])).toEqual([
-      ['b', 75],
-      ['a', 33],
-    ]);
-  });
-
-  it('기본 재료를 냉장고에서 지웠으면 부족으로 센다 (#70)', () => {
-    const res = recommend(
-      [item('계란'), item('물')],
-      [
-        recipe('a', ['계란', '물', '소금']),
-        recipe('b', ['계란', '소금', '간장', '식초']),
-      ],
-      TODAY,
-    );
-    expect(res.readyNow).toEqual([]);
-    expect(res.almost.map((r) => [r.recipe.id, r.missing, r.score])).toEqual([
-      ['a', ['소금'], 50],
-    ]);
+    // 20 + 충족 1/2 × 40 + 주재료 1개 × 3 − 부족 주재료 8
+    expect(res.almost[0].score).toBe(35);
   });
 
   it('냉장고에 같은 재료가 두 개여도 have에 한 번만', () => {
-    const res = recommend(
-      [item('계란'), item('계란')],
-      [recipe('r', ['계란'])],
-      TODAY,
-    );
+    const res = run([item('계란'), item('계란')], [recipe('r', ['계란'])]);
     expect(res.readyNow[0].have).toEqual(['계란']);
   });
 
-  it('기본 재료가 냉장고에 있으면 have·점수에서 빼고, 부족으로도 세지 않는다', () => {
-    const res = recommend(
+  it('냉장고에 있는 기본 재료는 have·missing·점수에서 뺀다', () => {
+    const res = run(
       ['계란', '소금', '물', '간장', '된장'].map((n) => item(n)),
       [recipe('r', ['계란', '소금', '물', '간장', '된장', '고추장'])],
-      TODAY,
     );
-    expect(res.almost[0].have).toEqual(['계란']);
-    expect(res.almost[0].missing).toEqual(['고추장']);
-    expect(res.almost[0].score).toBe(50);
+    expect(res.readyNow[0].have).toEqual(['계란']);
+    expect(res.readyNow[0].missing).toEqual(['고추장']);
+  });
+
+  it('냉장고에서 지운 기본 재료는 부족한 부재료로 센다 (#70)', () => {
+    const res = run(
+      [item('계란'), item('물')],
+      [
+        recipe('one', ['계란', '물', '소금']),
+        recipe('three', ['계란', '소금', '간장', '참기름']),
+      ],
+    );
+    expect(ids(res.readyNow)).toEqual(['one']);
+    expect(res.readyNow[0].missing).toEqual(['소금']);
+    // 부재료만 3개 부족: 주재료는 다 있어서 almost
+    expect(ids(res.almost)).toEqual(['three']);
+    // 소금이 빠진 만큼 점수가 내려간다: 20 + 1/1.3 × 40 + 3 − 2
+    expect(res.readyNow[0].score).toBe(52);
   });
 
   it('재료가 전부 기본 양념인 레시피는 추천하지 않는다', () => {
-    const res = recommend([item('계란')], [recipe('r', ['소금', '물'])], TODAY);
+    const res = run([item('계란')], [recipe('r', ['소금', '물'])]);
     expect(res).toEqual({ readyNow: [], almost: [] });
   });
 
-  it('가진 재료가 하나도 없으면 1~2개 부족이어도 추천하지 않는다 (빈 냉장고)', () => {
-    const res = recommend([], [recipe('r', ['계란', '대파'])], TODAY);
+  it('가진 재료가 하나도 없으면 추천하지 않는다 (빈 냉장고)', () => {
+    const res = run([], [recipe('r', ['계란', '대파'])]);
     expect(res).toEqual({ readyNow: [], almost: [] });
   });
 
-  it('유통기한이 오늘·내일인 재료를 쓰면 +20점, 이미 지난 재료는 가산점 없음, 점수 높은 순', () => {
-    const fridge = [
-      item('계란', '2026-12-06'),
-      item('대파', '2026-12-07'),
-      item('두부', '2026-12-04'),
-      item('양파', TODAY),
-    ];
-    const res = recommend(
-      fridge,
+  it('유통기한이 급한 재료를 쓰는 요리가 위로, 지난 재료는 가산점 없음, 냉동은 조금만', () => {
+    const res = run(
       [
-        recipe('far', ['대파']),
-        recipe('soon', ['계란']),
-        recipe('expired', ['두부']),
-        recipe('today', ['양파']),
+        item('계란', TODAY),
+        item('대파', '2026-12-10'),
+        item('두부', '2026-12-04'),
+        item('양파', TODAY, { storage: 'FREEZER' }),
       ],
-      TODAY,
+      [
+        recipe('soon', ['계란']),
+        recipe('far', ['대파']),
+        recipe('expired', ['두부']),
+        recipe('frozen', ['양파']),
+      ],
     );
     expect(
       res.readyNow.map((r) => [r.recipe.id, r.score, r.usesExpiringSoon]),
     ).toEqual([
-      ['soon', 120, true],
-      ['today', 120, true],
-      ['expired', 100, false],
-      ['far', 100, false],
+      ['soon', 75, true],
+      ['frozen', 67, true],
+      ['expired', 63, false],
+      ['far', 63, false],
     ]);
   });
 
+  it('유통기한이 없는 냉장 재료는 넣은 날 + 보통 보관 일수로 어림한다 (실온은 어림 안 함)', () => {
+    const score = (extra: Partial<FridgeItem>) =>
+      run([item('닭고기', null, extra)], [recipe('r', ['닭고기'])]).readyNow[0]
+        .score;
+    // 오늘 넣은 닭고기(보관 2일): 모레 → 0.5 × 절반
+    expect(score({ addedOn: TODAY })).toBe(66);
+    // 사흘 전에 넣어 어림한 날이 지났으면 0.5
+    expect(score({ addedOn: '2026-12-02' })).toBe(69);
+    expect(score({ addedOn: '2026-12-02', storage: 'ROOM' })).toBe(63);
+    expect(score({})).toBe(63);
+  });
+
+  it('부족이 가장 많은 almost도 점수가 0으로 뭉개지지 않는다', () => {
+    const res = run(
+      [item('계란')],
+      [recipe('r', ['계란', '두부', '양파', '고추장'])],
+    );
+    // 20 + 1/3.3 × 40 + 3 − 16 − 2
+    expect(res.almost[0].score).toBe(17);
+  });
+
+  it('기본 재료를 다르게 적은 것(볶은소금·저염 간장)은 세지 않는다', () => {
+    const res = run(
+      [item('계란')],
+      [recipe('r', ['계란', '볶은소금', '저염 간장'])],
+    );
+    expect(res.readyNow[0].missing).toEqual([]);
+  });
+
   it('냉장고에 같은 재료가 기한 없음·임박으로 두 개면 임박으로 본다', () => {
-    const res = recommend(
+    const res = run(
       [item('우유'), item('우유', '2026-12-06')],
       [recipe('r', ['우유'])],
-      TODAY,
     );
     expect(res.readyNow[0].usesExpiringSoon).toBe(true);
   });
 
   it('응답에 레시피 id·제목·사진 주소를 담는다', () => {
-    const res = recommend([item('계란')], [recipe('r', ['계란'])], TODAY);
+    const res = run([item('계란')], [recipe('r', ['계란'])]);
     expect(res.readyNow[0].recipe).toEqual({
       id: 'r',
       title: 'r',
