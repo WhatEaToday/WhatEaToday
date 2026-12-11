@@ -1,4 +1,5 @@
 import {
+  ownedNames,
   recommend,
   type FridgeItem,
   type MasterInfo,
@@ -138,6 +139,22 @@ describe('recommend', () => {
     expect(res.readyNow.find((r) => r.recipe.id === 'fish')!.missing).toEqual([
       '액젓',
     ]);
+  });
+
+  it('다진마늘이 있으면 레시피의 마늘 자리도 채운다 (반대는 아님)', () => {
+    const res = run(
+      [item('계란'), item('다진마늘', TODAY)],
+      [
+        recipe('garlic', ['계란', '마늘']),
+        recipe('minced', ['계란', '다진마늘']),
+      ],
+    );
+    const garlic = res.readyNow.find((r) => r.recipe.id === 'garlic')!;
+    expect(garlic.missing).toEqual([]);
+    // 다진마늘이 오늘까지라 마늘을 쓰는 요리에도 임박 배지
+    expect(garlic.usesExpiringSoon).toBe(true);
+    expect(ownedNames(['다진마늘']).has('마늘')).toBe(true);
+    expect(ownedNames(['마늘']).has('다진마늘')).toBe(false);
   });
 
   it('재료가 전부 기본 양념인 레시피는 추천하지 않는다', () => {

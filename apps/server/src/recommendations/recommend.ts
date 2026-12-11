@@ -127,9 +127,19 @@ const BASIC_VARIANTS: ReadonlySet<string> = new Set([
 /** 냉장고에 없어도 늘 있다고 보는 것: 물(기본재료 화면에 없음, #81)과 기본 재료를 다르게 적은 것 */
 const ALWAYS_HAVE: ReadonlySet<string> = new Set(['물', ...BASIC_VARIANTS]);
 
-/** 냉장고 재료 이름 + 늘 있다고 보는 것. 추천·레시피 상세·장보기 담기가 같이 쓴다 */
+/**
+ * 냉장고에 있으면 레시피의 다른 재료 자리도 채우는 것. 다진마늘은 마늘과 다른 재료로 저장하지만(#81),
+ * 레시피의 "다진 마늘"은 원문 해석에서 마늘이 되므로 다진마늘이 있으면 마늘도 있다고 본다. 반대는 아니다
+ */
+const COVERS: ReadonlyMap<string, string> = new Map([['다진마늘', '마늘']]);
+
+/** 냉장고 재료 이름 + 그 재료가 채우는 것 + 늘 있다고 보는 것. 추천·레시피 상세·장보기 담기가 같이 쓴다 */
 export const ownedNames = (names: string[]): Set<string> =>
-  new Set([...names, ...ALWAYS_HAVE]);
+  new Set([
+    ...names,
+    ...names.flatMap((n) => COVERS.get(n) ?? []),
+    ...ALWAYS_HAVE,
+  ]);
 
 const EXPIRING_DAYS = 1;
 
@@ -191,10 +201,14 @@ export function recommend(
   const expiring = new Set<string>();
   for (const item of fridge) {
     const u = urgency(item, masters.get(item.name), today);
-    urgencyOf.set(item.name, Math.max(urgencyOf.get(item.name) ?? 0, u));
-    if (item.expiryDate) {
-      const d = daysBetween(today, item.expiryDate);
-      if (d >= 0 && d <= EXPIRING_DAYS) expiring.add(item.name);
+    const soon =
+      item.expiryDate !== null &&
+      daysBetween(today, item.expiryDate) >= 0 &&
+      daysBetween(today, item.expiryDate) <= EXPIRING_DAYS;
+    const covered = COVERS.get(item.name);
+    for (const name of covered ? [item.name, covered] : [item.name]) {
+      urgencyOf.set(name, Math.max(urgencyOf.get(name) ?? 0, u));
+      if (soon) expiring.add(name);
     }
   }
   const isMinor = (name: string, title: string) =>
