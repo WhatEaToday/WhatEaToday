@@ -4,6 +4,7 @@ import request from 'supertest';
 import { App } from 'supertest/types.js';
 import { AppModule } from './../src/app.module.js';
 import { PrismaService } from './../src/prisma/prisma.service.js';
+import { BASIC_INGREDIENTS } from './../src/recommendations/recommend.js';
 
 // DB가 떠 있어야 한다: 로컬은 PostgreSQL, CI는 서비스 컨테이너. 테스트마다 새 게스트를 만들어 서로 섞이지 않게 한다.
 describe('게스트와 재료 API (e2e)', () => {
@@ -47,6 +48,19 @@ describe('게스트와 재료 API (e2e)', () => {
   describe('게스트 (B3)', () => {
     it('게스트를 발급하면 UUID를 준다', async () => {
       expect(await newGuest()).toMatch(/^[0-9a-f-]{36}$/);
+    });
+
+    it('새 게스트 냉장고에는 기본 재료 11가지가 기한 없이 들어 있다 (#70)', async () => {
+      const res = await request(app.getHttpServer())
+        .get('/ingredients')
+        .set(as(await newGuest()))
+        .expect(200);
+      expect(res.body.map((i: { name: string }) => i.name).sort()).toEqual(
+        [...BASIC_INGREDIENTS].sort(),
+      );
+      expect(
+        res.body.every((i: { expiryDate: null }) => i.expiryDate === null),
+      ).toBe(true);
     });
 
     it('X-User-Id가 없으면 401과 message를 준다', async () => {
@@ -117,11 +131,11 @@ describe('게스트와 재료 API (e2e)', () => {
         .get('/ingredients')
         .set(as(me))
         .expect(200);
-      expect(res.body.map((i: { name: string }) => i.name)).toEqual([
-        '우유',
-        '대파',
-        '두부',
-      ]);
+      expect(
+        res.body
+          .map((i: { name: string }) => i.name)
+          .filter((n: string) => !BASIC_INGREDIENTS.has(n)),
+      ).toEqual(['우유', '대파', '두부']);
     });
 
     it('수정은 보낸 칸만 바꾸고, 이름을 바꾸면 다시 정규화한다', async () => {
@@ -159,7 +173,9 @@ describe('게스트와 재료 API (e2e)', () => {
         .get('/ingredients')
         .set(as(user))
         .expect(200);
-      expect(list.body).toEqual([]);
+      expect(list.body.map((i: { id: string }) => i.id)).not.toContain(
+        created.body.id,
+      );
     });
 
     it('남의 재료는 수정·삭제할 수 없다 (404, 고쳐지지 않음)', async () => {

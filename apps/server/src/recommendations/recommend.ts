@@ -33,7 +33,7 @@ const BASIC = {
   된장: true,
 } satisfies Record<BasicIngredient, true>;
 
-/** 집에 늘 있다고 보는 기본 재료. 부족으로 세지 않고 점수에도 넣지 않는다. 고추장·카레가루처럼 없을 수 있는 건 넣지 않는다 */
+/** 집에 거의 늘 있는 기본 재료. 새 사용자 냉장고에 처음부터 넣고(#70), 지우면 부족으로 센다. 점수에는 넣지 않는다. 고추장·카레가루처럼 없을 수 있는 건 넣지 않는다 */
 export const BASIC_INGREDIENTS: ReadonlySet<string> = new Set(
   Object.keys(BASIC),
 );
@@ -66,22 +66,26 @@ export function recommend(
   const result: RecommendResponse = { readyNow: [], almost: [] };
   for (const recipe of recipes) {
     // 같은 재료가 두 줄이어도(국물용·고명용 대파) 한 번만 센다
-    const names = [...new Set(recipe.ingredients.map((i) => i.name))].filter(
-      (n) => !BASIC_INGREDIENTS.has(n),
-    );
+    const all = [...new Set(recipe.ingredients.map((i) => i.name))];
+    // 점수와 "하나는 가져야 한다"는 기본 재료를 빼고 본다: 기본 재료를 다 가진 사람은 예전(늘 있다고 봄)과 같은 추천이 나오게
+    const names = all.filter((n) => !BASIC_INGREDIENTS.has(n));
     if (names.length === 0) continue;
     const have = names.filter((n) => owned.has(n));
-    const missing = names.filter((n) => !owned.has(n));
+    // 기본 재료도 냉장고에서 지웠으면 부족으로 센다 (#70)
+    const missing = all.filter((n) => !owned.has(n));
     // 빈 냉장고에 재료 2개짜리 요리가 "조금 부족"으로 뜨지 않게, 하나는 가져야 한다
     if (have.length === 0 || missing.length > 2) continue;
     const usesExpiringSoon = have.some((n) => expiring.has(n));
+    // 지운 기본 재료도 분모에 넣는다: 소금·후추 2개 부족한 요리가 1개 부족한 요리보다 위에 뜨지 않게. 기본 재료를 다 가지면 예전 점수와 같다
+    const total =
+      names.length + missing.filter((n) => BASIC_INGREDIENTS.has(n)).length;
     const rec: Recommendation = {
       recipe: { id: recipe.id, title: recipe.title, imageUrl: recipe.imageUrl },
       have,
       missing,
       usesExpiringSoon,
       score:
-        Math.round((have.length / names.length) * 100) +
+        Math.round((have.length / total) * 100) +
         (usesExpiringSoon ? EXPIRING_BONUS : 0),
     };
     (missing.length === 0 ? result.readyNow : result.almost).push(rec);

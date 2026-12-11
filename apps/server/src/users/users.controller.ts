@@ -9,6 +9,7 @@ import type { GuestResponse } from '@whateatoday/shared';
 import type { Request } from 'express';
 import { clientIp, LoginLimiter } from '../auth/login-limiter.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { BASIC_INGREDIENTS } from '../recommendations/recommend.js';
 import { Public } from './current-user.guard.js';
 
 @Controller('users')
@@ -31,7 +32,16 @@ export class UsersController {
     }
     this.limiter.fail(ip);
     const user = await this.prisma.user.create({
-      data: { nickname: '게스트' },
+      data: {
+        nickname: '게스트',
+        // 기본 재료를 처음부터 넣어 둔다. 집에 없으면 사용자가 지운다 (#70). 된장만 냉장, 나머지는 실온
+        ingredients: {
+          create: [...BASIC_INGREDIENTS].map((name) => ({
+            name,
+            storage: name === '된장' ? 'FRIDGE' : 'ROOM',
+          })),
+        },
+      },
       select: { id: true },
     });
     return { id: user.id };

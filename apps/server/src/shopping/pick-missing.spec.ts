@@ -17,9 +17,9 @@ describe('pickMissing', () => {
     ).toEqual(['대파']);
   });
 
-  it('기본 재료(소금·물 등)는 담지 않는다', () => {
-    expect(pickMissing(['소금', '물', '고추장'], new Set(), new Set())).toEqual(
-      ['고추장'],
-    );
+  it('기본 재료도 냉장고에 없으면 담는다 (#70)', () => {
+    expect(
+      pickMissing(['소금', '물', '고추장'], new Set(['물']), new Set()),
+    ).toEqual(['소금', '고추장']);
   });
 });

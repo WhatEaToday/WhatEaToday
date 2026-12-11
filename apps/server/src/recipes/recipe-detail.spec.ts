@@ -14,8 +14,8 @@ const row = {
 };
 
 describe('toRecipeDetail', () => {
-  it('재료마다 have를 붙인다: 같은 재료 두 줄은 같은 값, 기본 재료는 true', () => {
-    const detail = toRecipeDetail(row, new Set(['대파']));
+  it('재료마다 have를 붙인다: 같은 재료 두 줄은 같은 값, 기본 재료도 냉장고에 있어야 true (#70)', () => {
+    const detail = toRecipeDetail(row, new Set(['대파', '소금']));
     expect(detail.ingredients).toEqual([
       { name: '대파', amount: '1대', have: true },
       { name: '두부', amount: '1/2모', have: false },

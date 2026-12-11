@@ -5,6 +5,7 @@ import { useAddIngredient, useDeleteIngredient, useIngredients, useMe, useRecomm
 import { RecipeRow } from '../components/recipe/RecipeRow';
 import { Button, ErrorState, Toast } from '../components/ui';
 import { expiringSoon, josa, soonTable } from '../lib/fridge';
+import { isPresetBasic } from '../lib/basicIngredients';
 import styles from './Home.module.css';
 
 const QUICK = ['계란', '대파', '두부', '양파', '김치', '밥'];
@@ -84,7 +85,8 @@ export default function HomePage() {
   }
   if (!fridge.data) return <ErrorState onRetry={() => fridge.refetch()} />;
 
-  if (fridge.data.length === 0) {
+  // 처음 넣어 둔 기본 재료만 있으면 아직 재료를 안 넣은 것으로 본다 (#70)
+  if (fridge.data.every(isPresetBasic)) {
     // 피그마 '홈 · 냉장고 비었을 때' (12-11): 냉장고 그림 + 첫 재료 넣기 + 눌러서 바로 넣기
     return (
       <div className={styles.page}>
