@@ -284,3 +284,30 @@
 .relatedMissing {
   color: var(--color-danger);
 }
+
+/* 기본재료: 가지고 있는 양념 (눌러서 빼기) */
+.chipOn {
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft);
+  color: var(--color-primary-strong);
+  font-weight: 700;
+}
+.chip:disabled {
+  cursor: default;
+}
+.gap {
+  margin-top: var(--space-sm);
+}
+.basicHint {
+  width: 100%;
+  margin-top: var(--space-sm);
+  padding: 12px var(--space-md);
+  border: none;
+  border-radius: var(--radius-md);
+  background: var(--color-primary-soft);
+  text-align: left;
+  font-size: var(--font-small);
+  font-weight: 700;
+  color: var(--color-primary-strong);
+  cursor: pointer;
+}
