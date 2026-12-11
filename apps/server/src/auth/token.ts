@@ -1,7 +1,14 @@
-import { createHmac, timingSafeEqual } from 'node:crypto';
+import {
+  createHash,
+  createHmac,
+  randomBytes,
+  timingSafeEqual,
+} from 'node:crypto';
 
-/** 토큰 유효 기간. 리프레시 토큰은 넣지 않아서 한 달에 한 번 다시 로그인한다 (ADR-002) */
-export const TOKEN_DAYS = 30;
+/** 액세스 토큰 유효 기간 (분). 만료되면 리프레시 토큰으로 재발급한다 */
+export const ACCESS_TOKEN_MINUTES = 30;
+/** 리프레시 토큰 유효 기간 (일). 14일이 지나면 다시 로그인한다 */
+export const REFRESH_TOKEN_DAYS = 14;
 
 const DEV_SECRET = 'dev-only-secret-do-not-use-in-production';
 // header를 고정 문자열로 두고 정확히 같은지 비교한다: alg를 none 등으로 바꾸는 공격을 막는다
@@ -28,10 +35,25 @@ export function signToken(
 ): string {
   const iat = Math.floor(now / 1000);
   const payload = Buffer.from(
-    JSON.stringify({ sub: userId, iat, exp: iat + TOKEN_DAYS * 86_400 }),
+    JSON.stringify({ sub: userId, iat, exp: iat + ACCESS_TOKEN_MINUTES * 60 }),
   ).toString('base64url');
   const data = `${HEADER}.${payload}`;
   return `${data}.${sign(data, secret).toString('base64url')}`;
+}
+
+/** 256비트 무작위 리프레시 토큰 (원문은 클라이언트에만 주고 DB에는 해시만 저장) */
+export function createRefreshToken(): string {
+  return randomBytes(32).toString('base64url');
+}
+
+/** 리프레시 토큰 SHA-256 hex 해시 (DB 저장·조회용) */
+export function hashRefreshToken(token: string): string {
+  return createHash('sha256').update(token).digest('hex');
+}
+
+/** 리프레시 토큰 만료 시각 (지금으로부터 14일 뒤) */
+export function refreshExpiresAt(now = Date.now()): Date {
+  return new Date(now + REFRESH_TOKEN_DAYS * 86_400_000);
 }
 
 /** 맞으면 사용자 id, 형식·서명·기간 중 하나라도 틀리면 null */

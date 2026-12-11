@@ -1,6 +1,15 @@
 import { LoginLimiter, rateLimitIp } from './login-limiter.js';
 import { hashPassword, verifyPassword } from './password.js';
-import { jwtSecret, signToken, TOKEN_DAYS, verifyToken } from './token.js';
+import {
+  ACCESS_TOKEN_MINUTES,
+  createRefreshToken,
+  hashRefreshToken,
+  jwtSecret,
+  REFRESH_TOKEN_DAYS,
+  refreshExpiresAt,
+  signToken,
+  verifyToken,
+} from './token.js';
 
 const SECRET = 'x'.repeat(32);
 const NOW = Date.parse('2026-12-06T00:00:00Z');
@@ -10,10 +19,22 @@ describe('token', () => {
     expect(verifyToken(signToken('u1', SECRET, NOW), SECRET, NOW)).toBe('u1');
   });
 
-  it(`${TOKEN_DAYS}일이 지나면 null`, () => {
+  it(`${ACCESS_TOKEN_MINUTES}분이 지나면 null`, () => {
     const token = signToken('u1', SECRET, NOW);
-    const later = NOW + TOKEN_DAYS * 86_400_000 + 1000;
+    const later = NOW + ACCESS_TOKEN_MINUTES * 60_000 + 1000;
     expect(verifyToken(token, SECRET, later)).toBeNull();
+  });
+
+  it('리프레시 토큰은 매번 다르게 생성되고, 같은 값은 같은 SHA-256 해시, 만료는 14일 뒤', () => {
+    const a = createRefreshToken();
+    const b = createRefreshToken();
+    expect(a).not.toBe(b);
+    expect(a.length).toBeGreaterThanOrEqual(32);
+    expect(hashRefreshToken(a)).toBe(hashRefreshToken(a));
+    expect(hashRefreshToken(a)).not.toBe(hashRefreshToken(b));
+    expect(refreshExpiresAt(NOW).getTime()).toBe(
+      NOW + REFRESH_TOKEN_DAYS * 86_400_000,
+    );
   });
 
   it('비밀키가 다르거나 payload를 바꾸면 null', () => {

@@ -18,15 +18,30 @@ enum StorageType {
 }
 
 model User {
-  id           String         @id @default(uuid())
-  nickname     String
+  id            String         @id @default(uuid())
+  nickname      String
   /// 가입한 사용자만 있다 (게스트는 null). 소문자로 저장 (ADR-002)
-  email        String?        @unique
+  email         String?        @unique
   /// scrypt 해시. 평문 비밀번호는 저장하지 않는다. 있으면 X-User-Id만으로는 들어올 수 없다
-  passwordHash String?
-  createdAt    DateTime       @default(now())
-  ingredients  Ingredient[]
-  shopping     ShoppingItem[]
+  passwordHash  String?
+  createdAt     DateTime       @default(now())
+  ingredients   Ingredient[]
+  shopping      ShoppingItem[]
+  refreshTokens RefreshToken[]
+}
+
+/// 로그인 연장용 리프레시 토큰 (14일 유효, 해시만 저장). 기기마다 1줄, 재발급 시 교체(Rotation)한다
+model RefreshToken {
+  id        Int      @id @default(autoincrement())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// SHA-256 hex 해시. 원문은 클라이언트에만 준다
+  tokenHash String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
 }
 
 /// 사용자 냉장고에 있는 재료

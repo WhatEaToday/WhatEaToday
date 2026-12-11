@@ -215,4 +215,76 @@ describe('로그인 API (e2e, B10)', () => {
       .expect(200);
     expect(res.body).toEqual({ id, email: null, nickname: '게스트' });
   });
+
+  it('리프레시 토큰으로 재발급하면 새 쌍을 받고, 옛 리프레시 토큰은 재사용 불가(401)', async () => {
+    const email = newEmail();
+    const signed = await signup(await newGuest(), email).expect(201);
+    expect(typeof signed.body.refreshToken).toBe('string');
+
+    const refreshed = await request(server())
+      .post('/auth/refresh')
+      .send({ refreshToken: signed.body.refreshToken })
+      .expect(200);
+    expect(refreshed.body.token).toBeTruthy();
+    expect(refreshed.body.refreshToken).toBeTruthy();
+    expect(refreshed.body.refreshToken).not.toBe(signed.body.refreshToken);
+
+    // 새 액세스 토큰으로 /auth/me 조회 성공
+    const me = await request(server())
+      .get('/auth/me')
+      .set(bearer(refreshed.body.token))
+      .expect(200);
+    expect(me.body.email).toBe(email);
+
+    // 이미 쓴 옛 리프레시 토큰은 401
+    await request(server())
+      .post('/auth/refresh')
+      .send({ refreshToken: signed.body.refreshToken })
+      .expect(401);
+
+    // 없는/잘못된 리프레시 토큰도 401
+    await request(server())
+      .post('/auth/refresh')
+      .send({ refreshToken: 'not-a-valid-refresh-token-value' })
+      .expect(401);
+  });
+
+  it('로그아웃하면 리프레시 토큰이 폐기되어 재발급이 401이 된다', async () => {
+    const email = newEmail();
+    const signed = await signup(await newGuest(), email).expect(201);
+
+    await request(server())
+      .post('/auth/logout')
+      .send({ refreshToken: signed.body.refreshToken })
+      .expect(204);
+
+    await request(server())
+      .post('/auth/refresh')
+      .send({ refreshToken: signed.body.refreshToken })
+      .expect(401);
+  });
+
+  it('같은 IP가 맞지 않는 토큰으로 로그아웃 제한을 채워도 진짜 토큰은 지워진다', async () => {
+    const signed = await signup(await newGuest(), newEmail()).expect(201);
+    const ip = {
+      'CF-Connecting-IP': `203.0.113.${Math.floor(Math.random() * 250) + 1}`,
+    };
+    const bad = () =>
+      request(server())
+        .post('/auth/logout')
+        .set(ip)
+        .send({ refreshToken: `bad-token-${randomUUID()}` });
+    for (let i = 0; i < 60; i++) await bad().expect(204);
+    await bad().expect(429);
+
+    await request(server())
+      .post('/auth/logout')
+      .set(ip)
+      .send({ refreshToken: signed.body.refreshToken })
+      .expect(204);
+    await request(server())
+      .post('/auth/refresh')
+      .send({ refreshToken: signed.body.refreshToken })
+      .expect(401);
+  });
 });
