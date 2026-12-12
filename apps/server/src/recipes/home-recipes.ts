@@ -5,7 +5,7 @@ import { buildRecipe, type RecipeSnapshot } from './import-recipes.js';
  * 팀이 직접 쓴 흔한 집밥 레시피. 식품안전나라(COOKRCP01)에는 김치볶음밥·계란찜·된장찌개 같은
  * 기본형이 없고 저염·변형 요리만 있어서, 냉장고 재료로 "지금 만들 수 있는" 요리가 너무 적다.
  * 재료는 식품안전나라 원문과 같은 글 모양으로 적어 같은 해석(buildRecipe)을 거친다: "다진 마늘"은 마늘이 된다.
- * 사진은 없다(웹은 사진이 없으면 기본 그림). sourceId는 'home-'으로 시작해 식품안전나라 번호와 겹치지 않는다
+ * 사진은 PHOTOS(저작권 걱정 없는 CC0·퍼블릭 도메인만)에 있는 것만, 나머지는 없다(웹은 기본 그림). sourceId는 'home-'으로 시작해 식품안전나라 번호와 겹치지 않는다
  */
 const HOME: { id: string; title: string; parts: string; steps: string[] }[] = [
   {
@@ -236,6 +236,58 @@ const HOME: { id: string; title: string; parts: string; steps: string[] }[] = [
   },
 ];
 
+/**
+ * 요리 사진: Wikimedia Commons에서 CC0·퍼블릭 도메인(출처 표시 의무 없음)만 골라 눈으로 요리가 맞는지 확인했다 (2026-12-12).
+ * credit = 라이선스, 찍은 사람, 원본 페이지. CC BY·CC BY-SA 사진만 있는 요리는 화면에 출처를 보여 줄 곳이 없어 비워 둔다
+ */
+const PHOTOS: Record<string, { url: string; credit: string }> = {
+  김치볶음밥: {
+    url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6a/Kimchi_fried_rice.jpg/960px-Kimchi_fried_rice.jpg',
+    credit:
+      'CC0, Sharon Ang, https://commons.wikimedia.org/wiki/File:Kimchi_fried_rice.jpg',
+  },
+  계란찜: {
+    url: 'https://upload.wikimedia.org/wikipedia/commons/0/0e/1005_eggjjim.jpg',
+    credit:
+      'Public domain, Nuyos at en.wikipedia, https://commons.wikimedia.org/wiki/File:1005_eggjjim.jpg',
+  },
+  된장찌개: {
+    url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ac/Doenjang-jjigae_3.jpg/960px-Doenjang-jjigae_3.jpg',
+    credit:
+      'CC0, 이동원, https://commons.wikimedia.org/wiki/File:Doenjang-jjigae_3.jpg',
+  },
+  김치찌개: {
+    url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0c/Kimchi_jjigae_-_Kogi%2C_Brighton_2023-11-15.jpg/960px-Kimchi_jjigae_-_Kogi%2C_Brighton_2023-11-15.jpg',
+    credit:
+      'CC0, Andy Li, https://commons.wikimedia.org/wiki/File:Kimchi_jjigae_-_Kogi,_Brighton_2023-11-15.jpg',
+  },
+  콩나물국: {
+    url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/59/Kongnamul-haejang-guk.jpg/960px-Kongnamul-haejang-guk.jpg',
+    credit:
+      'CC0, 최규민, https://commons.wikimedia.org/wiki/File:Kongnamul-haejang-guk.jpg',
+  },
+  새우볶음밥: {
+    url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9e/King_prawns_fried_rice%2C_Stir_Fry_by_CK.jpg/960px-King_prawns_fried_rice%2C_Stir_Fry_by_CK.jpg',
+    credit:
+      'CC0, Andy Li, https://commons.wikimedia.org/wiki/File:King_prawns_fried_rice,_Stir_Fry_by_CK.jpg',
+  },
+  어묵볶음: {
+    url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fe/Eomuk-bokkeum.jpg/960px-Eomuk-bokkeum.jpg',
+    credit:
+      'CC0, Eunyoung Lee, https://commons.wikimedia.org/wiki/File:Eomuk-bokkeum.jpg',
+  },
+  김치전: {
+    url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9e/Kimchi-jeon_-_Kimchi_pancake_-_Kogi_Korean_cuisine_2024-09-03.jpg/960px-Kimchi-jeon_-_Kimchi_pancake_-_Kogi_Korean_cuisine_2024-09-03.jpg',
+    credit:
+      'CC0, Andy Li, https://commons.wikimedia.org/wiki/File:Kimchi-jeon_-_Kimchi_pancake_-_Kogi_Korean_cuisine_2024-09-03.jpg',
+  },
+  멸치주먹밥: {
+    url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3c/Jumeok-bap_2.jpg/960px-Jumeok-bap_2.jpg',
+    credit:
+      'CC0, GuHyeok Jeong, https://commons.wikimedia.org/wiki/File:Jumeok-bap_2.jpg',
+  },
+};
+
 /** 직접 쓴 레시피를 저장할 모양으로. 못 읽은 재료 조각이 있으면 멈춘다 (오타를 시드 전에 잡는다) */
 export function homeRecipes(aliases: AliasMap): RecipeSnapshot[] {
   return HOME.map(({ id, title, parts, steps }) => {
@@ -249,7 +301,7 @@ export function homeRecipes(aliases: AliasMap): RecipeSnapshot[] {
     return {
       sourceId: id,
       title,
-      imageUrl: null,
+      imageUrl: PHOTOS[title]?.url ?? null,
       steps,
       ingredients: r.ingredients,
     };
