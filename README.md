@@ -71,7 +71,7 @@ WhatEatToday는 **가진 재료에서 출발해** 만들 수 있는 요리를 �
 - **사진으로 추가 (아직 없음):** 2주 개발 범위에서 뺐고, 시간이 남으면 붙입니다([할 일](docs/tasks.md#시간이-남으면)).
 
 ### 2. 재료 기반 요리 추천
-레시피 219개(식품안전나라 200개 + 흔한 집밥 19개)에서 찾아 두 묶음으로 보여 줍니다.
+레시피 217개(식품안전나라 198개 + 흔한 집밥 19개)에서 찾아 두 묶음으로 보여 줍니다.
 
 - **지금 만들 수 있어요:** 주재료가 다 있는 요리 (양념은 2개까지 없어도 됩니다)
 - **조금만 더 있으면 돼요:** 부족한 재료가 5개 이하인 요리를 적은 순으로
@@ -160,7 +160,7 @@ sequenceDiagram
 | 웹 (모바일 우선) | React + Vite, React Router, TanStack Query, CSS Modules |
 | 백엔드 | NestJS |
 | DB | PostgreSQL + Prisma |
-| 레시피 데이터 | 식품안전나라 조리식품 레시피 DB (공공 API) 200개 + 직접 정리한 집밥 19개 |
+| 레시피 데이터 | 식품안전나라 조리식품 레시피 DB (공공 API) 198개 + 직접 정리한 집밥 19개 |
 | 배포 | 웹 Vercel, 서버 Render, DB Neon |
 | 협업 | GitHub Issues·PR, Figma, Microsoft Teams |
 
@@ -225,7 +225,7 @@ cp .env.example apps/server/.env    # 서버 환경변수 (npm install보다 먼
 npm install                         # 웹·서버·공용 패키지를 한 번에 설치
 npm run db:up                       # PostgreSQL 실행 (Docker)
 npm run db:migrate                  # DB 테이블 만들기
-npm run db:seed                     # 마스터 재료와 레시피 219개 넣기 (키 필요 없음), 여러 번 돌려도 같음
+npm run db:seed                     # 마스터 재료와 레시피 217개 넣기 (키 필요 없음), 여러 번 돌려도 같음
 # (백엔드만) npm run recipes:import -w server  # 식품안전나라에서 레시피를 새로 받아 recipes.json 갱신, 키 필요
 ```
 
