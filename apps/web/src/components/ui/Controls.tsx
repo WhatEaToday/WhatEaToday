@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ButtonHTMLAttributes, type ReactNode } from 'react';
+import { useEffect, useId, useRef, type ButtonHTMLAttributes, type ReactNode } from 'react';
 import { Button } from './Button';
 import styles from './Controls.module.css';
 
@@ -120,6 +120,8 @@ export function ConfirmDialog({
   confirmLabel,
   loading,
   error,
+  confirmDisabled,
+  children,
   onConfirm,
   onClose,
 }: {
@@ -129,10 +131,18 @@ export function ConfirmDialog({
   confirmLabel: string;
   loading?: boolean;
   error?: string;
+  confirmDisabled?: boolean;
+  /** 설명 아래에 넣을 내용 (레시피 상세 "만들었어요"의 다 쓴 재료 고르기) */
+  children?: ReactNode;
   onConfirm: () => void;
   onClose: () => void;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
+  // 처리 중(loading)에는 닫지 않는다: 닫았다 다시 열면 앞 요청 결과가 새 창을 건드린다
+  const close = () => {
+    if (!loading) onClose();
+  };
   useEffect(() => {
     const d = ref.current;
     if (!d) return;
@@ -147,25 +157,30 @@ export function ConfirmDialog({
     <dialog
       ref={ref}
       className={styles.dialog}
-      aria-labelledby="confirm-title"
+      aria-labelledby={titleId}
+      // 브라우저가 창을 이미 닫았으면(onCancel을 넘는 경우) 화면 상태도 닫아 어긋나지 않게 한다
       onClose={onClose}
+      onCancel={(e) => {
+        if (loading) e.preventDefault(); // Esc
+      }}
       onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
+        if (e.target === e.currentTarget) close();
       }}
     >
       <div className={styles.dialogBody}>
-        <h2 id="confirm-title" className={styles.dialogTitle}>
+        <h2 id={titleId} className={styles.dialogTitle}>
           {title}
         </h2>
         <p className={styles.dialogText}>{description}</p>
+        {children}
         {error ? (
           <p className={styles.dialogError} role="alert">
             {error}
           </p>
         ) : null}
         <div className={styles.dialogActions}>
-          <Button title={confirmLabel} variant="danger" block loading={loading} onClick={onConfirm} />
-          <Button title="취소" variant="ghost" block data-cancel onClick={onClose} />
+          <Button title={confirmLabel} variant="danger" block loading={loading} disabled={confirmDisabled} onClick={onConfirm} />
+          <Button title="취소" variant="ghost" block data-cancel disabled={loading} onClick={close} />
         </div>
       </div>
     </dialog>
