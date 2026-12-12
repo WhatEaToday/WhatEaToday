@@ -10,6 +10,7 @@ import {
   selectRecipes,
   syncRecipes,
 } from '../src/recipes/import-recipes.js';
+import { homeRecipes } from '../src/recipes/home-recipes.js';
 import { RECIPES_FILE } from '../prisma/recipes-file.js';
 
 // 식품안전나라 레시피를 받아 시연용 200개를 골라 저장한다. 몇 번 돌려도 같은 결과(sourceId로 덮어씀).
@@ -69,7 +70,9 @@ try {
       ingredients,
     }),
   );
-  const removed = await syncRecipes(prisma, snapshot);
+  // 직접 쓴 집밥 레시피도 같이 맞춘다: 빼면 식품안전나라 목록에 없다고 지워진다
+  const home = homeRecipes(aliases);
+  const removed = await syncRecipes(prisma, [...snapshot, ...home]);
   // 팀원·배포 DB가 키 없이 같은 레시피를 받도록 파일로도 남긴다 (npm run db:seed가 읽는다)
   writeFileSync(RECIPES_FILE, JSON.stringify(snapshot, null, 1) + '\n');
 
@@ -88,7 +91,7 @@ try {
     `받은 레시피 ${rows.length}개, 못 읽은 조각이 있는 레시피 ${built.filter((r) => r.failed.length).length}개`,
   );
   console.log(
-    `저장 ${picked.length}개, 예전 레시피 ${removed.removed}개 지움, prisma/recipes.json 저장:`,
+    `저장 식품안전나라 ${picked.length}개 + 직접 쓴 집밥 ${home.length}개, 예전 레시피 ${removed.removed}개 지움, prisma/recipes.json 저장:`,
     byCategory,
   );
   console.log(
