@@ -67,11 +67,13 @@ describe('homeRecipes (직접 쓴 집밥 레시피)', () => {
     ).toEqual([]);
   });
 
-  it('사진은 위키미디어 https 주소이거나 없다 (사진 표에 오타로 없는 요리 이름이 있으면 안 된다)', () => {
+  it('사진은 CC0 사진을 확인한 곳(위키미디어·Flickr·WordPress)의 https 주소이거나 없다 (사진 표에 오타로 없는 요리 이름이 있으면 안 된다)', () => {
     const withPhoto = recipes.filter((r) => r.imageUrl !== null);
     expect(
       withPhoto.every((r) =>
-        /^https:\/\/(upload|thumb)\.wikimedia\.org\//.test(r.imageUrl!),
+        /^https:\/\/((upload|thumb)\.wikimedia\.org|live\.staticflickr\.com|pd\.w\.org)\//.test(
+          r.imageUrl!,
+        ),
       ),
     ).toBe(true);
     expect(withPhoto.map((r) => r.title).sort()).toEqual(
@@ -85,6 +87,10 @@ describe('homeRecipes (직접 쓴 집밥 레시피)', () => {
         '어묵볶음',
         '김치전',
         '멸치주먹밥',
+        '부추전',
+        '계란볶음밥',
+        '계란국',
+        '두부부침',
       ].sort(),
     );
   });

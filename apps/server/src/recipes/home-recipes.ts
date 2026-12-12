@@ -237,10 +237,30 @@ const HOME: { id: string; title: string; parts: string; steps: string[] }[] = [
 ];
 
 /**
- * 요리 사진: Wikimedia Commons에서 CC0·퍼블릭 도메인(출처 표시 의무 없음)만 골라 눈으로 요리가 맞는지 확인했다 (2026-12-12).
+ * 요리 사진: Wikimedia Commons·Openverse(Flickr·WordPress 사진)에서 CC0·퍼블릭 도메인(출처 표시 의무 없음)만 골라 눈으로 요리가 맞는지 확인했다 (2026-12-12·13).
  * credit = 라이선스, 찍은 사람, 원본 페이지. CC BY·CC BY-SA 사진만 있는 요리는 화면에 출처를 보여 줄 곳이 없어 비워 둔다
  */
 const PHOTOS: Record<string, { url: string; credit: string }> = {
+  부추전: {
+    url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e7/Buchujeon%28garlic_chive_pancake%29.jpg/960px-Buchujeon%28garlic_chive_pancake%29.jpg',
+    credit:
+      'CC0, akdrhWkd, https://commons.wikimedia.org/wiki/File:Buchujeon(garlic_chive_pancake).jpg',
+  },
+  계란볶음밥: {
+    url: 'https://live.staticflickr.com/1500/26173662780_50b708cd48_b.jpg',
+    credit:
+      'Public domain, Graham Steel, https://www.flickr.com/photos/7914713@N05/26173662780',
+  },
+  계란국: {
+    url: 'https://pd.w.org/2025/08/94368ae740d33eb05.58375494-2048x1536.jpg',
+    credit:
+      'CC0, Faisal Ahammad, https://wordpress.org/photos/photo/94368ae740/',
+  },
+  두부부침: {
+    url: 'https://live.staticflickr.com/65535/52209914102_b45dac5232_b.jpg',
+    credit:
+      'CC0, loumchen, https://www.flickr.com/photos/149704944@N08/52209914102',
+  },
   김치볶음밥: {
     url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6a/Kimchi_fried_rice.jpg/960px-Kimchi_fried_rice.jpg',
     credit:
