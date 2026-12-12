@@ -70,12 +70,12 @@ const CLEAN_NAME = /^[가-힣a-zA-Z ]+$/;
 /**
  * 시연에 쓸 레시피를 고른다: 요리 종류마다 정한 개수까지, 점수 높은 순.
  * 사진·조리 순서가 없거나, 못 읽은 조각이 있거나, 이름이 지저분하거나(괄호·숫자), 재료가 2~15개가 아니면 뺀다.
+ * 같은 번호나 같은 이름(공백 무시)은 한 번만: 식품안전나라에 같은 요리가 번호만 달리 두 번 있다(가지볶음 807·1034). 점수 높은 쪽을 남긴다
  */
 export function selectRecipes(
   recipes: BuiltRecipe[],
   quota: Record<string, number>,
 ): BuiltRecipe[] {
-  const seen = new Set<string>();
   const usable = recipes
     .filter(
       (r) =>
@@ -86,13 +86,19 @@ export function selectRecipes(
         r.ingredients.length <= 15 &&
         r.ingredients.every((i) => CLEAN_NAME.test(i.name)),
     )
-    .filter((r) => !seen.has(r.sourceId) && seen.add(r.sourceId))
     .sort(
       (a, b) =>
         b.score - a.score || a.ingredients.length - b.ingredients.length,
     );
+  const seen = new Set<string>();
+  const unique = usable.filter((r) => {
+    const keys = [`id:${r.sourceId}`, `title:${r.title.replace(/\s/g, '')}`];
+    if (keys.some((k) => seen.has(k))) return false;
+    keys.forEach((k) => seen.add(k));
+    return true;
+  });
   const count: Record<string, number> = {};
-  return usable.filter((r) => {
+  return unique.filter((r) => {
     count[r.category] = (count[r.category] ?? 0) + 1;
     return count[r.category] <= (quota[r.category] ?? 0);
   });
