@@ -30,7 +30,7 @@ export default function RecommendPage() {
   return (
     <Page title="추천">
       {sections.length === 0 ? (
-        <ScreenEmpty icon="🍳" title="만들 수 있는 요리가 아직 없어요" description="내 냉장고에 재료를 더 추가해 보세요" />
+        <ScreenEmpty title="만들 수 있는 요리가 아직 없어요" description="내 냉장고에 재료를 더 추가해 보세요" />
       ) : (
         sections.map((section) => (
           <section key={section.title}>
