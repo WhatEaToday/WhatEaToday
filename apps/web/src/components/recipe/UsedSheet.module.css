@@ -1,0 +1,111 @@
+/* 아래에서 올라오는 창 (피그마 493:626: 위 모서리 20, 줄 68) */
+.sheet {
+  width: 100%;
+  max-width: var(--app-max-width);
+  max-height: 85dvh;
+  margin: auto auto 0;
+  padding: 0;
+  border: none;
+  border-radius: 20px 20px 0 0;
+  background: var(--color-background);
+  color: inherit;
+}
+.sheet::backdrop {
+  background: var(--color-scrim);
+}
+/* 손잡이 모양 */
+.body::before {
+  content: '';
+  display: block;
+  width: 36px;
+  height: 4px;
+  margin: 0 auto;
+  border-radius: 2px;
+  background: var(--color-border-strong);
+}
+.body {
+  padding: 12px 0 max(var(--space-md), env(safe-area-inset-bottom));
+}
+.title {
+  margin: 0;
+  padding: var(--space-md) var(--space-md) 0;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 28px;
+}
+.guide {
+  margin: 0;
+  padding: 0 var(--space-md) 12px;
+  font-size: 14px;
+  color: var(--color-text-muted);
+}
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 45dvh;
+  overflow-y: auto;
+}
+.list li + li {
+  border-top: 1px solid var(--color-divider);
+}
+/* 줄 어디를 눌러도 체크된다 */
+.row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 68px;
+  padding: 0 var(--space-md) 0 20px;
+  cursor: pointer;
+}
+.picked {
+  background: var(--color-surface);
+}
+.avatar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--color-surface);
+  font-weight: 700;
+  color: var(--color-text-muted);
+}
+.text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.name {
+  font-weight: 700;
+  line-height: 24px;
+}
+.detail {
+  font-size: var(--font-small);
+  line-height: 18px;
+  color: var(--color-text-muted);
+}
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: var(--space-md) var(--space-md) 0;
+}
+.error {
+  margin: 0;
+  font-size: var(--font-small);
+  color: var(--color-danger-strong);
+  text-align: center;
+}
+.none {
+  min-height: var(--size-touch);
+  border: none;
+  background: none;
+  font: inherit;
+  font-size: 15px;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}

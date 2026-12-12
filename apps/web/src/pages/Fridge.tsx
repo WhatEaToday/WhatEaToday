@@ -14,7 +14,7 @@ const BASICS_PATH = '/fridge/basics';
 /**
  * 내 냉장고 (피그마 12-11)
  * - 돋보기: 이름으로 찾기 / 휴지통: 지울 재료 고르기 → 삭제하기 (n) → 확인 창 → "재료 n개를 삭제했어요"
- * - 재료 추가 화면에서 오면 "OO를 냉장고에 넣었어요 · 되돌리기"
+ * - 재료 추가 화면에서 오면 "OO를 냉장고에 넣었어요 · 되돌리기", 레시피 상세 "만들었어요"에서 오면 "재료 n개를 뺐어요" (#84)
  */
 export default function FridgePage() {
   const { data: all, isPending, isError, refetch } = useIngredients();
@@ -35,7 +35,8 @@ export default function FridgePage() {
   const location = useLocation();
   const remove = useDeleteIngredient();
   const [toast, setToast] = useState<{ message: string; icon?: string; undo?: () => void; id?: string } | undefined>(() => {
-    const added = (location.state as { added?: { id: string; name: string } } | null)?.added;
+    const { added, removed } = (location.state ?? {}) as { added?: { id: string; name: string }; removed?: number };
+    if (removed) return { message: `재료 ${removed}개를 뺐어요` };
     return added
       ? { id: added.id, icon: added.name.slice(0, 1), message: `${added.name}${josa(added.name, '을', '를')} 냉장고에 넣었어요`, undo: () => remove.mutate(added.id) }
       : undefined;

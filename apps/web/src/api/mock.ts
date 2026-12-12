@@ -14,7 +14,7 @@ import type {
   ShoppingItem,
   ShoppingItemInput,
 } from '@whateatoday/shared';
-import { basicInput, isBasicIngredient } from '../lib/basicIngredients.ts';
+import { basicInput, isBasicIngredient, SERVER_BASIC } from '../lib/basicIngredients.ts';
 import { daysUntil, todayString } from '../lib/expiry.ts';
 import type { Api } from './client';
 import { ApiError, startAsGuest } from './http.ts';
@@ -204,10 +204,17 @@ export const mockApi: Api = {
   getRecipe: (id) => {
     const recipe = recipes.find((r) => r.id === id);
     if (!recipe) return notFound('레시피');
-    const owned = new Set(ingredients.map((i) => i.name));
+    // 서버 recipe-detail.ts와 같은 규칙: 물은 늘 있고, 냉장고의 다진마늘은 마늘 자리도 채운다. fromFridge에는 기본 재료를 넣지 않는다 (#84)
     return ok({
       ...recipe,
-      ingredients: recipe.ingredients.map((i) => ({ ...i, have: owned.has(i.name) })),
+      ingredients: recipe.ingredients.map((i) => {
+        const rows = ingredients.filter((f) => f.name === i.name || (f.name === '다진마늘' && i.name === '마늘'));
+        return {
+          ...i,
+          have: i.name === '물' || rows.length > 0,
+          fromFridge: rows.filter((f) => !(f.name in SERVER_BASIC)).map((f) => ({ id: f.id, name: f.name })),
+        };
+      }),
     });
   },
 
@@ -236,7 +243,7 @@ export const mockApi: Api = {
   addMissingToShopping: (recipeId) => {
     const recipe = recipes.find((r) => r.id === recipeId);
     if (!recipe) return notFound('레시피');
-    const skip = new Set([...ingredients, ...shopping.filter((i) => !i.checked)].map((i) => i.name));
+    const skip = new Set(['물', ...[...ingredients, ...shopping.filter((i) => !i.checked)].map((i) => i.name)]); // 물은 늘 있다
     const added: ShoppingItem[] = [];
     for (const { name } of recipe.ingredients) {
       if (skip.has(name)) continue; // 냉장고에서 지운 기본 재료(소금 등)도 담는다 (#70)

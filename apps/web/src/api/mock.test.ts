@@ -88,3 +88,13 @@ test('레시피 상세는 재료마다 have를 준다 (기본 재료도 true)', 
     ['대파', true],
   ]);
 });
+
+test('레시피 상세 fromFridge: 냉장고 줄을 주고 기본 재료는 뺀다, 물은 늘 있다 (#84)', async () => {
+  const tofu = await mockApi.getRecipe('r4');
+  assert.deepEqual(
+    tofu.ingredients.map((i) => [i.name, i.have, i.fromFridge?.map((f) => f.name)]),
+    [['두부', true, ['두부']], ['양파', false, []], ['고춧가루', true, []], ['대파', true, ['대파']]],
+  );
+  const egg = await mockApi.getRecipe('r2');
+  assert.equal(egg.ingredients.find((i) => i.name === '물')?.have, true);
+});
