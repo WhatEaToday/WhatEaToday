@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { useAddIngredient, useDeleteIngredient, useIngredients, useMe, useRecommendations } from '../api/hooks';
 import { RecipeRow } from '../components/recipe/RecipeRow';
-import { Button, ErrorState, Toast } from '../components/ui';
+import { Button, ErrorState, IngredientPhoto, Toast } from '../components/ui';
 import { expiringSoon, josa, soonTable } from '../lib/fridge';
 import { isBasicItem } from '../lib/basicIngredients';
 import styles from './Home.module.css';
@@ -106,7 +106,7 @@ export default function HomePage() {
           {QUICK.map((name) => (
             <button key={name} type="button" className={styles.chip} onClick={() => navigate('/fridge/add', { state: { name } })}>
               <span className={styles.chipAvatar} aria-hidden>
-                {name.slice(0, 1)}
+                <IngredientPhoto name={name} />
               </span>
               {name} <span className={styles.plus}>+</span>
             </button>
@@ -243,7 +243,7 @@ export default function HomePage() {
         <Toast
           key={thrown.id}
           message={`${thrown.name}${josa(thrown.name, '을', '를')} 지웠어요`}
-          icon={thrown.name.slice(0, 1)}
+          icon={<IngredientPhoto name={thrown.name} />}
           action={{
             label: '되돌리기',
             onClick: () =>

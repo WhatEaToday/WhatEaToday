@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useDeleteIngredient, useIngredients } from '../../api/hooks';
 import { usedRows } from '../../lib/cooked';
 import { ingredientDetail } from '../../lib/fridge';
-import { Button, Checkbox } from '../ui';
+import { Button, Checkbox, IngredientPhoto } from '../ui';
 import styles from './UsedSheet.module.css';
 
 /**
@@ -105,7 +105,7 @@ export function UsedSheet({
               <li key={row.id}>
                 <label className={picked.has(row.id) ? `${styles.row} ${styles.picked}` : styles.row}>
                   <span className={styles.avatar} aria-hidden>
-                    {row.name[0]}
+                    <IngredientPhoto name={row.name} />
                   </span>
                   <span className={styles.text}>
                     <span className={styles.name}>{row.name}</span>

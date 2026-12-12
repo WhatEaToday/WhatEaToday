@@ -1,8 +1,8 @@
 import type { StorageType } from '@whateatoday/shared';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import { useDeleteIngredient, useIngredients } from '../api/hooks';
-import { Button, Checkbox, ConfirmDialog, EmptyState, ErrorState, IconButton, Loading, Segmented, Toast } from '../components/ui';
+import { Button, Checkbox, ConfirmDialog, EmptyState, ErrorState, IconButton, IngredientPhoto, Loading, Segmented, Toast } from '../components/ui';
 import { daysUntil, todayString } from '../lib/expiry';
 import { ingredientDetail, josa, monthDay, sortByExpiry, STORAGE_ICON, STORAGES } from '../lib/fridge';
 import { isBasicItem } from '../lib/basicIngredients';
@@ -34,11 +34,11 @@ export default function FridgePage() {
   const navigate = useNavigate();
   const location = useLocation();
   const remove = useDeleteIngredient();
-  const [toast, setToast] = useState<{ message: string; icon?: string; undo?: () => void; id?: string } | undefined>(() => {
+  const [toast, setToast] = useState<{ message: string; icon?: ReactNode; undo?: () => void; id?: string } | undefined>(() => {
     const { added, removed } = (location.state ?? {}) as { added?: { id: string; name: string }; removed?: number };
     if (removed) return { message: `재료 ${removed}개를 뺐어요` };
     return added
-      ? { id: added.id, icon: added.name.slice(0, 1), message: `${added.name}${josa(added.name, '을', '를')} 냉장고에 넣었어요`, undo: () => remove.mutate(added.id) }
+      ? { id: added.id, icon: <IngredientPhoto name={added.name} />, message: `${added.name}${josa(added.name, '을', '를')} 냉장고에 넣었어요`, undo: () => remove.mutate(added.id) }
       : undefined;
   });
   useEffect(() => {
@@ -234,9 +234,8 @@ export default function FridgePage() {
                     aria-pressed={picking ? on : undefined}
                     onClick={() => (picking ? toggle(i.id) : navigate(`/fridge/${i.id}`))}
                   >
-                    {/* ponytail: 재료 사진이 데이터에 없어서 첫 글자로 대신한다. 사진이 생기면 여기서 바꾼다 */}
                     <span className={styles.avatar} aria-hidden>
-                      {i.name.slice(0, 1)}
+                      <IngredientPhoto name={i.name} />
                     </span>
                     <div className={styles.text}>
                       <p className={styles.name}>{i.name}</p>

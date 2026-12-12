@@ -3,7 +3,7 @@ import { useLocation, useNavigate } from 'react-router';
 import { useAddIngredient, useIngredientMasters } from '../api/hooks';
 import { IngredientForm } from '../components/fridge/IngredientForm';
 import { Page } from '../components/layout/Page';
-import { Loading } from '../components/ui';
+import { IngredientPhoto, Loading } from '../components/ui';
 import { isBasicIngredient } from '../lib/basicIngredients';
 import { todayString } from '../lib/expiry';
 import { addDays, josa, shelfLabel } from '../lib/fridge';
@@ -65,7 +65,7 @@ export default function IngredientAddPage() {
         >
           <div className={styles.picked}>
             <span className={styles.avatar} aria-hidden>
-              {name.slice(0, 1)}
+              <IngredientPhoto name={name} />
             </span>
             <div className={styles.pickedText}>
               <p className={styles.pickedName}>{name}</p>
@@ -150,7 +150,7 @@ export default function IngredientAddPage() {
               <li key={m.id}>
                 <button type="button" className={styles.result} onClick={() => setName(m.name)}>
                   <span className={styles.avatar} aria-hidden>
-                    {m.name.slice(0, 1)}
+                    <IngredientPhoto name={m.name} />
                   </span>
                   <span className={styles.resultText}>
                     <span className={styles.resultName}>
@@ -185,7 +185,7 @@ export default function IngredientAddPage() {
         {FREQUENT.map((n) => (
           <button key={n} type="button" className={styles.chip} onClick={() => setName(n)}>
             <span className={styles.chipAvatar} aria-hidden>
-              {n.slice(0, 1)}
+              <IngredientPhoto name={n} />
             </span>
             {n}
           </button>

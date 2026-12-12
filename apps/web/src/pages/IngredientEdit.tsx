@@ -2,7 +2,7 @@ import { Link, useNavigate, useParams } from 'react-router';
 import { useIngredients, useRecommendations, useUpdateIngredient } from '../api/hooks';
 import { IngredientForm } from '../components/fridge/IngredientForm';
 import { Page } from '../components/layout/Page';
-import { ErrorState, Loading } from '../components/ui';
+import { ErrorState, IngredientPhoto, Loading } from '../components/ui';
 import { daysUntil } from '../lib/expiry';
 import { josa } from '../lib/fridge';
 import styles from './Ingredient.module.css';
@@ -84,7 +84,7 @@ export default function IngredientEditPage() {
       >
         <div className={styles.summary}>
           <span className={`${styles.avatar} ${styles.big}`} aria-hidden>
-            {item.name.slice(0, 1)}
+            <IngredientPhoto name={item.name} />
           </span>
           {/* 유통기한·보관 위치는 아래 입력 칸에 이미 보여서 이름만 둔다 */}
           <h2 className={styles.summaryName}>{item.name}</h2>

@@ -6,6 +6,7 @@ export { Badge, ExpiryBadge, type BadgeTone } from './Badge';
 export { Button } from './Button';
 export { Card } from './Card';
 export { EmptyState } from './EmptyState';
+export { IngredientPhoto } from './IngredientPhoto';
 export { ErrorState, Loading } from './Loading';
 export { StatusIcon } from './StatusIcon';
 export { TextField } from './TextField';

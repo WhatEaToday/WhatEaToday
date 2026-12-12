@@ -3,7 +3,7 @@ import { useNavigate, useParams } from 'react-router';
 import { useAddMissingToShopping, useRecipe, useShoppingItems } from '../api/hooks';
 import { Page } from '../components/layout/Page';
 import { UsedSheet } from '../components/recipe/UsedSheet';
-import { Button, ErrorState, Loading, StatusIcon } from '../components/ui';
+import { Button, ErrorState, IngredientPhoto, Loading, StatusIcon } from '../components/ui';
 import styles from './RecipeDetail.module.css';
 
 // 레시피 상세 (F4). 피그마 레시피 상세(348:708)
@@ -54,7 +54,7 @@ export default function RecipeDetailPage() {
           return (
             <li key={i} className={styles.row}>
               <span className={styles.avatar} aria-hidden>
-                {item.name[0]}
+                <IngredientPhoto name={item.name} />
               </span>
               <span className={styles.text}>
                 <span className={styles.name}>{item.name}</span>
