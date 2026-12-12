@@ -41,6 +41,13 @@ export interface RecipeIngredient {
    * 냉장고에 있으면 true (기본 재료도 냉장고에 있어야 true, #70). 같은 재료가 두 줄이면 둘 다 같은 값
    */
   have?: boolean;
+  /**
+   * 이 재료 자리를 채우는 내 냉장고 줄 (`Ingredient`의 id·name). `GET /recipes/:id` 응답에만 있다 (#84 다 쓴 재료 고르기).
+   * 같은 이름이 냉장고에 두 줄이면 둘 다, 레시피의 마늘은 냉장고의 다진마늘로도 채운다.
+   * 기본 재료(서버 BASIC_INGREDIENTS 11가지: 소금·간장 등)와 물은 넣지 않는다 (have는 true여도 빈 배열).
+   * 레시피에 같은 재료가 두 줄(국물용·고명용 대파)이면 같은 냉장고 줄이 두 번 온다: 지울 땐 id로 중복을 뺀다
+   */
+  fromFridge?: { id: string; name: string }[];
 }
 
 export interface Recipe {

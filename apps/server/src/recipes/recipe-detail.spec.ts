@@ -12,20 +12,49 @@ const row = {
     { name: '소금', amount: '약간' },
   ],
 };
+const fridge = (...names: string[]) =>
+  names.map((name, i) => ({ id: i + 1, name }));
 
 describe('toRecipeDetail', () => {
   it('재료마다 have를 붙인다: 같은 재료 두 줄은 같은 값, 기본 재료도 냉장고에 있어야 true (#70)', () => {
-    const detail = toRecipeDetail(row, new Set(['대파', '소금']));
-    expect(detail.ingredients).toEqual([
-      { name: '대파', amount: '1대', have: true },
-      { name: '두부', amount: '1/2모', have: false },
-      { name: '대파', amount: '약간', have: true },
-      { name: '소금', amount: '약간', have: true },
+    const detail = toRecipeDetail(row, fridge('대파', '소금'));
+    expect(detail.ingredients.map((i) => [i.name, i.have])).toEqual([
+      ['대파', true],
+      ['두부', false],
+      ['대파', true],
+      ['소금', true],
+    ]);
+  });
+
+  it('fromFridge: 그 자리를 채우는 냉장고 줄을 모두 주고, 기본 재료는 뺀다 (#84)', () => {
+    const detail = toRecipeDetail(row, fridge('대파', '소금', '대파'));
+    expect(detail.ingredients.map((i) => i.fromFridge)).toEqual([
+      [
+        { id: '1', name: '대파' },
+        { id: '3', name: '대파' },
+      ],
+      [],
+      [
+        { id: '1', name: '대파' },
+        { id: '3', name: '대파' },
+      ],
+      // 소금은 have여도 다 써서 지우는 재료가 아니다
+      [],
+    ]);
+  });
+
+  it('레시피의 마늘 자리는 냉장고의 다진마늘로도 채운다', () => {
+    const garlic = { ...row, ingredients: [{ name: '마늘', amount: '1쪽' }] };
+    const [i] = toRecipeDetail(garlic, fridge('다진마늘', '마늘')).ingredients;
+    expect(i.have).toBe(true);
+    expect(i.fromFridge).toEqual([
+      { id: '1', name: '다진마늘' },
+      { id: '2', name: '마늘' },
     ]);
   });
 
   it('레시피 칸은 그대로 담는다 (원문 순서 유지)', () => {
-    const detail = toRecipeDetail(row, new Set());
+    const detail = toRecipeDetail(row, []);
     expect(detail).toMatchObject({
       id: '1',
       title: '된장국',
