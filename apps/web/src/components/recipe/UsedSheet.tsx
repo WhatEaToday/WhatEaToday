@@ -17,8 +17,9 @@ export function UsedSheet({
   onClose,
 }: {
   ingredients: RecipeIngredient[];
-  /** 고른 재료를 모두 뺐을 때. count = 뺀 개수 */
+  /** 고른 재료를 모두 뺐을 때, 또는 일부만 빠진 채로 닫을 때. count = 뺀 개수 */
   onRemoved: (count: number) => void;
+  /** 하나도 빼지 않고 닫을 때 */
   onClose: () => void;
 }) {
   const fridge = useIngredients();
@@ -36,9 +37,14 @@ export function UsedSheet({
   }, []);
 
   const rows = usedRows(ingredients, fridge.data ?? []);
+  // 일부만 빠진 뒤 닫아도 이미 뺀 것은 알려 준다 (#88 리뷰)
+  const leave = () => {
+    if (removedCount.current > 0) onRemoved(removedCount.current);
+    else onClose();
+  };
   // 빼는 중에는 닫지 않는다 (어디까지 빠졌는지 알 수 없게 된다)
   const close = () => {
-    if (!removing) onClose();
+    if (!removing) leave();
   };
   const toggle = (id: string) => {
     if (removing) return;
@@ -80,7 +86,7 @@ export function UsedSheet({
       }}
       // 개발 모드는 effect를 두 번 돌려서 닫힘 알림이 늦게 온다: 정말 닫혔을 때만
       onClose={() => {
-        if (!ref.current?.open) onClose();
+        if (!ref.current?.open) leave();
       }}
       onClick={(e) => {
         if (e.target === e.currentTarget) close(); // 바깥 어두운 곳
