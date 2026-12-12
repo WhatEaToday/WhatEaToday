@@ -133,13 +133,15 @@ const ALWAYS_HAVE: ReadonlySet<string> = new Set(['물', ...BASIC_VARIANTS]);
  */
 const COVERS: ReadonlyMap<string, string> = new Map([['다진마늘', '마늘']]);
 
+/** 냉장고 재료 하나가 레시피에서 채우는 재료 이름: 자기 이름 + COVERS (다진마늘 → 다진마늘·마늘) */
+export const fills = (name: string): string[] => {
+  const covered = COVERS.get(name);
+  return covered ? [name, covered] : [name];
+};
+
 /** 냉장고 재료 이름 + 그 재료가 채우는 것 + 늘 있다고 보는 것. 추천·레시피 상세·장보기 담기가 같이 쓴다 */
 export const ownedNames = (names: string[]): Set<string> =>
-  new Set([
-    ...names,
-    ...names.flatMap((n) => COVERS.get(n) ?? []),
-    ...ALWAYS_HAVE,
-  ]);
+  new Set([...names.flatMap(fills), ...ALWAYS_HAVE]);
 
 const EXPIRING_DAYS = 1;
 

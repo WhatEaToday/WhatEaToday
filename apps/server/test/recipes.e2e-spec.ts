@@ -56,7 +56,7 @@ describe('레시피 상세 API (e2e, B8)', () => {
 
   it('원문 순서대로, 재료마다 내가 가졌는지(have)를 준다', async () => {
     const as = await newGuest();
-    await request(app.getHttpServer())
+    const leek = await request(app.getHttpServer())
       .post('/ingredients')
       .set(as)
       .send({
@@ -68,6 +68,7 @@ describe('레시피 상세 API (e2e, B8)', () => {
       })
       .expect(201);
 
+    const mine = { id: leek.body.id as string, name: '대파' };
     const res = await request(app.getHttpServer())
       .get(`/recipes/${recipeId}`)
       .set(as)
@@ -78,14 +79,56 @@ describe('레시피 상세 API (e2e, B8)', () => {
       imageUrl: null,
       steps: ['끓인다', '담는다'],
       ingredients: [
-        { name: '대파', amount: '1대', have: true },
-        { name: '두부', amount: '1/2모', have: false },
-        { name: '대파', amount: '약간', have: true },
-        // 기본 재료는 등록해야 있다 (#81), 물은 늘 있다고 본다
-        { name: '소금', amount: '약간', have: false },
-        { name: '물', amount: '2컵', have: true },
+        { name: '대파', amount: '1대', have: true, fromFridge: [mine] },
+        { name: '두부', amount: '1/2모', have: false, fromFridge: [] },
+        { name: '대파', amount: '약간', have: true, fromFridge: [mine] },
+        // 기본 재료는 등록해야 있다 (#81), 물은 늘 있다고 보지만 냉장고 재료는 아니다
+        { name: '소금', amount: '약간', have: false, fromFridge: [] },
+        { name: '물', amount: '2컵', have: true, fromFridge: [] },
       ],
     });
+  });
+
+  it('냉장고의 다진마늘은 레시피 마늘 자리의 fromFridge로 온다 (#84)', async () => {
+    const as = await newGuest();
+    const garlicId = `e2e-detail-garlic-${Date.now()}`;
+    await saveRecipes(prisma, [
+      {
+        sourceId: garlicId,
+        title: '상세 테스트 마늘볶음',
+        imageUrl: null,
+        steps: ['볶는다'],
+        ingredients: [{ name: '마늘', amount: '1쪽', raw: '다진 마늘 1쪽' }],
+      },
+    ]);
+    try {
+      const minced = await request(app.getHttpServer())
+        .post('/ingredients')
+        .set(as)
+        .send({
+          name: '다진 마늘',
+          quantity: 1,
+          unit: '개',
+          storage: 'FRIDGE',
+          expiryDate: null,
+        })
+        .expect(201);
+      const { id } = await prisma.recipe.findUniqueOrThrow({
+        where: { sourceId: garlicId },
+      });
+      const res = await request(app.getHttpServer())
+        .get(`/recipes/${id}`)
+        .set(as)
+        .expect(200);
+      expect(res.body.ingredients[0]).toEqual({
+        name: '마늘',
+        amount: '1쪽',
+        have: true,
+        fromFridge: [{ id: minced.body.id, name: '다진마늘' }],
+      });
+    } finally {
+      await prisma.recipe.deleteMany({ where: { sourceId: garlicId } });
+    }
   });
 
   it('없는 레시피는 404와 message', async () => {
