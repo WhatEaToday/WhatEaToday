@@ -43,13 +43,22 @@ describe('toRecipeDetail', () => {
     ]);
   });
 
-  it('레시피의 마늘 자리는 냉장고의 다진마늘로도 채운다', () => {
-    const garlic = { ...row, ingredients: [{ name: '마늘', amount: '1쪽' }] };
-    const [i] = toRecipeDetail(garlic, fridge('다진마늘', '마늘')).ingredients;
-    expect(i.have).toBe(true);
-    expect(i.fromFridge).toEqual([
-      { id: '1', name: '다진마늘' },
-      { id: '2', name: '마늘' },
+  it('다진마늘과 마늘은 다른 재료라 서로의 자리를 채우지 않는다', () => {
+    const garlic = {
+      ...row,
+      ingredients: [
+        { name: '마늘', amount: '1쪽' },
+        { name: '다진마늘', amount: '1작은술' },
+      ],
+    };
+    const [whole, minced] = toRecipeDetail(
+      garlic,
+      fridge('다진마늘'),
+    ).ingredients;
+    expect([whole.have, whole.fromFridge]).toEqual([false, []]);
+    expect([minced.have, minced.fromFridge]).toEqual([
+      true,
+      [{ id: '1', name: '다진마늘' }],
     ]);
   });
 

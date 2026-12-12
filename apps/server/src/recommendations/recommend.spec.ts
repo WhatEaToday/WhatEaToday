@@ -162,7 +162,7 @@ describe('recommend', () => {
     ]);
   });
 
-  it('다진마늘이 있으면 레시피의 마늘 자리도 채운다 (반대는 아님)', () => {
+  it('다진마늘과 마늘은 다른 재료다: 서로의 자리를 채우지 않는다 (2026-12-13)', () => {
     const res = run(
       [item('계란'), item('다진마늘', TODAY)],
       [
@@ -170,11 +170,11 @@ describe('recommend', () => {
         recipe('minced', ['계란', '다진마늘']),
       ],
     );
-    const garlic = res.readyNow.find((r) => r.recipe.id === 'garlic')!;
-    expect(garlic.missing).toEqual([]);
-    // 다진마늘이 오늘까지라 마늘을 쓰는 요리에도 임박 배지
-    expect(garlic.usesExpiringSoon).toBe(true);
-    expect(ownedNames(['다진마늘']).has('마늘')).toBe(true);
+    const find = (id: string) => res.readyNow.find((r) => r.recipe.id === id)!;
+    expect(find('garlic').missing).toEqual(['마늘']);
+    expect(find('garlic').usesExpiringSoon).toBe(false);
+    expect(find('minced').missing).toEqual([]);
+    expect(ownedNames(['다진마늘']).has('마늘')).toBe(false);
     expect(ownedNames(['마늘']).has('다진마늘')).toBe(false);
   });
 
