@@ -234,6 +234,16 @@
   color: var(--color-primary-strong);
   cursor: pointer;
 }
+/* 빈 냉장고 그림: 홈(Home.module.css .emptyIcon)과 같은 크기·색 */
+.emptyIcon {
+  display: grid;
+  place-items: center;
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
 .emptyBasics {
   display: flex;
   justify-content: center;

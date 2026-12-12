@@ -2,8 +2,8 @@ import type { ReactNode } from 'react';
 import styles from './EmptyState.module.css';
 
 type Props = {
-  /** 큰 그림 자리 (이모지). 예: '🧊' */
-  icon?: string;
+  /** 큰 그림 자리. 이모지나 <svg> */
+  icon?: ReactNode;
   title: string;
   /** 줄바꿈(\n)이 그대로 보인다 */
   description?: string;
