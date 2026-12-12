@@ -6,7 +6,6 @@ import styles from './ScreenState.module.css';
 // 화면 세로 가운데 배치와 피그마와 다른 몇 군데(글자 크기, 오류 아이콘, 다시 시도 버튼)만 여기서 맞춘다.
 
 type EmptyProps = {
-  icon: string;
   title: string;
   description: string;
   /** 위에 입력 줄이 있을 때 (장보기) 그만큼 높이를 줄인다 */
