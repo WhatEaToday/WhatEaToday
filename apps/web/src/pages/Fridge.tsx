@@ -35,8 +35,9 @@ export default function FridgePage() {
   const location = useLocation();
   const remove = useDeleteIngredient();
   const [toast, setToast] = useState<{ message: string; icon?: ReactNode; undo?: () => void; id?: string } | undefined>(() => {
-    const { added, removed } = (location.state ?? {}) as { added?: { id: string; name: string }; removed?: number };
+    const { added, removed, stored } = (location.state ?? {}) as { added?: { id: string; name: string }; removed?: number; stored?: number };
     if (removed) return { message: `재료 ${removed}개를 뺐어요` };
+    if (stored) return { message: `산 재료 ${stored}개를 냉장고에 넣었어요` };
     return added
       ? { id: added.id, icon: <IngredientPhoto name={added.name} />, message: `${added.name}${josa(added.name, '을', '를')} 냉장고에 넣었어요`, undo: () => remove.mutate(added.id) }
       : undefined;

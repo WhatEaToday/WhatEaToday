@@ -80,3 +80,19 @@
 .delete:hover {
   color: var(--color-danger);
 }
+/* 산 것이 있을 때: 하단 탭 바로 위 '구매 완료 (n)' (피그마 528:613, 높이 75) */
+.withBottom {
+  padding-bottom: 75px;
+}
+.bottom {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--size-tab-bar) + 1px + env(safe-area-inset-bottom)); /* 1 = 탭 윗선 */
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: var(--app-max-width);
+  padding: 11px var(--space-md);
+  background: var(--color-background);
+  border-top: 1px solid var(--color-divider);
+  z-index: 5;
+}
