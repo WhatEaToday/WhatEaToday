@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs';
+import { RECIPES_FILE } from '../../prisma/recipes-file.js';
+import { normalizeName, type AliasMap } from './alias-map.js';
 import { MASTER_SEED } from './master-seed-data.js';
 
 // 시드 목록 오타를 DB에 넣기 전에 잡는다 (DB unique 오류는 어느 줄이 틀렸는지 알려 주지 않는다)
@@ -46,5 +49,32 @@ describe('마스터 재료 시드 데이터', () => {
         ),
     );
     expect(bad.map((m) => m.name)).toEqual([]);
+  });
+
+  const aliasMap: AliasMap = new Map(
+    MASTER_SEED.flatMap(({ name, category, aliases, typos = [] }) =>
+      [name, ...aliases, ...typos].map((n) => [n, { name, category }] as const),
+    ),
+  );
+
+  it('마른 미역·건미역은 미역으로 저장한다', () => {
+    expect(
+      ['마른 미역', '마른미역', '건미역', '자른미역'].map((n) =>
+        normalizeName(aliasMap, n),
+      ),
+    ).toEqual(['미역', '미역', '미역', '미역']);
+  });
+
+  it('recipes.json 재료 이름이 지금 사전의 표준 이름이다 (별칭을 늘리면 파일도 같이 고친다. db:seed가 파일 이름 그대로 넣는다)', () => {
+    const recipes = JSON.parse(readFileSync(RECIPES_FILE, 'utf8')) as {
+      title: string;
+      ingredients: { name: string }[];
+    }[];
+    const stale = recipes.flatMap((r) =>
+      r.ingredients
+        .filter((i) => normalizeName(aliasMap, i.name) !== i.name)
+        .map((i) => `${r.title}: ${i.name}`),
+    );
+    expect(stale).toEqual([]);
   });
 });

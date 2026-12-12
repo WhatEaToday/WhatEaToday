@@ -145,6 +145,13 @@ export const MASTER_SEED: MasterSeed[] = [
     shelfDays: 60,
     aliases: ['국물용멸치', '국멸치', '잔멸치'],
   },
+  // 미역은 보통 말린 것을 사서 불려 쓴다: 마른 미역·건미역도 같은 재료로 본다 (2026-12-12)
+  {
+    name: '미역',
+    category: '해산물',
+    shelfDays: null,
+    aliases: ['마른 미역', '마른미역', '건미역', '자른미역', '자른 미역'],
+  },
   // 콩·두부, 곡류·면
   { name: '두부', category: '콩·두부', shelfDays: 5, aliases: [] },
   {
