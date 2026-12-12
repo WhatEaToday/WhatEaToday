@@ -1,14 +1,20 @@
-import { useParams } from 'react-router';
-import { useAddMissingToShopping, useRecipe } from '../api/hooks';
+import { useState } from 'react';
+import { useNavigate, useParams } from 'react-router';
+import { useAddMissingToShopping, useRecipe, useShoppingItems } from '../api/hooks';
 import { Page } from '../components/layout/Page';
+import { UsedSheet } from '../components/recipe/UsedSheet';
 import { Button, ErrorState, Loading, StatusIcon } from '../components/ui';
 import styles from './RecipeDetail.module.css';
 
-// 레시피 상세 (F4). 피그마 페이지 2 레시피 상세(139:304)
+// 레시피 상세 (F4). 피그마 레시피 상세(348:708)
 export default function RecipeDetailPage() {
   const { id = '' } = useParams();
   const recipe = useRecipe(id);
+  const shopping = useShoppingItems();
   const addMissing = useAddMissingToShopping();
+  const navigate = useNavigate();
+  // "만들었어요"를 눌러 다 쓴 재료 고르기 창이 열렸는지 (#84)
+  const [cooked, setCooked] = useState(false);
 
   if (recipe.isPending) return <Loading message="레시피를 불러오는 중" />;
   if (recipe.isError) {
@@ -27,7 +33,10 @@ export default function RecipeDetailPage() {
 
   const { title, imageUrl, ingredients, steps } = recipe.data;
   // 같은 재료가 두 줄일 수 있어서(국물용·고명용 대파) 이름으로 한 번만 센다
-  const missingCount = new Set(ingredients.filter((i) => !i.have).map((i) => i.name)).size;
+  const missing = [...new Set(ingredients.filter((i) => !i.have).map((i) => i.name))];
+  // 장보기에 이미 다 있으면(산 것으로 체크한 건 빼고) 다시 담을 필요가 없다
+  const toBuy = new Set(shopping.data?.filter((i) => !i.checked).map((i) => i.name));
+  const allAdded = missing.every((name) => toBuy.has(name));
 
   return (
     <Page title={title} back small>
@@ -58,6 +67,26 @@ export default function RecipeDetailPage() {
         })}
       </ul>
 
+      {/* 재료가 다 있으면 담을 게 없어서 버튼도 없다 */}
+      {missing.length > 0 ? (
+        <div className={styles.addMissing} aria-live="polite">
+          <Button
+            title={allAdded ? '장보기에 담았어요' : `부족한 재료 ${missing.length}개 장보기에 담기`}
+            // 담은 뒤에는 회색 (primary의 disabled 모양, 피그마 497:513)
+            variant={allAdded ? 'primary' : 'outline'}
+            block
+            disabled={allAdded}
+            loading={addMissing.isPending}
+            onClick={() => addMissing.mutate(id)}
+          />
+          {addMissing.isError ? (
+            <p className={styles.error} role="alert">
+              장보기에 담지 못했어요. 다시 눌러 주세요
+            </p>
+          ) : null}
+        </div>
+      ) : null}
+
       <h2 className={styles.head}>조리 순서</h2>
       <ol className={styles.list}>
         {steps.map((step, i) => (
@@ -68,28 +97,18 @@ export default function RecipeDetailPage() {
         ))}
       </ol>
 
-      {/* 아래 고정 버튼 (피그마 139:383) */}
+      {/* 아래 고정 버튼 (피그마 348:763) */}
       <div className={styles.bottom}>
-        {addMissing.isSuccess ? (
-          <p className={styles.caption} role="status">
-            {addMissing.data.length > 0
-              ? `장보기에 담았어요: ${addMissing.data.map((i) => i.name).join(', ')}`
-              : '이미 장보기에 담겨 있어요'}
-          </p>
-        ) : null}
-        {addMissing.isError ? (
-          <p className={`${styles.caption} ${styles.error}`} role="alert">
-            장보기에 담지 못했어요. 다시 눌러 주세요
-          </p>
-        ) : null}
-        <Button
-          title={missingCount === 0 ? '재료가 다 있어요' : `부족한 재료 ${missingCount}개 장보기에 담기`}
-          block
-          disabled={missingCount === 0}
-          loading={addMissing.isPending}
-          onClick={() => addMissing.mutate(id)}
-        />
+        <Button title="만들었어요" block onClick={() => setCooked(true)} />
       </div>
+
+      {cooked ? (
+        <UsedSheet
+          ingredients={ingredients}
+          onClose={() => setCooked(false)}
+          onRemoved={(count) => navigate('/fridge', { state: { removed: count } })}
+        />
+      ) : null}
     </Page>
   );
 }

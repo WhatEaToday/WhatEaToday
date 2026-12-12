@@ -89,20 +89,17 @@
 .bottom {
   position: sticky;
   bottom: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-sm);
   margin: var(--space-lg) calc(-1 * var(--space-md)) calc(-1 * var(--space-lg));
   padding: 12px var(--space-md) max(var(--space-md), env(safe-area-inset-bottom));
   background: var(--color-background);
   border-top: 1px solid var(--color-divider);
 }
-.caption {
-  margin: 0;
-  font-size: var(--font-small);
-  color: var(--color-text-muted);
-  text-align: center;
+.addMissing {
+  margin-top: var(--space-md);
 }
 .error {
+  margin: var(--space-sm) 0 0;
+  font-size: var(--font-small);
   color: var(--color-danger);
+  text-align: center;
 }

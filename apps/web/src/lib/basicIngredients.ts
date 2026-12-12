@@ -1,7 +1,7 @@
 import type { BasicIngredient, Ingredient } from '@whateatoday/shared';
 
 // 서버가 아는 기본 재료 11가지. packages/shared의 BasicIngredient가 기준이라, 거기서 바뀌면 satisfies가 여기를 빨간 줄로 알려 준다
-const SERVER_BASIC = {
+export const SERVER_BASIC = {
   물: true,
   소금: true,
   후추: true,
