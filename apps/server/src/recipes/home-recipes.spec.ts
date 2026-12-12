@@ -50,7 +50,7 @@ describe('homeRecipes (직접 쓴 집밥 레시피)', () => {
   it('다시 정규화(renormalize)가 원문 조각에서 같은 이름을 뽑는다', () => {
     const drift = recipes.flatMap((r) =>
       r.ingredients.filter(
-        (i) => normalizeName(aliases, parsePiece(i.raw)?.name) !== i.name,
+        (i) => normalizeName(aliases, parsePiece(i.raw)?.name ?? '') !== i.name,
       ),
     );
     expect(drift).toEqual([]);
