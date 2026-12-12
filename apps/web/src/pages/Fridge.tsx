@@ -139,7 +139,14 @@ export default function FridgePage() {
       <div className={styles.page}>
         {header}
         <EmptyState
-          icon="🧊"
+          // 홈 '냉장고 비었을 때'와 같은 그림
+          icon={
+            <span className={styles.emptyIcon}>
+              <svg width="40" height="40" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round">
+                <path d={STORAGE_ICON.FRIDGE} />
+              </svg>
+            </span>
+          }
           title="냉장고가 비어 있어요"
           description={'가진 재료를 넣으면\n바로 만들 수 있는 요리를 찾아 드려요'}
           action={<Button title="재료 추가하기" icon="＋" block onClick={() => navigate(ADD_PATH)} />}
