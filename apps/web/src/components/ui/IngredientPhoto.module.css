@@ -1,0 +1,7 @@
+.photo {
+  display: block;
+  width: inherit;
+  height: inherit;
+  border-radius: inherit;
+  object-fit: cover;
+}
