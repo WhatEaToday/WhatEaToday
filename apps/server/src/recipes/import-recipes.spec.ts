@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { RECIPES_FILE } from '../../prisma/recipes-file.js';
 import type { PrismaClient } from '../generated/prisma/client.js';
 import {
   buildRecipe,
@@ -65,8 +67,13 @@ describe('selectRecipes', () => {
 
   it('요리 종류마다 정한 개수까지만 고른다', () => {
     const recipes = [
-      ...Array.from({ length: 5 }, () => build({ RCP_PAT2: '반찬' })),
-      ...Array.from({ length: 5 }, () => build({ RCP_PAT2: '밥' })),
+      // 이름이 같으면 한 번만 고르므로 이름을 다르게
+      ...Array.from({ length: 5 }, (_, i) =>
+        build({ RCP_PAT2: '반찬', RCP_NM: `반찬${i}` }),
+      ),
+      ...Array.from({ length: 5 }, (_, i) =>
+        build({ RCP_PAT2: '밥', RCP_NM: `밥${i}` }),
+      ),
     ];
     const picked = selectRecipes(recipes, { 반찬: 2, 밥: 3 });
     expect(picked.filter((r) => r.category === '반찬')).toHaveLength(2);
@@ -100,5 +107,28 @@ describe('selectRecipes', () => {
   it('같은 레시피 번호는 한 번만', () => {
     const a = build({ RCP_SEQ: '9' });
     expect(selectRecipes([a, { ...a }], { 반찬: 5 })).toHaveLength(1);
+  });
+
+  it('같은 이름(공백 무시)도 한 번만, 점수 높은 쪽을 남긴다 (식품안전나라 가지볶음 807·1034)', () => {
+    const unknown = build({
+      RCP_SEQ: '1',
+      RCP_NM: '가지 볶음',
+      RCP_PARTS_DTLS: '고수 5g, 바질 3g',
+    });
+    const known = build({
+      RCP_SEQ: '2',
+      RCP_NM: '가지볶음',
+      RCP_PARTS_DTLS: '달걀 50g, 두부 10g',
+    });
+    expect(
+      selectRecipes([unknown, known], { 반찬: 5 }).map((r) => r.sourceId),
+    ).toEqual(['2']);
+  });
+
+  it('저장해 둔 recipes.json에 같은 이름의 레시피가 없다 (추천에 같은 요리가 두 줄로 뜨지 않게)', () => {
+    const titles = (
+      JSON.parse(readFileSync(RECIPES_FILE, 'utf8')) as { title: string }[]
+    ).map((r) => r.title.replace(/\s/g, ''));
+    expect(titles.filter((t, i) => titles.indexOf(t) !== i)).toEqual([]);
   });
 });
