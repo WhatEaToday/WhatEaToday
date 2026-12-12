@@ -1,23 +1,20 @@
 /* 제목 줄과 하단 탭 사이 가운데 (피그마 body 세로 가운데).
-   90 = 화면 위 여백 16 + 제목 줄 34 + 제목 아래 16 + 화면 아래 여백 24. 넘치면 스크롤이 생긴다 */
+   114 = 화면 위 여백 16 + 제목 위 19 + 제목 34 + 제목 아래 21 + 화면 아래 여백 24. 넘치면 스크롤이 생긴다 */
 .center {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  min-height: calc(100dvh - 90px - var(--size-tab-bar) - env(safe-area-inset-bottom));
+  min-height: calc(100dvh - 114px - var(--size-tab-bar) - env(safe-area-inset-bottom));
 }
 
 /* 장보기: 입력 줄 48 + 아래 16 만큼 뺀다 */
 .underForm {
-  min-height: calc(100dvh - 90px - var(--size-tab-bar) - var(--size-input) - var(--space-md) - env(safe-area-inset-bottom));
+  min-height: calc(100dvh - 114px - var(--size-tab-bar) - var(--size-input) - var(--space-md) - env(safe-area-inset-bottom));
 }
 
-/* 빈 목록: 이모지·제목·설명 간격 5, 제목 18/26 (피그마 Heading) */
+/* 빈 목록: 제목·설명 간격 5, 제목 18/26 (피그마 Heading) */
 .empty > div {
   gap: 5px;
-}
-.empty > div > div {
-  margin-bottom: 0;
 }
 .empty h2 {
   font-size: var(--font-section);

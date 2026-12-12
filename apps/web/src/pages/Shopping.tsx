@@ -113,7 +113,6 @@ export default function ShoppingPage() {
       {sorted.length === 0 ? (
         <ScreenEmpty
           underForm
-          icon="🛒"
           title="장보기 목록이 비어 있어요"
           description={'레시피에서 부족한 재료를 담거나\n위에서 직접 추가해 보세요'}
         />
