@@ -42,9 +42,7 @@ describe('homeRecipes (직접 쓴 집밥 레시피)', () => {
     expect(ids.every((id) => id.startsWith('home-'))).toBe(true);
     expect(new Set(ids).size).toBe(ids.length);
     expect(new Set(recipes.map((r) => r.title)).size).toBe(recipes.length);
-    expect(
-      recipes.every((r) => r.steps.length >= 3 && r.imageUrl === null),
-    ).toBe(true);
+    expect(recipes.every((r) => r.steps.length >= 3)).toBe(true);
   });
 
   it('다시 정규화(renormalize)가 원문 조각에서 같은 이름을 뽑는다', () => {
@@ -67,5 +65,27 @@ describe('homeRecipes (직접 쓴 집밥 레시피)', () => {
         (r) => titles.has(r.title.replace(/\s/g, '')) || ids.has(r.sourceId),
       ),
     ).toEqual([]);
+  });
+
+  it('사진은 위키미디어 https 주소이거나 없다 (사진 표에 오타로 없는 요리 이름이 있으면 안 된다)', () => {
+    const withPhoto = recipes.filter((r) => r.imageUrl !== null);
+    expect(
+      withPhoto.every((r) =>
+        /^https:\/\/(upload|thumb)\.wikimedia\.org\//.test(r.imageUrl!),
+      ),
+    ).toBe(true);
+    expect(withPhoto.map((r) => r.title).sort()).toEqual(
+      [
+        '김치볶음밥',
+        '계란찜',
+        '된장찌개',
+        '김치찌개',
+        '콩나물국',
+        '새우볶음밥',
+        '어묵볶음',
+        '김치전',
+        '멸치주먹밥',
+      ].sort(),
+    );
   });
 });
