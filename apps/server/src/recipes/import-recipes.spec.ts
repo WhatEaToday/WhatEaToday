@@ -62,6 +62,18 @@ describe('buildRecipe', () => {
   });
 });
 
+it('레시피의 "다진마늘(10g)"은 마늘로 적는다 (통마늘·다진마늘 둘 다 맞게, 붙여 쓴 것도 띄어 쓴 것도)', () => {
+  const aliasesWithMinced = new Map([
+    ...aliases,
+    ['다진마늘', { name: '다진마늘', category: '양념' }],
+  ]);
+  const r = buildRecipe(
+    row({ RCP_PARTS_DTLS: '다진마늘(10g), 다진 마늘 5g, 두부 10g' }),
+    aliasesWithMinced,
+  );
+  expect(r.ingredients.map((x) => x.name)).toEqual(['마늘', '마늘', '두부']);
+});
+
 describe('selectRecipes', () => {
   const build = (over: Partial<CookRow>) => buildRecipe(row(over), aliases);
 

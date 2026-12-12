@@ -133,6 +133,12 @@ const ALWAYS_HAVE: ReadonlySet<string> = new Set(['물', ...BASIC_VARIANTS]);
  */
 const COVERS: ReadonlyMap<string, string> = new Map([['다진마늘', '마늘']]);
 
+/**
+ * 레시피 재료 이름은 냉장고 재료가 채우는 넓은 쪽으로 적는다: 원문 "다진마늘(10g)"도 마늘.
+ * 다진마늘로 두면 통마늘만 있는 사람은 "없음"이 된다 (COVERS는 다진마늘 → 마늘 한쪽만). 수집·다시 정규화가 같이 쓴다
+ */
+export const recipeName = (name: string): string => COVERS.get(name) ?? name;
+
 /** 냉장고 재료 하나가 레시피에서 채우는 재료 이름: 자기 이름 + COVERS (다진마늘 → 다진마늘·마늘) */
 export const fills = (name: string): string[] => {
   const covered = COVERS.get(name);

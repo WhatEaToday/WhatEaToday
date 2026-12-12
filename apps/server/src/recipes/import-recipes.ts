@@ -12,6 +12,7 @@ import {
   toHttps,
 } from './parse-recipe.js';
 import { type RecipePart, toParts } from './recipe-parts.js';
+import { recipeName } from '../recommendations/recommend.js';
 
 /** 식품안전나라 COOKRCP01 한 줄 (쓰는 칸만) */
 export type CookRow = {
@@ -44,7 +45,7 @@ export function buildRecipe(row: CookRow, aliases: AliasMap): BuiltRecipe {
   const { items, failed } = parseParts(row.RCP_PARTS_DTLS ?? '', row.RCP_NM);
   const ingredients = items.map((p) => ({
     ...p,
-    name: normalizeName(aliases, p.name),
+    name: recipeName(normalizeName(aliases, p.name)),
   }));
   const main = [
     ...new Set(
@@ -177,7 +178,9 @@ export async function renormalize(
     let changed = false;
     const parts = toParts(row.ingredients).map((part) => {
       const parsed = part.raw ? parsePiece(part.raw) : null;
-      const to = parsed ? normalizeName(aliases, parsed.name) : part.name;
+      const to = parsed
+        ? recipeName(normalizeName(aliases, parsed.name))
+        : part.name;
       if (to === part.name) return part;
       recipe.push({ from: part.name, to });
       changed = true;
