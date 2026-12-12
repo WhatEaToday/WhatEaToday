@@ -33,7 +33,7 @@ const ids = (list: { recipe: { id: string } }[]) =>
   list.map((r) => r.recipe.id).sort();
 
 describe('recommend', () => {
-  it('부족한 주재료 0개는 readyNow, 1~2개는 almost, 3개 이상은 뺀다', () => {
+  it('부족한 주재료 0개는 readyNow, 재료가 하나라도 들어가면 나머지는 모두 almost (덜 부족한 순)', () => {
     const res = run(
       [item('계란'), item('대파')],
       [
@@ -41,10 +41,36 @@ describe('recommend', () => {
         recipe('one', ['계란', '두부']),
         recipe('two', ['계란', '두부', '양파']),
         recipe('three', ['계란', '두부', '양파', '감자']),
+        recipe('none', ['두부', '양파']),
       ],
     );
     expect(ids(res.readyNow)).toEqual(['ready']);
-    expect(ids(res.almost)).toEqual(['one', 'two']);
+    expect(res.almost.map((r) => r.recipe.id)).toEqual(['one', 'two', 'three']);
+  });
+
+  it('많이 부족한 요리끼리도 0점으로 뭉개지지 않고 충족률로 순서가 갈린다', () => {
+    const res = run(
+      [item('계란')],
+      [
+        recipe('five', ['계란', '두부', '양파', '감자', '당근', '애호박']),
+        recipe('eight', [
+          '계란',
+          '두부',
+          '양파',
+          '감자',
+          '당근',
+          '애호박',
+          '무',
+          '배추',
+          '버섯',
+        ]),
+      ],
+    );
+    // 20 + 1/6 × 40 + 3 − 16 = 13.7, 20 + 1/9 × 40 + 3 − 16 = 11.4
+    expect(res.almost.map((r) => [r.recipe.id, r.score])).toEqual([
+      ['five', 14],
+      ['eight', 11],
+    ]);
   });
 
   it('양념·향신 채소(부재료)는 2개까지 없어도 readyNow, missing에는 그대로 보인다', () => {
@@ -61,7 +87,7 @@ describe('recommend', () => {
     expect(ids(res.almost)).toEqual(['minor3']);
   });
 
-  it('almost는 부족한 것이 모두 3개 이하일 때만 (주재료 2 + 부재료 2는 뺀다)', () => {
+  it('부재료가 더 부족하면 점수가 내려간다 (주재료 2 + 부재료 2도 almost)', () => {
     const res = run(
       [item('계란')],
       [
@@ -69,7 +95,7 @@ describe('recommend', () => {
         recipe('over', ['계란', '두부', '양파', '고추장', '마늘']),
       ],
     );
-    expect(ids(res.almost)).toEqual(['ok']);
+    expect(res.almost.map((r) => r.recipe.id)).toEqual(['ok', 'over']);
   });
 
   it('요리 이름에 들어간 양념은 주재료로 본다 (카레의 카레가루)', () => {
@@ -84,8 +110,14 @@ describe('recommend', () => {
     expect(ids(res.readyNow)).toEqual(['stir']);
   });
 
-  it('가진 것이 부재료뿐이면 추천하지 않는다', () => {
+  it('가진 것이 부재료뿐이어도 들어가면 almost로 추천한다', () => {
     const res = run([item('마늘')], [recipe('r', ['마늘', '두부'])]);
+    expect(ids(res.almost)).toEqual(['r']);
+    expect(res.readyNow).toEqual([]);
+  });
+
+  it('냉장고에 있는 기본 재료만 겹치는 요리는 추천하지 않는다 (소금만 있어도 모든 요리가 뜨지 않게)', () => {
+    const res = run([item('소금')], [recipe('r', ['소금', '두부'])]);
     expect(res).toEqual({ readyNow: [], almost: [] });
   });
 
@@ -236,5 +268,56 @@ describe('recommend', () => {
       title: 'r',
       imageUrl: 'https://img/r.jpg',
     });
+  });
+
+  it('almost는 부족한 재료가 적은 순이 먼저 (급한 재료를 많이 써도 8개 부족한 요리가 1개 부족한 요리를 앞서지 않는다)', () => {
+    const res = run(
+      [item('계란', TODAY), item('두부', TODAY), item('대파')],
+      [
+        recipe('one', ['대파', '양파']),
+        recipe('eight', [
+          '계란',
+          '두부',
+          '양파',
+          '감자',
+          '당근',
+          '애호박',
+          '무',
+          '배추',
+          '버섯',
+          '오이',
+        ]),
+      ],
+    );
+    expect(res.almost.map((r) => r.recipe.id)).toEqual(['one', 'eight']);
+  });
+
+  it('부재료만 겹치는 요리는 부족한 것이 없어도 readyNow가 아니라 almost', () => {
+    const res = run([item('마늘')], [recipe('sauce', ['마늘', '고추장'])]);
+    expect(res.readyNow).toEqual([]);
+    expect(ids(res.almost)).toEqual(['sauce']);
+  });
+
+  it('almost는 위에서 50개까지만', () => {
+    const many = Array.from({ length: 60 }, (_, i) =>
+      recipe(`r${i}`, ['계란', '두부']),
+    );
+    expect(run([item('계란')], many).almost).toHaveLength(50);
+  });
+
+  it('almost: 부재료만 겹치는 요리는 맨 뒤, 주재료가 다 있고 양념만 3개 없는 요리는 주재료 2개 없는 요리보다 위', () => {
+    const res = run(
+      [item('계란'), item('대파'), item('마늘')],
+      [
+        recipe('sauce', ['마늘', '고추장']),
+        recipe('two', ['계란', '두부', '돼지고기']),
+        recipe('minor3', ['계란', '대파', '고추장', '생강', '홍고추']),
+      ],
+    );
+    expect(res.almost.map((r) => r.recipe.id)).toEqual([
+      'minor3',
+      'two',
+      'sauce',
+    ]);
   });
 });

@@ -27,6 +27,7 @@ describe('추천 API (e2e, B7)', () => {
     const recipes: [string, string[]][] = [
       [`바로-${tag}`, [mine, mine, '물']],
       [`부족-${tag}`, [mine, other]],
+      [`많이부족-${tag}`, [mine, other, `${other}2`, `${other}3`]],
     ];
     for (const [title, names] of recipes) {
       const r = await prisma.recipe.create({
@@ -81,6 +82,11 @@ describe('추천 API (e2e, B7)', () => {
       // 20 + 충족 40 + 쓰는 주재료 1개 3 (유통기한 없고 사전에 없는 재료라 급함 0)
       score: 63,
     });
+    // 재료가 하나라도 들어가면 3개 부족해도 추천하고, 덜 부족한 요리가 먼저
+    const mineAlmost = body.almost
+      .filter((r) => r.recipe.title.endsWith(tag))
+      .map((r) => r.recipe.title);
+    expect(mineAlmost).toEqual([`부족-${tag}`, `많이부족-${tag}`]);
     expect(almost).toMatchObject({
       have: [mine],
       missing: [other],
