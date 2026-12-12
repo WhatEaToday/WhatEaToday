@@ -182,6 +182,8 @@ function inTitle(name: string, title: string): boolean {
 
 const MINOR_WEIGHT = 0.3;
 const ALMOST_LIMIT = 50;
+/** almost에 넣는 부족한 재료(주재료+부재료) 최대 개수. 칸 제목 "조금만 더 있으면 돼요"에 맞게 (#86 리뷰, 정현) */
+const ALMOST_MAX_MISSING = 5;
 
 /**
  * 추천 규칙 (tasks.md B7, 2026-12-11 개편).
@@ -189,7 +191,7 @@ const ALMOST_LIMIT = 50;
  * 그래서 주재료와 부재료(양념·향신 채소)를 나눠 센다.
  * - 냉장고 재료가 하나도 안 들어가면 뺀다 (2026-12-12: 하나라도 들어가면 추천. 부재료만 겹쳐도)
  * - readyNow: 가진 주재료 1개 이상, 부족한 주재료 0개, 부족한 부재료 2개 이하 (missing에 "고추장 없음"처럼 그대로 보인다)
- * - almost: 그 밖의 모든 요리. 부족한 주재료가 적은 순(부재료만 겹치는 요리는 맨 뒤) → 점수 순, 위에서 50개
+ * - almost: 그 밖에 부족한 재료가 모두 5개 이하인 요리. 부족한 재료가 적은 순(화면의 "재료 N개 부족해요" 숫자, 부재료만 겹치는 요리는 맨 뒤) → 점수 순, 위에서 50개
  * - 점수(0~100): 20 + 가중 충족률(주재료 1, 부재료 0.3) × 40
  *   + 쓰는 주재료 수(최대 5개) × 3 + 급함 합(부재료는 0.3배) × 12(최대 25) − 부족한 주재료 8씩(2개까지) − 부족한 부재료 2씩(3개까지).
  *   감점에 상한을 둬서 많이 부족한 요리끼리도 충족률로 순서가 갈린다 (다 0점으로 뭉개지지 않게)
@@ -220,7 +222,7 @@ export function recommend(
     !inTitle(name, title);
 
   const result: RecommendResponse = { readyNow: [], almost: [] };
-  // almost 정렬 키: 가진 주재료가 없으면(부재료만 겹침) 맨 뒤, 그다음 부족한 주재료 수
+  // almost 정렬 키: 가진 주재료가 없으면(부재료만 겹침) 맨 뒤, 그다음 부족한 재료 수(화면에 보이는 숫자)
   const rank = new Map<Recommendation, number>();
   for (const recipe of recipes) {
     // 같은 재료가 두 줄이어도(국물용·고명용 대파) 한 번만 센다
@@ -240,6 +242,7 @@ export function recommend(
     if (have.length === 0) continue;
     // 부재료만 겹치는 요리(양념장 등)가 "지금 만들 수 있어요"에 들지 않게, 그 칸은 주재료 하나를 가져야 한다
     const ready = haveMain.length > 0 && missingMain === 0 && missingMinor <= 2;
+    if (!ready && missing.length > ALMOST_MAX_MISSING) continue;
 
     const weight = (n: string) => (minor.has(n) ? MINOR_WEIGHT : 1);
     const sum = (list: string[]) => list.reduce((s, n) => s + weight(n), 0);
@@ -266,15 +269,15 @@ export function recommend(
     (ready ? result.readyNow : result.almost).push(rec);
     rank.set(
       rec,
-      haveMain.length === 0 ? Number.MAX_SAFE_INTEGER : missingMain,
+      haveMain.length === 0 ? Number.MAX_SAFE_INTEGER : missing.length,
     );
   }
   // 동점이면 제목 순: DB가 주는 순서에 따라 매번 바뀌지 않게
   const byScore = (a: Recommendation, b: Recommendation) =>
     b.score - a.score || a.recipe.title.localeCompare(b.recipe.title, 'ko');
   result.readyNow.sort(byScore);
-  // almost는 부족한 주재료가 적은 순이 먼저: 점수만 보면 급한 재료를 많이 쓰는 요리가 8개 부족해도 1개 부족한 요리를 앞선다.
-  // 부재료 부족은 점수로만 가른다 (주재료가 다 있고 양념만 3개 없는 요리가 주재료 2개 없는 요리보다 위)
+  // almost는 부족한 재료가 적은 순이 먼저: 점수만 보면 급한 재료를 많이 쓰는 요리가 5개 부족해도 1개 부족한 요리를 앞선다.
+  // 화면의 "재료 N개 부족해요" 숫자와 순서를 맞춘다 (#86 리뷰)
   result.almost.sort((a, b) => rank.get(a)! - rank.get(b)! || byScore(a, b));
   // shortcut: 많이 부족한 요리까지 수백 개를 보내지 않게 위에서 자른다. 웹에 더 보기가 생기면 페이지로 나눈다
   result.almost = result.almost.slice(0, ALMOST_LIMIT);

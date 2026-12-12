@@ -81,7 +81,7 @@ export interface Recommendation {
 export interface RecommendResponse {
   /** 지금 있는 재료로 바로 만들 수 있는 요리 (양념 같은 부재료는 2개까지 없어도 된다, missing에 보임) */
   readyNow: Recommendation[];
-  /** 그 밖에 냉장고 재료가 하나라도 들어가는 요리. 부족한 재료가 적은 순, 최대 50개 */
+  /** 그 밖에 냉장고 재료가 하나라도 들어가고 부족한 재료가 5개 이하인 요리. 부족한 재료(missing)가 적은 순, 최대 50개 */
   almost: Recommendation[];
 }
 

@@ -48,28 +48,17 @@ describe('recommend', () => {
     expect(res.almost.map((r) => r.recipe.id)).toEqual(['one', 'two', 'three']);
   });
 
-  it('많이 부족한 요리끼리도 0점으로 뭉개지지 않고 충족률로 순서가 갈린다', () => {
+  it('부족한 재료가 5개를 넘으면 almost에서 빼고, 5개까지는 0점으로 뭉개지지 않는다 (#86 리뷰)', () => {
     const res = run(
       [item('계란')],
       [
         recipe('five', ['계란', '두부', '양파', '감자', '당근', '애호박']),
-        recipe('eight', [
-          '계란',
-          '두부',
-          '양파',
-          '감자',
-          '당근',
-          '애호박',
-          '무',
-          '배추',
-          '버섯',
-        ]),
+        recipe('six', ['계란', '두부', '양파', '감자', '당근', '애호박', '무']),
       ],
     );
-    // 20 + 1/6 × 40 + 3 − 16 = 13.7, 20 + 1/9 × 40 + 3 − 16 = 11.4
+    // 20 + 1/6 × 40 + 3 − 16 = 13.7
     expect(res.almost.map((r) => [r.recipe.id, r.score])).toEqual([
       ['five', 14],
-      ['eight', 11],
     ]);
   });
 
@@ -270,12 +259,12 @@ describe('recommend', () => {
     });
   });
 
-  it('almost는 부족한 재료가 적은 순이 먼저 (급한 재료를 많이 써도 8개 부족한 요리가 1개 부족한 요리를 앞서지 않는다)', () => {
+  it('almost는 부족한 재료가 적은 순이 먼저 (급한 재료를 많이 써도 5개 부족한 요리가 1개 부족한 요리를 앞서지 않는다)', () => {
     const res = run(
       [item('계란', TODAY), item('두부', TODAY), item('대파')],
       [
         recipe('one', ['대파', '양파']),
-        recipe('eight', [
+        recipe('five', [
           '계란',
           '두부',
           '양파',
@@ -283,13 +272,10 @@ describe('recommend', () => {
           '당근',
           '애호박',
           '무',
-          '배추',
-          '버섯',
-          '오이',
         ]),
       ],
     );
-    expect(res.almost.map((r) => r.recipe.id)).toEqual(['one', 'eight']);
+    expect(res.almost.map((r) => r.recipe.id)).toEqual(['one', 'five']);
   });
 
   it('부재료만 겹치는 요리는 부족한 것이 없어도 readyNow가 아니라 almost', () => {
@@ -305,19 +291,19 @@ describe('recommend', () => {
     expect(run([item('계란')], many).almost).toHaveLength(50);
   });
 
-  it('almost: 부재료만 겹치는 요리는 맨 뒤, 주재료가 다 있고 양념만 3개 없는 요리는 주재료 2개 없는 요리보다 위', () => {
+  it('almost 순서는 화면의 부족 개수(주재료+부재료)와 같고, 부재료만 겹치는 요리는 맨 뒤 (#86 리뷰)', () => {
     const res = run(
       [item('계란'), item('대파'), item('마늘')],
       [
         recipe('sauce', ['마늘', '고추장']),
-        recipe('two', ['계란', '두부', '돼지고기']),
         recipe('minor3', ['계란', '대파', '고추장', '생강', '홍고추']),
+        recipe('two', ['계란', '두부', '돼지고기']),
       ],
     );
-    expect(res.almost.map((r) => r.recipe.id)).toEqual([
-      'minor3',
-      'two',
-      'sauce',
+    expect(res.almost.map((r) => [r.recipe.id, r.missing.length])).toEqual([
+      ['two', 2],
+      ['minor3', 3],
+      ['sauce', 1],
     ]);
   });
 });
