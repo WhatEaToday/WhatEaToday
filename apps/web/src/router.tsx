@@ -1,6 +1,7 @@
 import { createBrowserRouter } from 'react-router';
 import { StartGate } from './components/layout/StartGate';
 import { TabLayout } from './components/layout/TabLayout';
+import BasicsPage from './pages/Basics';
 import FridgePage from './pages/Fridge';
 import HomePage from './pages/Home';
 import IngredientAddPage from './pages/IngredientAdd';
@@ -36,6 +37,7 @@ export const router = createBrowserRouter([
         ],
       },
       { path: 'fridge/add', element: <IngredientAddPage /> },
+      { path: 'fridge/basics', element: <BasicsPage /> },
       { path: 'fridge/:id', element: <IngredientEditPage /> },
       { path: 'recipe/:id', element: <RecipeDetailPage /> },
     ],

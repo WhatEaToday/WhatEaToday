@@ -5,10 +5,11 @@ import { useDeleteIngredient, useIngredients } from '../api/hooks';
 import { Button, Checkbox, ConfirmDialog, EmptyState, ErrorState, IconButton, Loading, Segmented, Toast } from '../components/ui';
 import { daysUntil, todayString } from '../lib/expiry';
 import { ingredientDetail, josa, monthDay, sortByExpiry, STORAGE_ICON, STORAGES } from '../lib/fridge';
-import { isPresetBasic } from '../lib/basicIngredients';
+import { isBasicItem } from '../lib/basicIngredients';
 import styles from './Fridge.module.css';
 
 const ADD_PATH = '/fridge/add';
+const BASICS_PATH = '/fridge/basics';
 
 /**
  * 내 냉장고 (피그마 12-11)
@@ -18,7 +19,9 @@ const ADD_PATH = '/fridge/add';
 export default function FridgePage() {
   const { data: all, isPending, isError, refetch } = useIngredients();
   // 처음 넣어 둔 기본 재료(물·소금 등)는 목록·개수에서 숨긴다 (#71)
-  const data = all?.filter((i) => !isPresetBasic(i));
+  const data = all?.filter((i) => !isBasicItem(i));
+  // 기본재료 화면과 같게 물은 세지 않는다 (#83)
+  const basicCount = all?.filter((i) => isBasicItem(i) && i.name !== '물').length ?? 0;
   const [filter, setFilter] = useState<StorageType | 'ALL'>('ALL');
   // 오른쪽 위 돋보기: null이면 닫힘, 문자열이면 이름으로 거른다
   const [search, setSearch] = useState<string | null>(null);
@@ -112,6 +115,15 @@ export default function FridgePage() {
     </header>
   );
 
+  const basicsButton = (
+    <button type="button" className={styles.basics} onClick={() => navigate(BASICS_PATH)}>
+      기본재료 {basicCount}
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+        <path d="m9 6 6 6-6 6" />
+      </svg>
+    </button>
+  );
+
   const toastView = toast ? (
     <Toast
       key={toast.message}
@@ -132,6 +144,7 @@ export default function FridgePage() {
           description={'가진 재료를 넣으면\n바로 만들 수 있는 요리를 찾아 드려요'}
           action={<Button title="재료 추가하기" icon="＋" block onClick={() => navigate(ADD_PATH)} />}
         />
+        <div className={styles.emptyBasics}>{basicsButton}</div>
         {toastView}
       </div>
     );
@@ -189,14 +202,18 @@ export default function FridgePage() {
 
       {groups.length === 0 ? <p className={styles.none}>{q ? `‘${q}’ 재료가 없어요` : '여기에 둔 재료가 없어요'}</p> : null}
 
-      {groups.map((g) => (
+      {groups.map((g, n) => (
         <section key={g.type}>
-          <h2 className={styles.groupTitle}>
-            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.35" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-              <path d={STORAGE_ICON[g.type]} />
-            </svg>
-            {g.label} <span className={styles.groupCount}>{g.items.length}</span>
-          </h2>
+          <div className={styles.groupHead}>
+            <h2 className={styles.groupTitle}>
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.35" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                <path d={STORAGE_ICON[g.type]} />
+              </svg>
+              {g.label} <span className={styles.groupCount}>{g.items.length}</span>
+            </h2>
+            {/* 첫 구역 줄 오른쪽 (전체 탭이면 냉장 줄). 고르기 중에는 숨긴다 */}
+            {n === 0 && !picking ? basicsButton : null}
+          </div>
           <ul className={styles.list}>
             {g.items.map((i) => {
               const days = i.expiryDate ? daysUntil(i.expiryDate) : null;

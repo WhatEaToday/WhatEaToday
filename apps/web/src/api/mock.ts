@@ -14,7 +14,7 @@ import type {
   ShoppingItem,
   ShoppingItemInput,
 } from '@whateatoday/shared';
-import { BASIC_INGREDIENTS, isBasicIngredient } from '../lib/basicIngredients.ts';
+import { basicInput, isBasicIngredient } from '../lib/basicIngredients.ts';
 import { daysUntil, todayString } from '../lib/expiry.ts';
 import type { Api } from './client';
 import { ApiError, startAsGuest } from './http.ts';
@@ -39,8 +39,8 @@ let ingredients: Ingredient[] = [
   { id: '6', name: '우유', quantity: 1, unit: '개', storage: 'FRIDGE', expiryDate: dayFromToday(0), createdAt: dayFromToday(-6) },
   { id: '7', name: '식빵', quantity: 4, unit: '장', storage: 'ROOM', expiryDate: dayFromToday(0), createdAt: dayFromToday(-3) },
   { id: '8', name: '햄', quantity: 1, unit: '개', storage: 'FRIDGE', expiryDate: dayFromToday(-2), createdAt: dayFromToday(-9) },
-  // 서버처럼 기본 재료를 처음부터 넣어 둔다 (#70)
-  ...BASIC_INGREDIENTS.map((name, n): Ingredient => ({ id: String(50 + n), name, quantity: 1, unit: '개', storage: name === '된장' ? 'FRIDGE' : 'ROOM', expiryDate: null, createdAt: dayFromToday(-30) })),
+  // 기본재료 화면에서 등록해 둔 양념 (12-11부터 처음엔 비어 있고 사용자가 직접 고른다)
+  ...['소금', '설탕', '간장', '고춧가루', '식용유', '참기름'].map((name, n): Ingredient => ({ id: String(50 + n), ...basicInput(name), createdAt: dayFromToday(-30) })),
 ];
 
 // 사진: 식품안전나라 레시피 사진(서버 데이터와 같은 곳). 계란찜은 사진 없는 경우를 보려고 비워 둔다
@@ -132,7 +132,7 @@ let shopping: ShoppingItem[] = [{ id: 's1', name: '우유', checked: false, from
 
 /**
  * 추천 규칙. 서버 B7(apps/server/src/recommendations/recommend.ts)과 같게 둔다:
- * - 기본 재료(물·소금 등)는 점수·"하나는 가져야 함"에서 빼고, 냉장고에서 지웠으면 부족으로 센다(#70). 같은 재료가 두 줄이어도(국물용·고명용 대파) 한 번만 센다
+ * - 기본재료(소금·고추장 등)는 점수·"하나는 가져야 함"에서 빼고, 기본재료에 등록하지 않았으면 부족으로 센다. 물은 늘 있다고 본다. 같은 재료가 두 줄이어도(국물용·고명용 대파) 한 번만 센다
  * - 가진 재료가 0개면 뺀다. 부족 0개 → readyNow, 1~2개 → almost, 3개 이상 → 뺀다
  * - 점수 = 가진 재료 비율 × 100 + 유통기한이 오늘·내일인 재료를 쓰면 20 (이미 지난 재료는 가산점 없음)
  * - 점수가 같으면 제목 순
@@ -148,15 +148,15 @@ export function recommend(fridge: Ingredient[], list: Recipe[], today = dayFromT
 
   const result: RecommendResponse = { readyNow: [], almost: [] };
   for (const recipe of list) {
-    const all = [...new Set(recipe.ingredients.map((i) => i.name))];
-    // 점수·"하나는 가져야 함"은 기본 재료를 빼고, 부족은 지운 기본 재료까지 센다 (서버 recommend.ts와 같은 규칙, #70)
+    const all = [...new Set(recipe.ingredients.map((i) => i.name))].filter((n) => n !== '물');
+    // 점수·"하나는 가져야 함"은 기본재료를 빼고, 부족은 등록 안 한 기본재료까지 센다 (서버 recommend.ts와 같은 규칙)
     const names = all.filter((n) => !isBasicIngredient(n));
     if (names.length === 0) continue;
     const have = names.filter((n) => owned.has(n));
     const missing = all.filter((n) => !owned.has(n));
     if (have.length === 0 || missing.length > 2) continue;
     const usesExpiringSoon = have.some((n) => expiring.has(n));
-    // 지운 기본 재료도 분모에 넣는다 (서버 recommend.ts와 같은 규칙)
+    // 없는 기본재료도 분모에 넣는다 (서버 recommend.ts와 같은 규칙)
     const total = names.length + missing.filter((n) => isBasicIngredient(n)).length;
     const rec: Recommendation = {
       recipe: { id: recipe.id, title: recipe.title, imageUrl: recipe.imageUrl },

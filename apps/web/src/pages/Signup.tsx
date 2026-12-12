@@ -4,7 +4,7 @@ import { ApiError } from '../api/http';
 import { useIngredients, useSignup } from '../api/hooks';
 import { PasswordField } from '../components/auth/PasswordField';
 import { isEmail, returnTo } from '../lib/auth';
-import { isBasicIngredient } from '../lib/basicIngredients';
+import { isBasicItem } from '../lib/basicIngredients';
 import styles from '../components/auth/Auth.module.css';
 import { Page } from '../components/layout/Page';
 import { Button, TextField } from '../components/ui';
@@ -27,8 +27,8 @@ export default function SignupPage() {
   // 409(이미 가입된 이메일)는 이메일 칸 아래, 나머지 서버 오류는 버튼 위
   const err = signup.error;
   const emailTaken = err instanceof ApiError && err.status === 409 ? err.message : undefined;
-  // 기본 재료(처음부터 넣어 둔 것)는 "옮겨지는 재료"로 세지 않는다 (#70)
-  const count = fridge.data?.filter((i) => !isBasicIngredient(i.name)).length ?? 0;
+  // 기본재료(소금 등)는 "옮겨지는 재료"로 세지 않는다
+  const count = fridge.data?.filter((i) => !isBasicItem(i)).length ?? 0;
 
   return (
     <Page title="회원가입" back small>

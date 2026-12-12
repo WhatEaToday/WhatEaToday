@@ -4,6 +4,7 @@ import { useAddIngredient, useIngredientMasters } from '../api/hooks';
 import { IngredientForm } from '../components/fridge/IngredientForm';
 import { Page } from '../components/layout/Page';
 import { Loading } from '../components/ui';
+import { isBasicIngredient } from '../lib/basicIngredients';
 import { todayString } from '../lib/expiry';
 import { addDays, josa, shelfLabel } from '../lib/fridge';
 import styles from './Ingredient.module.css';
@@ -106,6 +107,13 @@ export default function IngredientAddPage() {
           </button>
         ) : null}
       </div>
+
+      {/* 소금·고추장 같은 양념은 기본재료 화면에서 넣는다 (수량·유통기한 없이) */}
+      {isBasicIngredient(query) && query !== '물' ? (
+        <button type="button" className={styles.basicHint} onClick={() => navigate('/fridge/basics')}>
+          {query}{josa(query, '은', '는')} 기본재료예요 · 기본재료에서 넣기 ›
+        </button>
+      ) : null}
 
       {query && masters.isError ? (
         <div className={styles.noResult} role="alert">
