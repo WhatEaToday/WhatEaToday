@@ -204,14 +204,10 @@ export const mockApi: Api = {
   getRecipe: (id) => {
     const recipe = recipes.find((r) => r.id === id);
     if (!recipe) return notFound('레시피');
-    // 서버(recipe-detail.ts)처럼 그 자리를 채우는 냉장고 줄도 준다. 다진마늘은 마늘 자리도 채운다 (#84)
-    const fills = (fridgeName: string, name: string) => fridgeName === name || (fridgeName === '다진마늘' && name === '마늘');
+    const owned = new Set(ingredients.map((i) => i.name));
     return ok({
       ...recipe,
-      ingredients: recipe.ingredients.map((i) => {
-        const rows = ingredients.filter((f) => fills(f.name, i.name));
-        return { ...i, have: i.name === '물' || rows.length > 0, fromFridge: rows.map((f) => ({ id: f.id, name: f.name })) };
-      }),
+      ingredients: recipe.ingredients.map((i) => ({ ...i, have: owned.has(i.name) })),
     });
   },
 
