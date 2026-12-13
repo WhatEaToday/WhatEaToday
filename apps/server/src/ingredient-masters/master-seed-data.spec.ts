@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { RECIPES_FILE } from '../../prisma/recipes-file.js';
 import { normalizeName, type AliasMap } from './alias-map.js';
+import { GENERIC_KINDS } from './generic.js';
 import { MASTER_SEED } from './master-seed-data.js';
 
 // 시드 목록 오타를 DB에 넣기 전에 잡는다 (DB unique 오류는 어느 줄이 틀렸는지 알려 주지 않는다)
@@ -82,6 +83,14 @@ describe('마스터 재료 시드 데이터', () => {
         normalizeName(aliasMap, n),
       ),
     ).toEqual(['미역', '미역', '미역', '미역']);
+  });
+
+  it('GENERIC_KINDS의 종류를 안 적은 이름과 모든 종류는 사전에 표준 이름으로 있다', () => {
+    const set = new Set(names);
+    const missing = [...GENERIC_KINDS].flatMap(([generic, kinds]) =>
+      [generic, ...kinds].filter((n) => !set.has(n)),
+    );
+    expect(missing).toEqual([]);
   });
 
   it('recipes.json 재료 이름이 지금 사전의 표준 이름이다 (별칭을 늘리면 파일도 같이 고친다. db:seed가 파일 이름 그대로 넣는다)', () => {

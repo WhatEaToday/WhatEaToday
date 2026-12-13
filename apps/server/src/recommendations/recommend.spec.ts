@@ -349,4 +349,20 @@ describe('recommend', () => {
     expect(res.readyNow[0].have).toEqual(['두부']);
     expect(res.readyNow[0].missing).toEqual(['굴소스']);
   });
+
+  it('종류가 적힌 재료(슬라이스치즈)는 종류를 안 적은 레시피(치즈)를 채운다. 반대는 안 된다', () => {
+    const res = run(
+      [item('슬라이스치즈', TODAY)],
+      [recipe('generic', ['치즈']), recipe('specific', ['모짜렐라치즈'])],
+    );
+    expect(ids(res.readyNow)).toEqual(['generic']);
+    expect(res.readyNow[0].have).toEqual(['치즈']);
+    expect(res.readyNow[0].usesExpiringSoon).toBe(true);
+    expect(res.almost).toEqual([]);
+
+    // 반대로 '치즈'만 있어도 '모짜렐라치즈' 레시피는 채우지 못한다
+    const reverse = run([item('치즈')], [recipe('specific', ['모짜렐라치즈'])]);
+    expect(reverse.readyNow).toEqual([]);
+    expect(reverse.almost).toEqual([]);
+  });
 });

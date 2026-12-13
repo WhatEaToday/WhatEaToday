@@ -222,8 +222,9 @@ export const MASTER_SEED: MasterSeed[] = [
     name: '떡',
     category: '곡류',
     shelfDays: 3,
-    aliases: ['가래떡'],
+    aliases: [],
   },
+  { name: '가래떡', category: '곡류', shelfDays: 3, aliases: [] },
   { name: '떡볶이떡', category: '곡류', shelfDays: 3, aliases: ['떡볶이 떡'] },
   { name: '떡국떡', category: '곡류', shelfDays: 3, aliases: ['떡국 떡'] },
   // 김치·반찬

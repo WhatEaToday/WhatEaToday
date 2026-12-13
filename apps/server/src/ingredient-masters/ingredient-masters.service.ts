@@ -1,6 +1,7 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import type { IngredientMaster } from '@whateatoday/shared';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { GENERIC_KINDS } from './generic.js';
 import { allowedTypos, toJamo, typoDistance } from './jamo.js';
 
 const LIMIT = 20;
@@ -84,17 +85,20 @@ export class IngredientMastersService {
 
   async search(q: string, typo = true): Promise<IngredientMaster[]> {
     // 별칭은 배열 칸이라 DB에서 부분 검색이 안 된다: 전부 읽어 여기서 거른 뒤 정렬하고 자른다
-    // shortcut: 마스터 93개 규모 가정, 수천 개를 넘으면 별칭을 검색용 칸·인덱스로 옮긴다
-    const rows = await this.prisma.ingredientMaster.findMany({
-      select: {
-        id: true,
-        name: true,
-        category: true,
-        shelfDays: true,
-        aliases: true,
-        typos: true,
-      },
-    });
+    // 종류를 안 적은 이름(치즈·버섯·멸치·떡·육수)은 자동완성에서 빼서 사용자가 종류를 고르게 한다
+    // shortcut: 마스터 100개 규모 가정, 수천 개를 넘으면 별칭을 검색용 칸·인덱스로 옮긴다
+    const rows = (
+      await this.prisma.ingredientMaster.findMany({
+        select: {
+          id: true,
+          name: true,
+          category: true,
+          shelfDays: true,
+          aliases: true,
+          typos: true,
+        },
+      })
+    ).filter((r) => !GENERIC_KINDS.has(r.name));
     const query = q.toLowerCase();
     // 오타 찾기를 끄면(#64) 오타 칸(dndb → 우유)도 보지 않는다
     const direct = rows.filter((r) =>
