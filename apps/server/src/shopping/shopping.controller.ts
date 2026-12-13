@@ -48,17 +48,35 @@ export class ShoppingController {
     return this.shopping.addMissing(userId, recipeId);
   }
 
+  /** 산 것 체크(checked)와 살 개수(quantity, 1~99 정수) 중 보낸 것만 바꾼다 (#109). 개수만 보내도 된다 */
   @Patch(':id')
-  setChecked(
+  update(
     @UserId() userId: string,
     @Param('id', ParseIdPipe) id: number,
     @Body() body: unknown,
   ): Promise<ShoppingItem> {
     const checked = field(body, 'checked');
-    if (typeof checked !== 'boolean') {
+    const quantity = field(body, 'quantity');
+    if (checked === undefined && quantity === undefined) {
+      throw new BadRequestException('checked나 quantity 중 하나는 보내 주세요');
+    }
+    if (checked !== undefined && typeof checked !== 'boolean') {
       throw new BadRequestException('checked는 true나 false로 보내 주세요');
     }
-    return this.shopping.setChecked(userId, id, checked);
+    if (
+      quantity !== undefined &&
+      !(
+        Number.isInteger(quantity) &&
+        (quantity as number) >= 1 &&
+        (quantity as number) <= 99
+      )
+    ) {
+      throw new BadRequestException('개수는 1~99 사이 정수로 보내 주세요');
+    }
+    return this.shopping.update(userId, id, {
+      ...(checked !== undefined && { checked: checked as boolean }),
+      ...(quantity !== undefined && { quantity: quantity as number }),
+    });
   }
 
   @Delete(':id')

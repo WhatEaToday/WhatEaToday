@@ -11,6 +11,7 @@ const toItem = (row: ShoppingRow): ShoppingItem => ({
   id: String(row.id),
   name: row.name,
   checked: row.checked,
+  quantity: row.quantity,
   fromRecipeId: row.fromRecipeId === null ? null : String(row.fromRecipeId),
 });
 
@@ -30,25 +31,31 @@ export class ShoppingService {
     return rows.map(toItem);
   }
 
-  /** 이미 있는 재료(표준 이름 기준)면 새로 만들지 않고, 산 것으로 체크돼 있었으면 다시 살 것으로 되돌린다 */
+  /** 이미 있는 재료(표준 이름 기준)면 새로 만들지 않고, 산 것으로 체크돼 있었으면 다시 살 것으로 되돌리고 개수는 1로 (#109) */
   async add(userId: string, rawName: string): Promise<ShoppingItem> {
     const name = await toStandardName(this.prisma, rawName);
+    // 산 것으로 체크된 줄만 살 것 + 개수 1로 되돌린다. 안 산 채로 있던 줄은 고른 개수를 그대로 둔다
+    await this.prisma.shoppingItem.updateMany({
+      where: { userId, name, checked: true },
+      data: { checked: false, quantity: 1 },
+    });
     const row = await this.prisma.shoppingItem.upsert({
       where: { userId_name: { userId, name } },
-      update: { checked: false },
+      update: {},
       create: { userId, name },
     });
     return toItem(row);
   }
 
-  async setChecked(
+  /** 산 것 체크와 살 개수 중 보낸 것만 바꾼다 (#109) */
+  async update(
     userId: string,
     id: number,
-    checked: boolean,
+    data: { checked?: boolean; quantity?: number },
   ): Promise<ShoppingItem> {
     const { count } = await this.prisma.shoppingItem.updateMany({
       where: { id, userId },
-      data: { checked },
+      data,
     });
     if (count === 0) throw notFound();
     // 바꾼 뒤 다시 읽기 전에 다른 요청이 지웠을 수 있다: 그때도 500이 아니라 404
@@ -97,7 +104,7 @@ export class ShoppingService {
           checked: true,
           name: { in: names.filter((n) => checked.has(n)) },
         },
-        data: { checked: false },
+        data: { checked: false, quantity: 1 },
       }),
       // skipDuplicates: 같은 버튼을 두 번 빨리 눌러도 (userId, name) 유일 제약으로 한 번만 담긴다
       this.prisma.shoppingItem.createManyAndReturn({
