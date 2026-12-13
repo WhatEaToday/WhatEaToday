@@ -4,6 +4,7 @@ import type {
   RecommendResponse,
   StorageType,
 } from '@whateatoday/shared';
+import { GENERIC_OF } from '../ingredient-masters/generic.js';
 
 export interface FridgeItem {
   name: string;
@@ -126,7 +127,7 @@ const MINOR_EXTRA: ReadonlySet<string> = new Set([
   '쇠고기육수',
   '사골육수',
   '닭 육수',
-  '육수용 멸치',
+  '국물용멸치', // 육수 내는 데만 쓴다 (사전 분류는 해산물, 2026-12-13 멸치에서 나눔)
   '쌀뜨물',
 ]);
 
@@ -144,11 +145,18 @@ const BASIC_VARIANTS: ReadonlySet<string> = new Set([
 const ALWAYS_HAVE: ReadonlySet<string> = new Set(['물', ...BASIC_VARIANTS]);
 
 /**
- * 냉장고 재료 이름 + 늘 있다고 보는 것. 추천·레시피 상세·장보기 담기가 같이 쓴다.
- * 다진마늘과 마늘은 서로 다른 재료다 (2026-12-13 결정): 다진마늘이 있어도 레시피의 마늘은 없다고 본다. 반대도 같다
+ * 냉장고 재료 이름 + 늘 있다고 보는 것 + 종류를 안 적은 레시피 이름(단방향). 추천·레시피 상세·장보기 담기가 같이 쓴다.
+ * - 슬라이스치즈가 있으면 종류를 안 적은 "치즈" 자리를 채운다. 반대는 아니다 (치즈만 있으면 모짜렐라치즈는 없음)
+ * - 다진마늘과 마늘은 서로 다른 재료다 (2026-12-13 결정): 다진마늘이 있어도 레시피의 마늘은 없다고 본다. 반대도 같다
  */
-export const ownedNames = (names: string[]): Set<string> =>
-  new Set([...names, ...ALWAYS_HAVE]);
+export const ownedNames = (names: string[]): Set<string> => {
+  const set = new Set([...names, ...ALWAYS_HAVE]);
+  for (const n of names) {
+    const generic = GENERIC_OF.get(n);
+    if (generic) set.add(generic);
+  }
+  return set;
+};
 
 const EXPIRING_DAYS = 1;
 
@@ -209,7 +217,7 @@ export function recommend(
   today: string,
   masters: ReadonlyMap<string, MasterInfo> = new Map(),
 ): RecommendResponse {
-  // 같은 이름이 여러 줄이면 가장 급한 줄로 본다
+  // 같은 이름이 여러 줄이면 가장 급한 줄로 본다. 종류가 있는 재료(슬라이스치즈)는 종류를 안 적은 이름(치즈)에도 급함을 넘긴다
   const urgencyOf = new Map<string, number>();
   const expiring = new Set<string>();
   for (const item of fridge) {
@@ -218,8 +226,13 @@ export function recommend(
       item.expiryDate !== null &&
       daysBetween(today, item.expiryDate) >= 0 &&
       daysBetween(today, item.expiryDate) <= EXPIRING_DAYS;
-    urgencyOf.set(item.name, Math.max(urgencyOf.get(item.name) ?? 0, u));
-    if (soon) expiring.add(item.name);
+    const mark = (key: string) => {
+      urgencyOf.set(key, Math.max(urgencyOf.get(key) ?? 0, u));
+      if (soon) expiring.add(key);
+    };
+    mark(item.name);
+    const generic = GENERIC_OF.get(item.name);
+    if (generic) mark(generic);
   }
   const isMinor = (name: string, title: string) =>
     (masters.get(name)?.category === '양념' || MINOR_EXTRA.has(name)) &&

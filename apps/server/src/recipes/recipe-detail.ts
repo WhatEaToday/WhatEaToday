@@ -1,4 +1,5 @@
 import type { Recipe } from '@whateatoday/shared';
+import { GENERIC_OF } from '../ingredient-masters/generic.js';
 import { ownedNames } from '../recommendations/recommend.js';
 
 type RecipeRow = Omit<Recipe, 'id' | 'ingredients'> & {
@@ -26,7 +27,7 @@ export function toRecipeDetail(
       amount,
       have: owned.has(name),
       fromFridge: fridge
-        .filter((f) => f.name === name)
+        .filter((f) => f.name === name || GENERIC_OF.get(f.name) === name)
         .map((f) => ({ id: String(f.id), name: f.name })),
     })),
   };

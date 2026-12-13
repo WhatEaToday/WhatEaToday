@@ -61,6 +61,25 @@ describe('toRecipeDetail', () => {
     ]);
   });
 
+  it('종류를 안 적은 레시피 줄(치즈)은 그 종류(슬라이스치즈)로 채우고 fromFridge에도 담는다. 반대는 안 된다', () => {
+    const cheese = {
+      ...row,
+      ingredients: [
+        { name: '치즈', amount: '1장' },
+        { name: '모짜렐라치즈', amount: '50g' },
+      ],
+    };
+    const [generic, specific] = toRecipeDetail(
+      cheese,
+      fridge('슬라이스치즈'),
+    ).ingredients;
+    expect([generic.have, generic.fromFridge]).toEqual([
+      true,
+      [{ id: '1', name: '슬라이스치즈' }],
+    ]);
+    expect([specific.have, specific.fromFridge]).toEqual([false, []]);
+  });
+
   it('레시피 칸은 그대로 담는다 (원문 순서 유지)', () => {
     const detail = toRecipeDetail(row, []);
     expect(detail).toMatchObject({

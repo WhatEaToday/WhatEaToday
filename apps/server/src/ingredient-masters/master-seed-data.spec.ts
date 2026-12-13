@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { RECIPES_FILE } from '../../prisma/recipes-file.js';
 import { normalizeName, type AliasMap } from './alias-map.js';
+import { GENERIC_KINDS } from './generic.js';
 import { MASTER_SEED } from './master-seed-data.js';
 
 // 시드 목록 오타를 DB에 넣기 전에 잡는다 (DB unique 오류는 어느 줄이 틀렸는지 알려 주지 않는다)
@@ -36,6 +37,25 @@ describe('마스터 재료 시드 데이터', () => {
     expect(masterOf('쪽파')).toBe('쪽파');
     expect(masterOf('실파')).toBe('쪽파');
     expect(masterOf('파')).toBe('대파');
+    // 버섯도 종류마다 다른 재료 (2026-12-13): 팽이버섯만 있는데 표고버섯 레시피가 "있음"이 되면 안 된다
+    expect(
+      [
+        '표고버섯',
+        '새송이버섯',
+        '느타리버섯',
+        '팽이버섯',
+        '양송이버섯',
+        '버섯',
+      ].map(masterOf),
+    ).toEqual([
+      '표고버섯',
+      '새송이버섯',
+      '느타리버섯',
+      '팽이버섯',
+      '양송이버섯',
+      '버섯',
+    ]);
+    expect(masterOf('애느타리버섯')).toBe('느타리버섯');
   });
 
   it('보관 일수는 null이거나 1~365 정수', () => {
@@ -63,6 +83,14 @@ describe('마스터 재료 시드 데이터', () => {
         normalizeName(aliasMap, n),
       ),
     ).toEqual(['미역', '미역', '미역', '미역']);
+  });
+
+  it('GENERIC_KINDS의 종류를 안 적은 이름과 모든 종류는 사전에 표준 이름으로 있다', () => {
+    const set = new Set(names);
+    const missing = [...GENERIC_KINDS].flatMap(([generic, kinds]) =>
+      [generic, ...kinds].filter((n) => !set.has(n)),
+    );
+    expect(missing).toEqual([]);
   });
 
   it('recipes.json 재료 이름이 지금 사전의 표준 이름이다 (별칭을 늘리면 파일도 같이 고친다. db:seed가 파일 이름 그대로 넣는다)', () => {

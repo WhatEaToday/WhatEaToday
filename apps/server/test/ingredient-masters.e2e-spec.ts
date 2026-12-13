@@ -119,6 +119,21 @@ describe('마스터 재료 시드와 자동완성 (e2e)', () => {
     expect(res.body.map((m: { name: string }) => m.name)).not.toContain('부추');
   });
 
+  it('종류를 안 적은 이름(치즈·버섯·멸치·떡·육수)은 자동완성에 띄우지 않고 종류만 보여 준다', async () => {
+    const namesOf = async (q: string) =>
+      ((await search(q).expect(200)).body as { name: string }[]).map(
+        (m) => m.name,
+      );
+    expect(await namesOf('치즈')).toEqual(['모짜렐라치즈', '슬라이스치즈']);
+    expect(await namesOf('떡')).toEqual(['떡국떡', '떡볶이떡', '가래떡']);
+    expect(await namesOf('멸치')).toEqual(['멸치육수', '국물용멸치', '잔멸치']);
+    expect(await namesOf('버섯')).not.toContain('버섯');
+    expect(await namesOf('버섯')).toContain('표고버섯');
+    expect(await namesOf('육수')).not.toContain('육수');
+    expect(await namesOf('육수')).toContain('닭육수');
+    expect(await namesOf('육수')).toContain('채수');
+  });
+
   it('빈 검색어는 빈 배열', async () => {
     const res = await search('  ').expect(200);
     expect(res.body).toEqual([]);
