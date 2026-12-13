@@ -56,6 +56,19 @@ describe('toErrorResponse', () => {
         new Error('Connection terminated due to connection timeout'),
       ).status,
     ).toBe(503);
+    // DB가 아예 꺼져 연결을 거절하거나, IPv4·IPv6 둘 다 실패해 AggregateError로 묶여 와도 503
+    expect(
+      toErrorResponse(Object.assign(new Error(''), { code: 'ECONNREFUSED' }))
+        .status,
+    ).toBe(503);
+    expect(
+      toErrorResponse(
+        new AggregateError([
+          Object.assign(new Error('v6'), { code: 'ECONNREFUSED' }),
+          Object.assign(new Error('v4'), { code: 'ETIMEDOUT' }),
+        ]),
+      ).status,
+    ).toBe(503);
     // 다른 Prisma 오류(중복 등)는 그대로 500
     expect(
       toErrorResponse(Object.assign(new Error('x'), { code: 'P2002' })).status,
