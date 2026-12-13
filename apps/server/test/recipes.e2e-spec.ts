@@ -77,6 +77,8 @@ describe('레시피 상세 API (e2e, B8)', () => {
       id: String(recipeId),
       title: '상세 테스트 된장국',
       imageUrl: null,
+      // 집밥이 아니어서 보여 줄 사진 출처 없음
+      imageCredit: null,
       steps: ['끓인다', '담는다'],
       ingredients: [
         { name: '대파', amount: '1대', have: true, fromFridge: [mine] },

@@ -4,7 +4,7 @@ import { BASIC_INGREDIENTS } from '../recommendations/recommend.js';
 import { readFileSync } from 'node:fs';
 import { RECIPES_FILE } from '../../prisma/recipes-file.js';
 import { normalizeName } from '../ingredient-masters/alias-map.js';
-import { homeRecipes } from './home-recipes.js';
+import { homeRecipes, imageCreditFor } from './home-recipes.js';
 import type { RecipeSnapshot } from './import-recipes.js';
 import { parsePiece } from './parse-recipe.js';
 
@@ -67,30 +67,41 @@ describe('homeRecipes (직접 쓴 집밥 레시피)', () => {
     ).toEqual([]);
   });
 
-  it('사진은 CC0 사진을 확인한 곳(위키미디어·Flickr·WordPress)의 https 주소이거나 없다 (사진 표에 오타로 없는 요리 이름이 있으면 안 된다)', () => {
-    const withPhoto = recipes.filter((r) => r.imageUrl !== null);
+  it('집밥 19개 모두 사진이 있고, 사진을 확인한 곳(위키미디어·Flickr·WordPress)의 https 주소다', () => {
+    expect(recipes.filter((r) => !r.imageUrl).map((r) => r.title)).toEqual([]);
     expect(
-      withPhoto.every((r) =>
+      recipes.every((r) =>
         /^https:\/\/((upload|thumb)\.wikimedia\.org|live\.staticflickr\.com|pd\.w\.org)\//.test(
           r.imageUrl!,
         ),
       ),
     ).toBe(true);
-    expect(withPhoto.map((r) => r.title).sort()).toEqual(
+  });
+
+  it('CC BY 사진만 화면에 보여 줄 출처(imageCredit)가 있다', () => {
+    const id = (t: string) => recipes.find((r) => r.title === t)!.sourceId;
+    expect(imageCreditFor(id('계란말이'))).toEqual({
+      text: expect.stringMatching(
+        /^사진: .+ \/ CC BY 2\.0 \(Wikimedia Commons\)$/,
+      ),
+      url: expect.stringMatching(
+        /^https:\/\/commons\.wikimedia\.org\/wiki\/File:/,
+      ),
+    });
+    expect(imageCreditFor(id('김치볶음밥'))).toBeNull(); // CC0
+    expect(imageCreditFor('1034')).toBeNull(); // 식품안전나라 레시피
+    const withCredit = recipes
+      .filter((r) => imageCreditFor(r.sourceId))
+      .map((r) => r.title)
+      .sort();
+    expect(withCredit).toEqual(
       [
-        '김치볶음밥',
-        '계란찜',
-        '된장찌개',
-        '김치찌개',
-        '콩나물국',
-        '새우볶음밥',
-        '어묵볶음',
-        '김치전',
-        '멸치주먹밥',
-        '부추전',
-        '계란볶음밥',
-        '계란국',
-        '두부부침',
+        '감자볶음',
+        '감자조림',
+        '계란말이',
+        '두부조림',
+        '멸치볶음',
+        '무생채',
       ].sort(),
     );
   });

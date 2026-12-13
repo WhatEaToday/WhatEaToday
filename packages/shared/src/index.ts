@@ -54,6 +54,11 @@ export interface Recipe {
   id: string;
   title: string;
   imageUrl: string | null;
+  /**
+   * 사진 출처. CC BY·CC BY-SA 사진이라 화면에 꼭 보여 줘야 할 때만 있다 ("사진: 찍은 사람 / CC BY 2.0 (Wikimedia Commons)", url은 원본 페이지).
+   * `GET /recipes/:id` 응답에만 있다. 없거나 null이면 보여 줄 필요 없음
+   */
+  imageCredit?: { text: string; url: string } | null;
   ingredients: RecipeIngredient[];
   steps: string[];
 }
