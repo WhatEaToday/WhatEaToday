@@ -56,6 +56,7 @@ Vercel을 연결하면 **PR마다 미리보기 주소**가 자동으로 생기�
    - `DATABASE_URL`: 2단계의 Neon 풀링 주소
    - `DATABASE_URL_UNPOOLED`: 2단계의 Neon 직결 주소
    - `FOOD_SAFETY_API_KEY`: 식품안전나라 API 키 (아직 없으면 비워 둔다)
+   - `JWT_SECRET`: 로그인 토큰 서명 키, 32자 이상 무작위 (`.env.example`의 만들기 명령). **없으면 운영 서버가 시작하지 않는다**
 4. **Apply**. 배포가 끝나면 `https://whateatoday-server.onrender.com/ingredient-masters?q=계란`에 계란이 나온다(서버·DB 정상). 상태 확인용 `/health`는 2026-12-06에 없앴고, Render는 포트가 열리는지로만 확인한다.
    - 시작할 때마다 DB 마이그레이션(`prisma migrate deploy`)이 자동으로 돈다.
    - develop에 머지될 때마다 다시 배포된다. 단, Render GitHub 앱이 `WhatEaToday` 조직에 설치돼 있어야 한다(조직 Owner가 Render **Account Settings → Git Providers**에서 설치). 앱이 없으면 자동 배포가 안 되고 Render 화면의 **Manual Deploy → Deploy latest commit**으로 올린다.
@@ -76,9 +77,7 @@ Vercel을 연결하면 **PR마다 미리보기 주소**가 자동으로 생기�
 - `VITE_`로 시작하는 값은 빌드할 때 웹 코드에 들어가서 누구나 볼 수 있다. 비밀값은 넣지 않는다.
 - 미리보기(Preview)에서 가짜 데이터를 계속 쓰고 싶으면 Preview에는 넣지 않는다.
 
-**바꾸기 전에 필요한 것**
-- 웹이 `POST /users/guest`로 받은 ID를 `X-User-Id`로 보내야 한다(F6). 지금 웹은 `demo-user` 고정값을 보내서 서버가 401을 준다.
-- 서버의 추천(B7)·레시피 상세(B8)·장보기(B9) API가 있어야 그 화면이 404 없이 뜬다.
+**바꾸기 전에 필요한 것** (2026-12-13 기준 모두 끝남: 웹은 게스트 ID·토큰을 보내고, 추천·레시피 상세·장보기 API가 있다)
 
 ### 내 컴퓨터에서 실제 서버로 미리 써 보기 (누구나)
 
@@ -111,5 +110,3 @@ Vercel을 바꾸지 않고, 내 컴퓨터의 웹만 실제 서버(공용 Neon DB
 
 ## 나중에 할 일
 - 서버 CORS를 Vercel 주소만 허용하게 좁히기 (지금은 모두 허용)
-- B10(로그인) 머지 전에 Render 환경변수에 `JWT_SECRET`(32자 이상 무작위)을 넣는다. 없으면 서버가 시작하지 않는다
-- 실제 서버 연결(F6) 때 Vercel 환경변수에 `VITE_USE_MOCK=false`, `VITE_API_URL`(Render 주소) 넣고 Redeploy (위 4단계). 그 전까지 배포 사이트는 가짜 데이터로 보이는 게 맞다

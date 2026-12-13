@@ -281,9 +281,12 @@ export class AuthController {
 
   @Get('me')
   async me(@UserId() userId: string): Promise<AuthUser> {
-    return this.prisma.user.findUniqueOrThrow({
+    // 가드를 지난 뒤 사용자가 없어졌으면(지운 계정) 500이 아니라 다시 로그인하라고 알린다
+    const user = await this.prisma.user.findUnique({
       where: { id: userId },
       select: PUBLIC_USER,
     });
+    if (!user) throw new UnauthorizedException('다시 로그인해 주세요');
+    return user;
   }
 }
