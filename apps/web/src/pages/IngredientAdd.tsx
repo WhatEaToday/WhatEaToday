@@ -7,6 +7,7 @@ import { IngredientPhoto, Loading } from '../components/ui';
 import { isBasicIngredient } from '../lib/basicIngredients';
 import { todayString } from '../lib/expiry';
 import { addDays, josa, shelfLabel } from '../lib/fridge';
+import { INGREDIENT_KINDS } from '../lib/ingredientKinds';
 import styles from './Ingredient.module.css';
 
 const FREQUENT = ['계란', '두부', '양파', '김치', '밥'];
@@ -83,6 +84,9 @@ export default function IngredientAddPage() {
   const results = query ? (masters.data ?? []) : [];
   // 표준 이름이나 별칭과 똑같이 적었으면 '그대로 쓰기'는 필요 없다
   const exact = results.some((m) => m.name === query || m.aliases.includes(query));
+  // "버섯"처럼 종류가 여럿인 이름이면 엔터·'그대로 쓰기' 대신 종류를 고르게 한다 (#114). 종류를 못 불러오면 그대로 넣을 수 있다
+  const kinds = INGREDIENT_KINDS.get(query);
+  const pickKind = kinds !== undefined && (masters.isPending || results.some((m) => kinds.includes(m.name)));
 
   return (
     <Page title="재료 추가" back small>
@@ -98,7 +102,7 @@ export default function IngredientAddPage() {
           value={q}
           onChange={(e) => setQ(e.target.value)}
           onKeyDown={(e) => {
-            if (e.key === 'Enter' && query) setName(results[0]?.name ?? query);
+            if (e.key === 'Enter' && query && !pickKind) setName(results[0]?.name ?? query);
           }}
         />
         {q ? (
@@ -141,6 +145,8 @@ export default function IngredientAddPage() {
         </div>
       ) : null}
 
+      {pickKind && results.length > 0 ? <p className={styles.sectionLabel}>{query}{josa(query, '은', '는')} 종류를 골라 주세요</p> : null}
+
       {results.length > 0 ? (
         <ul className={styles.results}>
           {results.map((m) => {
@@ -167,7 +173,7 @@ export default function IngredientAddPage() {
               </li>
             );
           })}
-          {!exact ? (
+          {!exact && !pickKind ? (
             <li>
               <button type="button" className={styles.result} onClick={() => setName(query)}>
                 <span className={`${styles.avatar} ${styles.plus}`} aria-hidden>

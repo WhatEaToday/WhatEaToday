@@ -14,6 +14,13 @@ test('보관 일수는 이름이나 별칭이 똑같을 때만', () => {
   assert.equal(shelfDaysOf('계란'), null);
 });
 
+test('종류를 안 적은 이름은 그 종류 중 가장 짧은 보관 일수', () => {
+  const of = (name: string, shelfDays: number) => ({ id: name, name, aliases: [], category: null, shelfDays }) as IngredientMaster;
+  assert.equal(shelfDaysOf('치즈', [of('슬라이스치즈', 30), of('모짜렐라치즈', 14)]), 14);
+  // '멸치'로 검색하면 멸치육수(3일)도 오지만 멸치의 종류가 아니다
+  assert.equal(shelfDaysOf('멸치', [of('멸치육수', 3), of('잔멸치', 60)]), 60);
+});
+
 test('기본값: 1개 · 냉장 · 오늘 + 보관 일수, 모르면 기한 없음', () => {
   assert.deepEqual(boughtInput('계란', 21, '2026-12-13'), { name: '계란', quantity: 1, unit: '개', storage: 'FRIDGE', expiryDate: '2027-01-03' });
   assert.equal(boughtInput('대게', null, '2026-12-13').expiryDate, null);
