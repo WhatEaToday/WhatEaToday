@@ -237,10 +237,97 @@ const HOME: { id: string; title: string; parts: string; steps: string[] }[] = [
 ];
 
 /**
- * 요리 사진: Wikimedia Commons에서 CC0·퍼블릭 도메인(출처 표시 의무 없음)만 골라 눈으로 요리가 맞는지 확인했다 (2026-12-12).
- * credit = 라이선스, 찍은 사람, 원본 페이지. CC BY·CC BY-SA 사진만 있는 요리는 화면에 출처를 보여 줄 곳이 없어 비워 둔다
+ * 요리 사진: Wikimedia Commons·Openverse(Flickr·WordPress 사진)에서 CC0·퍼블릭 도메인(출처 표시 의무 없음)만 골라 눈으로 요리가 맞는지 확인했다 (2026-12-12·13).
+ * CC0·퍼블릭 도메인이 없는 요리는 CC BY·CC BY-SA 사진을 쓰고, 출처(show)를 레시피 상세 응답 imageCredit으로 보낸다 (2026-12-13)
  */
-const PHOTOS: Record<string, { url: string; credit: string }> = {
+const PHOTOS: Record<
+  string,
+  {
+    url: string;
+    /** 라이선스, 찍은 사람, 원본 페이지 (기록용) */
+    credit: string;
+    /** CC BY·CC BY-SA: 화면에 꼭 보여 줄 출처 (레시피 상세 imageCredit). CC0·퍼블릭 도메인은 없다 */
+    show?: { text: string; url: string };
+  }
+> = {
+  두부조림: {
+    url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7b/Korean_cuisine-Dubu_jorim-01.jpg/960px-Korean_cuisine-Dubu_jorim-01.jpg',
+    credit:
+      'CC BY-SA 2.0, angela n. at Flickr, https://commons.wikimedia.org/wiki/File:Korean_cuisine-Dubu_jorim-01.jpg',
+    show: {
+      text: '사진: angela n. at Flickr / CC BY-SA 2.0 (Wikimedia Commons)',
+      url: 'https://commons.wikimedia.org/wiki/File:Korean_cuisine-Dubu_jorim-01.jpg',
+    },
+  },
+  계란말이: {
+    url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/Gyeran-mari.jpg/960px-Gyeran-mari.jpg',
+    credit:
+      'CC BY 2.0, Hyeon-Jeong Suk, https://commons.wikimedia.org/wiki/File:Gyeran-mari.jpg',
+    show: {
+      text: '사진: Hyeon-Jeong Suk / CC BY 2.0 (Wikimedia Commons)',
+      url: 'https://commons.wikimedia.org/wiki/File:Gyeran-mari.jpg',
+    },
+  },
+  멸치볶음: {
+    url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/55/Myeolchi-bokkeum_2.jpg/960px-Myeolchi-bokkeum_2.jpg',
+    credit:
+      'CC BY 2.0, Eugene Kim, https://commons.wikimedia.org/wiki/File:Myeolchi-bokkeum_2.jpg',
+    show: {
+      text: '사진: Eugene Kim / CC BY 2.0 (Wikimedia Commons)',
+      url: 'https://commons.wikimedia.org/wiki/File:Myeolchi-bokkeum_2.jpg',
+    },
+  },
+  무생채: {
+    url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/02/Musaengchae_Namul1.jpg/960px-Musaengchae_Namul1.jpg',
+    credit:
+      'CC BY-SA 4.0, Valenzuela400, https://commons.wikimedia.org/wiki/File:Musaengchae_Namul1.jpg',
+    show: {
+      text: '사진: Valenzuela400 / CC BY-SA 4.0 (Wikimedia Commons)',
+      url: 'https://commons.wikimedia.org/wiki/File:Musaengchae_Namul1.jpg',
+    },
+  },
+  감자조림: {
+    url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/62/Gamja_jorim_%EA%B0%90%EC%9E%90%EC%A1%B0%EB%A6%BC1.jpg/960px-Gamja_jorim_%EA%B0%90%EC%9E%90%EC%A1%B0%EB%A6%BC1.jpg',
+    credit:
+      'CC BY-SA 4.0, Valenzuela400, https://commons.wikimedia.org/wiki/File:Gamja_jorim_감자조림1.jpg',
+    show: {
+      text: '사진: Valenzuela400 / CC BY-SA 4.0 (Wikimedia Commons)',
+      url: 'https://commons.wikimedia.org/wiki/File:Gamja_jorim_감자조림1.jpg',
+    },
+  },
+  감자볶음: {
+    url: 'https://live.staticflickr.com/2919/14454403392_e1b1230c89_b.jpg',
+    credit:
+      'CC BY 2.0, Gary Soup, https://www.flickr.com/photos/87117631@N00/14454403392',
+    show: {
+      text: '사진: Gary Soup / CC BY 2.0 (Flickr)',
+      url: 'https://www.flickr.com/photos/87117631@N00/14454403392',
+    },
+  },
+  부추전: {
+    url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e7/Buchujeon%28garlic_chive_pancake%29.jpg/960px-Buchujeon%28garlic_chive_pancake%29.jpg',
+    credit:
+      'CC0, akdrhWkd, https://commons.wikimedia.org/wiki/File:Buchujeon(garlic_chive_pancake).jpg',
+  },
+  계란볶음밥: {
+    url: 'https://live.staticflickr.com/1500/26173662780_50b708cd48_b.jpg',
+    credit:
+      'Public domain, Graham Steel, https://www.flickr.com/photos/7914713@N05/26173662780',
+  },
+  계란국: {
+    url: 'https://pd.w.org/2025/08/94368ae740d33eb05.58375494-2048x1536.jpg',
+    credit:
+      'CC0, Faisal Ahammad, https://wordpress.org/photos/photo/94368ae740/',
+  },
+  // 처음엔 깍둑 튀긴 두부(CC0)였는데 레시피(1cm로 썰어 부침)와 달라 바꿈 (#99 리뷰)
+  두부부침: {
+    url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9a/Korean_cuisine-Dubu_buchim-01.jpg/960px-Korean_cuisine-Dubu_buchim-01.jpg',
+    credit: 'CC BY 2.0, 정희 강, https://commons.wikimedia.org/wiki/File:Korean_cuisine-Dubu_buchim-01.jpg',
+    show: {
+      text: '사진: 정희 강 / CC BY 2.0 (Wikimedia Commons)',
+      url: 'https://commons.wikimedia.org/wiki/File:Korean_cuisine-Dubu_buchim-01.jpg',
+    },
+  },
   김치볶음밥: {
     url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6a/Kimchi_fried_rice.jpg/960px-Kimchi_fried_rice.jpg',
     credit:
@@ -289,6 +376,16 @@ const PHOTOS: Record<string, { url: string; credit: string }> = {
 };
 
 /** 직접 쓴 레시피를 저장할 모양으로. 못 읽은 재료 조각이 있으면 멈춘다 (오타를 시드 전에 잡는다) */
+const TITLE_BY_ID = new Map(HOME.map((r) => [r.id, r.title]));
+
+/** 화면에 보여 줄 사진 출처 (CC BY·CC BY-SA 사진). 출처 표시 의무가 없거나 집밥이 아니면 null */
+export function imageCreditFor(
+  sourceId: string,
+): { text: string; url: string } | null {
+  const title = TITLE_BY_ID.get(sourceId);
+  return (title && PHOTOS[title]?.show) || null;
+}
+
 export function homeRecipes(aliases: AliasMap): RecipeSnapshot[] {
   return HOME.map(({ id, title, parts, steps }) => {
     const r = buildRecipe(

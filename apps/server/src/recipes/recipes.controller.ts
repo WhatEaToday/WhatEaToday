@@ -3,6 +3,7 @@ import type { Recipe } from '@whateatoday/shared';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { ParseIdPipe } from '../common/parse-id.pipe.js';
 import { UserId } from '../users/current-user.guard.js';
+import { imageCreditFor } from './home-recipes.js';
 import { toRecipeDetail } from './recipe-detail.js';
 import { toParts } from './recipe-parts.js';
 
@@ -21,6 +22,7 @@ export class RecipesController {
         where: { id },
         select: {
           id: true,
+          sourceId: true,
           title: true,
           imageUrl: true,
           steps: true,
@@ -34,9 +36,13 @@ export class RecipesController {
       }),
     ]);
     if (!row) throw new NotFoundException('레시피를 찾을 수 없습니다');
-    return toRecipeDetail(
-      { ...row, ingredients: toParts(row.ingredients) },
-      fridge,
-    );
+    const { sourceId, ...recipe } = row;
+    return {
+      ...toRecipeDetail(
+        { ...recipe, ingredients: toParts(recipe.ingredients) },
+        fridge,
+      ),
+      imageCredit: imageCreditFor(sourceId),
+    };
   }
 }
