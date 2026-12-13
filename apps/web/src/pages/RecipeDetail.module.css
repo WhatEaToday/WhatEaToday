@@ -88,7 +88,7 @@
 /* 사진 출처: 화면 맨 끝에 연하게. 누르면 원본 페이지 (#102) */
 .credit {
   display: block;
-  margin-top: var(--space-md);
+  margin-top: 172px; /* 위 여백 8을 더해 조리 순서와 사이 180 (피그마) */
   padding: var(--space-sm) 0;
   font-size: var(--font-caption);
   line-height: 18px;
