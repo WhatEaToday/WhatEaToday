@@ -87,11 +87,28 @@ export const MASTER_SEED: MasterSeed[] = [
   { name: '피망', category: '채소', shelfDays: 10, aliases: [] },
   { name: '토마토', category: '채소', shelfDays: 7, aliases: ['방울토마토'] },
   { name: '브로콜리', category: '채소', shelfDays: 7, aliases: [] },
+  // 버섯은 종류마다 다른 재료다 (2026-12-13): 팽이버섯만 있는데 표고버섯 레시피가 "있음"이 되면 안 된다.
+  // '버섯'은 종류를 안 적고 넣는 사람을 위해 남긴다 (웹 재료 사진도 이 이름)
+  { name: '버섯', category: '채소', shelfDays: 7, aliases: [] },
   {
-    name: '버섯',
+    name: '표고버섯',
     category: '채소',
     shelfDays: 7,
-    aliases: ['느타리버섯', '새송이버섯', '팽이버섯', '양송이버섯', '표고버섯'],
+    aliases: ['생 표고버섯', '생표고버섯'],
+  },
+  { name: '새송이버섯', category: '채소', shelfDays: 7, aliases: ['새송이'] },
+  {
+    name: '느타리버섯',
+    category: '채소',
+    shelfDays: 5,
+    aliases: ['애느타리버섯', '느타리'],
+  },
+  { name: '팽이버섯', category: '채소', shelfDays: 5, aliases: ['팽이'] },
+  {
+    name: '양송이버섯',
+    category: '채소',
+    shelfDays: 5,
+    aliases: ['양송이 버섯', '양송이'],
   },
   // 육류·해산물
   {
