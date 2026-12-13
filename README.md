@@ -125,7 +125,7 @@ sequenceDiagram
 | :---: | :---: | :---: |
 | <img src="docs/images/recipe.jpg" width="240" alt="레시피 상세: 재료와 조리 순서"> | <img src="docs/images/cooked.jpg" width="240" alt="다 쓴 재료를 골라 냉장고에서 빼는 창"> | <img src="docs/images/shopping.jpg" width="240" alt="장보기: 부족한 재료 목록"> |
 
-> 개발용 예시 데이터로 찍은 화면입니다 (2026-12-12). 음식 사진 출처: 식품안전나라 조리식품 레시피 DB
+> 개발용 예시 데이터로 찍은 화면입니다 (2026-12-12). 음식 사진 출처: 식품안전나라 조리식품 레시피 DB, 재료 사진: Wikimedia Commons(CC0)
 
 | 화면 | 하는 일 | 언제 쓰나 |
 | --- | --- | --- |
