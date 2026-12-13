@@ -95,6 +95,8 @@ model ShoppingItem {
   user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   name         String
   checked      Boolean  @default(false)
+  /// 살 개수 1~99 (#109). 담을 때·다시 담을 때 1. 레시피 양(1/2개, 1큰술)은 개수로 못 바꾸는 게 많아 그대로 쓰지 않는다
+  quantity     Int      @default(1)
   /// 레시피가 지워져도 장보기 줄은 남기고 연결만 끊는다
   fromRecipeId Int?
   fromRecipe   Recipe?  @relation(fields: [fromRecipeId], references: [id], onDelete: SetNull)

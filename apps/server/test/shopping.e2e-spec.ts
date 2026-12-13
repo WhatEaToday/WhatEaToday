@@ -234,4 +234,68 @@ describe('장보기 API (e2e, B9)', () => {
       expect.objectContaining({ name: '애호박', fromRecipeId: null }),
     ]);
   });
+
+  describe('살 개수 quantity (#109)', () => {
+    const patch = (as: Record<string, string>, id: string, body: object) =>
+      request(server()).patch(`/shopping-items/${id}`).set(as).send(body);
+
+    it('담으면 1개, 개수만 보내 바꾸면 다시 열어도 그대로, 체크만 보내도 개수는 그대로', async () => {
+      const as = await newGuest();
+      const { body } = await add(as, '우유').expect(201);
+      expect(body.quantity).toBe(1);
+      await patch(as, body.id, { quantity: 4 }).expect(200);
+      await patch(as, body.id, { checked: true }).expect(200);
+      const list = await request(server()).get('/shopping-items').set(as);
+      expect(list.body).toEqual([
+        expect.objectContaining({ name: '우유', quantity: 4, checked: true }),
+      ]);
+      // 둘 다 보내도 된다
+      const both = await patch(as, body.id, {
+        checked: false,
+        quantity: 2,
+      }).expect(200);
+      expect(both.body).toMatchObject({ checked: false, quantity: 2 });
+    });
+
+    it('개수는 1~99 정수만, 아무것도 안 보내면 400, 남의 항목은 404', async () => {
+      const as = await newGuest();
+      const { body } = await add(as, '양파').expect(201);
+      for (const quantity of [0, 100, 1.5, '3', null])
+        await patch(as, body.id, { quantity }).expect(400);
+      await patch(as, body.id, {}).expect(400);
+      await patch(await newGuest(), body.id, { quantity: 3 }).expect(404);
+    });
+
+    it('안 산 줄을 다시 담으면 고른 개수를 두고, 산 것으로 체크된 줄을 다시 담으면 살 것 + 1개로', async () => {
+      const as = await newGuest();
+      const { body } = await add(as, '두부').expect(201);
+      await patch(as, body.id, { quantity: 3 }).expect(200);
+      expect((await add(as, '두부').expect(201)).body.quantity).toBe(3);
+      await patch(as, body.id, { checked: true }).expect(200);
+      expect((await add(as, '두부').expect(201)).body).toMatchObject({
+        checked: false,
+        quantity: 1,
+      });
+    });
+
+    it('레시피에서 다시 담아 체크가 풀린 재료도 1개로', async () => {
+      const as = await newGuest();
+      const first = await request(server())
+        .post(`/shopping-items/from-recipe/${recipeId}`)
+        .set(as)
+        .expect(201);
+      const leek = (first.body as (Item & { quantity: number })[]).find(
+        (i) => i.name === '대파',
+      )!;
+      expect(leek.quantity).toBe(1);
+      await patch(as, leek.id, { quantity: 5, checked: true }).expect(200);
+      const again = await request(server())
+        .post(`/shopping-items/from-recipe/${recipeId}`)
+        .set(as)
+        .expect(201);
+      expect(again.body).toEqual([
+        expect.objectContaining({ id: leek.id, checked: false, quantity: 1 }),
+      ]);
+    });
+  });
 });
