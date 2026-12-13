@@ -47,12 +47,6 @@ export default function RecipeDetailPage() {
           {title[0]}
         </div>
       )}
-      {/* CC BY 사진은 찍은 사람과 라이선스를 보여 주는 게 조건이다. 나머지 사진은 서버가 null을 준다 (#102) */}
-      {imageCredit ? (
-        <a className={styles.credit} href={imageCredit.url} target="_blank" rel="noreferrer">
-          {imageCredit.text}
-        </a>
-      ) : null}
 
       <h2 className={styles.head}>재료</h2>
       <ul className={styles.list}>
@@ -102,6 +96,13 @@ export default function RecipeDetailPage() {
           </li>
         ))}
       </ol>
+
+      {/* CC BY 사진은 찍은 사람과 라이선스를 보여 주는 게 조건이다. 나머지 사진은 서버가 null을 준다 (#102) */}
+      {imageCredit ? (
+        <a className={styles.credit} href={imageCredit.url} target="_blank" rel="noreferrer">
+          {imageCredit.text}
+        </a>
+      ) : null}
 
       {/* 아래 고정 버튼 (피그마 348:763) */}
       <div className={styles.bottom}>

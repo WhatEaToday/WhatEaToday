@@ -13,17 +13,6 @@
   font-weight: 700;
   color: var(--color-text-muted);
 }
-/* 사진 출처: 누르면 원본 페이지 (#102) */
-.credit {
-  display: block;
-  padding: var(--space-sm) 0;
-  margin-bottom: calc(-1 * var(--space-sm)); /* 누르는 자리는 넓게, 재료 제목과 사이는 그대로 */
-  font-size: var(--font-small);
-  line-height: 18px;
-  color: var(--color-text-muted);
-  text-decoration: underline;
-  overflow-wrap: anywhere;
-}
 /* 피그마 섹션 제목 (Heading 18) */
 .head {
   font-size: var(--font-section);
@@ -95,6 +84,17 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+}
+/* 사진 출처: 화면 맨 끝에 연하게. 누르면 원본 페이지 (#102) */
+.credit {
+  display: block;
+  margin-top: var(--space-md);
+  padding: var(--space-sm) 0;
+  font-size: var(--font-caption);
+  line-height: 18px;
+  color: var(--color-border-strong);
+  text-align: center;
+  overflow-wrap: anywhere;
 }
 /* 아래 고정 버튼 (139:383): 윗줄 + 홈 바 여백 */
 .bottom {
