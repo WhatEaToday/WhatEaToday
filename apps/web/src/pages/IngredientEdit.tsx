@@ -5,6 +5,7 @@ import { Page } from '../components/layout/Page';
 import { ErrorState, IngredientPhoto, Loading } from '../components/ui';
 import { daysUntil } from '../lib/expiry';
 import { josa } from '../lib/fridge';
+import { namesOf } from '../lib/ingredientKinds';
 import styles from './Ingredient.module.css';
 
 /** 재료 수정 (A5). 지우기는 내 냉장고 휴지통에서 (피그마 재료 수정엔 삭제 버튼이 없다) */
@@ -18,8 +19,9 @@ export default function IngredientEditPage() {
   const recs = useRecommendations();
   // 이미 지난 재료에는 "상하기 전에"가 맞지 않아서 숨긴다 (#57 리뷰)
   const expired = item?.expiryDate ? daysUntil(item.expiryDate) < 0 : false;
+  // 레시피가 "치즈"라고만 적었으면 추천의 have도 "치즈"라, 슬라이스치즈에서는 두 이름으로 찾는다
   const related = item && !expired
-    ? [...(recs.data?.readyNow ?? []), ...(recs.data?.almost ?? [])].find((r) => r.have.includes(item.name))
+    ? [...(recs.data?.readyNow ?? []), ...(recs.data?.almost ?? [])].find((r) => namesOf(item.name).some((n) => r.have.includes(n)))
     : undefined;
 
   if (isPending) return <Loading />;

@@ -120,6 +120,11 @@ const masters: IngredientMaster[] = [
   { id: 'm6', name: '양파', category: '채소', shelfDays: 30, aliases: [] },
   { id: 'm7', name: '밥', category: '곡류', shelfDays: 2, aliases: ['쌀밥', '공기밥'] },
   { id: 'm8', name: '감자', category: '채소', shelfDays: 30, aliases: [] },
+  // 종류가 여럿인 재료: 서버처럼 "버섯"·"치즈" 자체는 없고 종류만 준다 (#114)
+  { id: 'm9', name: '팽이버섯', category: '채소', shelfDays: 5, aliases: ['팽이'] },
+  { id: 'm10', name: '표고버섯', category: '채소', shelfDays: 7, aliases: ['생 표고버섯', '생표고버섯'] },
+  { id: 'm11', name: '모짜렐라치즈', category: '알·유제품', shelfDays: 14, aliases: ['모짜렐라', '피자치즈'] },
+  { id: 'm12', name: '슬라이스치즈', category: '알·유제품', shelfDays: 30, aliases: [] },
 ];
 
 // 로그인 화면용 가짜 계정. 재료·장보기는 사람별로 나누지 않는다
