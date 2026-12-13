@@ -43,6 +43,8 @@ Vercel을 연결하면 **PR마다 미리보기 주소**가 자동으로 생기�
    - `DATABASE_URL`: 주소에 `-pooler`가 있는 풀링 주소. 서버가 평소 쿼리에 쓴다.
    - `DATABASE_URL_UNPOOLED`: `-pooler` 없는 직결 주소. 마이그레이션이 쓴다(`apps/server/prisma.config.ts`). 풀링 주소로 마이그레이션하면 잠금이 안 걸리거나 `prepared statement already exists` 같은 오류가 날 수 있다.
 5. 마스터 재료·레시피 넣기(백엔드, 처음 한 번과 시드가 바뀔 때): `apps/server`에서 `DATABASE_URL=<직결 주소> npx tsx prisma/seed.ts` (PowerShell: `$env:DATABASE_URL="<직결 주소>"; npx tsx prisma/seed.ts`). 레시피는 저장소의 `prisma/recipes.json`에서 읽어서 식품안전나라 키가 필요 없다.
+   - ⚠️ 시드는 레시피를 `recipes.json` + 집밥(`src/recipes/home-recipes.ts`)과 **똑같이 맞춘다: 목록에 없는 레시피는 지운다**(그 레시피에서 담은 장보기 줄은 연결만 끊김). 배포 DB에 돌리기 전에 지워질 레시피가 있는지 확인한다: 배포 DB의 `Recipe.sourceId` 중 파일·집밥에 없는 것이 지워진다 (2026-12-12 #93에서 중복 2개를 이렇게 지움). 레시피 데이터가 바뀌는 PR은 머지 뒤 시드를 한 번 돌려야 배포에 반영된다
+   - 재료 이름을 바꾼 뒤 이미 저장된 이름을 맞추려면 `npm run recipes:renormalize -w server`(미리보기) → 바뀔 목록을 보고 `-- --apply`
 
 ---
 
