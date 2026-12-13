@@ -38,6 +38,9 @@ const serverApi = {
     request<ShoppingItem>('/shopping-items', send('POST', input)),
   setShoppingItemChecked: (id: string, checked: boolean) =>
     request<ShoppingItem>(`/shopping-items/${id}`, send('PATCH', { checked })),
+  /** 서버가 아직 받지 않는다 (#109). 응답에 quantity가 있을 때만 화면에서 부른다 */
+  setShoppingItemQuantity: (id: string, quantity: number) =>
+    request<ShoppingItem>(`/shopping-items/${id}`, send('PATCH', { quantity })),
   deleteShoppingItem: (id: string) => request<void>(`/shopping-items/${id}`, send('DELETE')),
   addMissingToShopping: (recipeId: string) =>
     request<ShoppingItem[]>(`/shopping-items/from-recipe/${recipeId}`, send('POST')),

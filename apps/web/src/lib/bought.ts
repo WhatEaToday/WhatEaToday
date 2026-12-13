@@ -7,8 +7,8 @@ import { addDays } from './fridge.ts';
 export const shelfDaysOf = (name: string, masters: IngredientMaster[] = []): number | null =>
   masters.find((m) => m.name === name || m.aliases.includes(name))?.shelfDays ?? null;
 
-/** 재료 추가 화면과 같은 기본값: 1개 · 냉장 · 오늘 + 보통 보관 일수. 소금 같은 기본재료는 기본재료 화면에서 넣은 것과 같게 */
-export function boughtInput(name: string, shelfDays: number | null, today: string): IngredientInput {
+/** 재료 추가 화면과 같은 기본값: 장보기에서 고른 개수(없으면 1개) · 냉장 · 오늘 + 보통 보관 일수. 소금 같은 기본재료는 기본재료 화면에서 넣은 것과 같게 */
+export function boughtInput(name: string, shelfDays: number | null, today: string, quantity = 1): IngredientInput {
   if (isBasicIngredient(name)) return basicInput(name);
-  return { name, quantity: 1, unit: '개', storage: 'FRIDGE', expiryDate: shelfDays ? addDays(today, shelfDays) : null };
+  return { name, quantity, unit: '개', storage: 'FRIDGE', expiryDate: shelfDays ? addDays(today, shelfDays) : null };
 }

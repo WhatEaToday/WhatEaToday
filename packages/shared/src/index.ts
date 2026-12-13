@@ -97,6 +97,8 @@ export interface ShoppingItem {
   checked: boolean;
   /** 어느 레시피 때문에 담았는지. 직접 담았으면 null */
   fromRecipeId: string | null;
+  /** 살 개수 (1~99 정수). 서버가 아직 주지 않는다(#109). 없으면 웹은 개수 버튼을 숨긴다 */
+  quantity?: number;
 }
 
 /** 장보기 직접 추가 요청 (`POST /shopping-items`) */

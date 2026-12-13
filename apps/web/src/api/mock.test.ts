@@ -71,8 +71,9 @@ test('산 것으로 체크한 재료를 다시 담으면 새로 만들지 않고
   const [pork] = await mockApi.addMissingToShopping('r3'); // 김치찌개: 돼지고기만 없다
   assert.deepEqual(await mockApi.addMissingToShopping('r3'), []); // 이미 담겨 있음
 
+  assert.equal((await mockApi.setShoppingItemQuantity(pork.id, 3)).quantity, 3);
   await mockApi.setShoppingItemChecked(pork.id, true);
-  assert.deepEqual(await mockApi.addMissingToShopping('r3'), [pork]); // 레시피에서 다시
+  assert.deepEqual(await mockApi.addMissingToShopping('r3'), [pork]); // 레시피에서 다시 (개수도 1로)
 
   await mockApi.setShoppingItemChecked(pork.id, true);
   assert.deepEqual(await mockApi.addShoppingItem({ name: '돼지고기' }), pork); // 직접 다시

@@ -17,6 +17,7 @@ test('보관 일수는 이름이나 별칭이 똑같을 때만', () => {
 test('기본값: 1개 · 냉장 · 오늘 + 보관 일수, 모르면 기한 없음', () => {
   assert.deepEqual(boughtInput('계란', 21, '2026-12-13'), { name: '계란', quantity: 1, unit: '개', storage: 'FRIDGE', expiryDate: '2027-01-03' });
   assert.equal(boughtInput('대게', null, '2026-12-13').expiryDate, null);
+  assert.equal(boughtInput('우유', 7, '2026-12-13', 3).quantity, 3); // 장보기에서 3개로 고름
 });
 
 test('소금 같은 기본재료는 냉장고 목록이 아니라 기본재료로 들어간다', () => {
