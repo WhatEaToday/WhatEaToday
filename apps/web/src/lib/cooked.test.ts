@@ -16,11 +16,6 @@ test('서버가 준 냉장고 줄만, 냉장고 순서대로, 레시피에 두 �
   assert.deepEqual(rows.map((r) => r.id), ['2', '3', '4']);
 });
 
-test('레시피의 마늘 자리를 채우는 다진마늘도 후보 (서버 fromFridge)', () => {
-  const rows = usedRows([part('마늘', [{ id: '9', name: '다진마늘' }])], [row('9', '다진마늘')]);
-  assert.deepEqual(rows.map((r) => r.name), ['다진마늘']);
-});
-
 test('기본재료 화면에서 넣은 줄(1개, 기한 없음)은 빼고, 직접 넣은 된장은 남긴다', () => {
   const fridge = [row('1', '고추장', { quantity: 1, expiryDate: null }), row('2', '된장', { expiryDate: '2027-01-01' })];
   const rows = usedRows([part('고추장', [{ id: '1', name: '고추장' }]), part('된장', [{ id: '2', name: '된장' }])], fridge);

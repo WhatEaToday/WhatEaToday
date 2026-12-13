@@ -1,7 +1,7 @@
 import type { BasicIngredient, Ingredient } from '@whateatoday/shared';
 
-// 서버가 아는 기본 재료 11가지. packages/shared의 BasicIngredient가 기준이라, 거기서 바뀌면 satisfies가 여기를 빨간 줄로 알려 준다
-export const SERVER_BASIC = {
+// 공용 타입에 있는 기본 재료 11가지. packages/shared의 BasicIngredient가 기준이라, 거기서 바뀌면 satisfies가 여기를 빨간 줄로 알려 준다
+const SERVER_BASIC = {
   물: true,
   소금: true,
   후추: true,
@@ -18,7 +18,8 @@ export const SERVER_BASIC = {
 /**
  * 내 냉장고 > 기본재료 화면에서 고를 수 있는 양념 (12-11 정현 결정: 사용자가 직접 등록).
  * 물은 늘 있다고 보고 목록에 두지 않는다.
- * ponytail: 고추장부터 뒤는 웹에만 있다 (서버는 사전 분류 '양념'으로 부재료로 본다, #83). 서버 추천(BASIC_INGREDIENTS)도 같이 늘리면 shared 타입으로 합친다
+ * 서버 추천(BASIC_INGREDIENTS)도 같은 목록이다 (#105). 서버 테스트(recommend.spec.ts)가 이 파일을 읽어 비교하니, 바꾸면 서버도 같이 고친다.
+ * ponytail: 고추장부터 뒤는 공용 타입에 없다. 서버와 같이 고칠 때 타입으로 합친다
  */
 export const BASIC_CHOICES: readonly string[] = [
   ...Object.keys(SERVER_BASIC).filter((n) => n !== '물'),
