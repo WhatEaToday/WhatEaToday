@@ -19,6 +19,17 @@ describe('레시피 상세 API (e2e, B8)', () => {
     app = moduleRef.createNestApplication();
     await app.init();
     prisma = app.get(PrismaService);
+    // "다진 마늘"이 다진마늘로 저장되는지 보는 테스트용. CI DB에는 재료 사전 시드가 없어서 직접 넣는다 (시드와 같은 값)
+    await prisma.ingredientMaster.upsert({
+      where: { name: '다진마늘' },
+      update: {},
+      create: {
+        name: '다진마늘',
+        category: '양념',
+        shelfDays: 14,
+        aliases: ['다진 마늘', '마늘다진것', '간마늘'],
+      },
+    });
     // 실제 수집과 같은 저장 함수로 넣어 position(원문 순서)까지 확인한다
     await saveRecipes(prisma, [
       {
