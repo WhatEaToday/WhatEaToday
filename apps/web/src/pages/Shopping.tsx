@@ -1,6 +1,6 @@
 import { useQueries } from '@tanstack/react-query';
 import { useState, type FormEvent } from 'react';
-import { Link } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { api } from '../api/client';
 import { useAddShoppingItem, useDeleteShoppingItem, useSetShoppingItemChecked, useShoppingItems } from '../api/hooks';
 import { Page } from '../components/layout/Page';
@@ -8,12 +8,13 @@ import { ScreenEmpty, ScreenError, ScreenLoading } from '../components/state/Scr
 import { Button, Checkbox, IconButton, TextField, Toast } from '../components/ui';
 import styles from './Shopping.module.css';
 
-// 장보기 (F5): 직접 추가, 산 것 체크(줄 긋기), 삭제, 어느 레시피에서 담았는지 표시
+// 장보기 (F5): 직접 추가, 산 것 체크(줄 긋기), 삭제, 어느 레시피에서 담았는지 표시, 산 것을 냉장고로 (구매 완료)
 export default function ShoppingPage() {
   const items = useShoppingItems();
   const add = useAddShoppingItem();
   const setChecked = useSetShoppingItemChecked();
   const remove = useDeleteShoppingItem();
+  const navigate = useNavigate();
   const [name, setName] = useState('');
   const [shareNote, setShareNote] = useState<string | null>(null);
 
@@ -57,6 +58,7 @@ export default function ShoppingPage() {
 
   // 공유: 아직 안 산 것만 글로 보낸다. 휴대폰은 기본 공유 창(카톡·메시지·메모), PC는 복사 (피그마 장보기 · 공유)
   const toBuy = sorted.filter((i) => !i.checked);
+  const boughtCount = sorted.length - toBuy.length;
   const share = async () => {
     const line = (i: (typeof toBuy)[number]) => {
       const from = i.fromRecipeId ? recipeTitle.get(i.fromRecipeId) : undefined;
@@ -117,7 +119,7 @@ export default function ShoppingPage() {
           description={'레시피에서 부족한 재료를 담거나\n위에서 직접 추가해 보세요'}
         />
       ) : (
-        <ul className={styles.list}>
+        <ul className={boughtCount > 0 ? `${styles.list} ${styles.withBottom}` : styles.list}>
           {sorted.map((item) => (
             <li key={item.id} className={styles.row}>
               <label className={styles.check}>
@@ -153,6 +155,13 @@ export default function ShoppingPage() {
           ))}
         </ul>
       )}
+
+      {/* 산 것이 있을 때만: 수량·보관 위치·유통기한을 확인하고 냉장고로 옮긴다 */}
+      {boughtCount > 0 ? (
+        <div className={styles.bottom}>
+          <Button title={`구매 완료 (${boughtCount})`} block onClick={() => navigate('/shopping/store')} />
+        </div>
+      ) : null}
 
       {shareNote ? <Toast message={shareNote} onClose={() => setShareNote(null)} /> : null}
     </Page>
