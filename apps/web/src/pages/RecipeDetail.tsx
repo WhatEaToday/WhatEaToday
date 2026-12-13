@@ -31,7 +31,7 @@ export default function RecipeDetailPage() {
     );
   }
 
-  const { title, imageUrl, ingredients, steps } = recipe.data;
+  const { title, imageUrl, imageCredit, ingredients, steps } = recipe.data;
   // 같은 재료가 두 줄일 수 있어서(국물용·고명용 대파) 이름으로 한 번만 센다
   const missing = [...new Set(ingredients.filter((i) => !i.have).map((i) => i.name))];
   // 장보기에 이미 다 있으면(산 것으로 체크한 건 빼고) 다시 담을 필요가 없다
@@ -96,6 +96,13 @@ export default function RecipeDetailPage() {
           </li>
         ))}
       </ol>
+
+      {/* CC BY 사진은 찍은 사람과 라이선스를 보여 주는 게 조건이다. 나머지 사진은 서버가 null을 준다 (#102) */}
+      {imageCredit ? (
+        <a className={styles.credit} href={imageCredit.url} target="_blank" rel="noreferrer">
+          {imageCredit.text}
+        </a>
+      ) : null}
 
       {/* 아래 고정 버튼 (피그마 348:763) */}
       <div className={styles.bottom}>
