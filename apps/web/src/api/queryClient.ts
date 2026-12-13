@@ -10,7 +10,10 @@ const QUANTITY_KEY = ['shopping-quantity'];
  */
 function refresh(client: QueryClient, done: Mutation<unknown, unknown, unknown, unknown>) {
   const waiting = client.isMutating({ mutationKey: QUANTITY_KEY, predicate: (m) => m !== done });
-  return waiting ? undefined : client.invalidateQueries();
+  if (waiting) return;
+  const refetched = client.invalidateQueries();
+  // 개수 저장은 목록을 기다리지 않고 끝낸다. 기다리면 "저장 중"으로 남아서, 그동안 끝난 체크가 목록 새로 부르기를 건너뛴다
+  return done.options.mutationKey === QUANTITY_KEY ? undefined : refetched;
 }
 
 export function createQueryClient() {
