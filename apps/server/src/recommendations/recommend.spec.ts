@@ -1,4 +1,6 @@
+import { readFileSync } from 'node:fs';
 import {
+  BASIC_INGREDIENTS,
   ownedNames,
   recommend,
   type FridgeItem,
@@ -305,5 +307,46 @@ describe('recommend', () => {
       ['minor3', 3],
       ['sauce', 1],
     ]);
+  });
+
+  it('서버 기본재료는 웹 기본재료 화면(BASIC_CHOICES) + 물과 같다 (2026-12-13 웹 기준 통일)', () => {
+    const web = readFileSync(
+      new URL('../../../web/src/lib/basicIngredients.ts', import.meta.url),
+      'utf8',
+    );
+    const block = web
+      .slice(web.indexOf('export const BASIC_CHOICES'))
+      .split('];')[0]
+      .replace(/\/\/.*$/gm, '');
+    // 따옴표로 적힌 이름 (filter 안의 '물'은 빼는 조건이라 제외) + SERVER_BASIC 11가지(물 포함)
+    const named = [...block.matchAll(/'([^']+)'/g)]
+      .map((m) => m[1])
+      .filter((n) => n !== '물');
+    const serverBasic = [
+      '물',
+      '소금',
+      '후추',
+      '설탕',
+      '식용유',
+      '간장',
+      '참기름',
+      '참깨',
+      '식초',
+      '고춧가루',
+      '된장',
+    ];
+    expect([...BASIC_INGREDIENTS].sort()).toEqual(
+      [...serverBasic, ...named].sort(),
+    );
+    expect(BASIC_INGREDIENTS.size).toBe(20);
+  });
+
+  it('웹에서 더한 기본재료(고추장 등)도 등록해 두면 세지 않고, 없으면 부족한 양념으로 센다', () => {
+    const res = run(
+      [item('두부'), item('고추장')],
+      [recipe('r', ['두부', '고추장', '굴소스'])],
+    );
+    expect(res.readyNow[0].have).toEqual(['두부']);
+    expect(res.readyNow[0].missing).toEqual(['굴소스']);
   });
 });
