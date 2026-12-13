@@ -1,4 +1,5 @@
 import { useQueries } from '@tanstack/react-query';
+import type { ShoppingItem } from '@whateatoday/shared';
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { api } from '../api/client';
@@ -6,9 +7,10 @@ import { useAddShoppingItem, useDeleteShoppingItem, useSetShoppingItemChecked, u
 import { Page } from '../components/layout/Page';
 import { ScreenEmpty, ScreenError, ScreenLoading } from '../components/state/ScreenState';
 import { Button, Checkbox, IconButton, TextField, Toast } from '../components/ui';
+import { amountIn } from '../lib/recipeAmount';
 import styles from './Shopping.module.css';
 
-// 장보기 (F5): 직접 추가, 산 것 체크(줄 긋기), 삭제, 어느 레시피에서 담았는지 표시, 산 것을 냉장고로 (구매 완료)
+// 장보기 (F5): 직접 추가, 산 것 체크(줄 긋기), 삭제, 어느 레시피에서 얼마나 담았는지 표시, 산 것을 냉장고로 (구매 완료)
 export default function ShoppingPage() {
   const items = useShoppingItems();
   const add = useAddShoppingItem();
@@ -18,12 +20,14 @@ export default function ShoppingPage() {
   const [name, setName] = useState('');
   const [shareNote, setShareNote] = useState<string | null>(null);
 
-  // 담은 레시피 이름: 상세 화면과 같은 캐시(['recipes', id])라 이미 본 레시피는 다시 부르지 않는다
+  // 담은 레시피 이름과 양: 상세 화면과 같은 캐시(['recipes', id])라 이미 본 레시피는 다시 부르지 않는다
   const recipeIds = [...new Set(items.data?.flatMap((i) => (i.fromRecipeId ? [i.fromRecipeId] : [])) ?? [])];
   const recipes = useQueries({
     queries: recipeIds.map((id) => ({ queryKey: ['recipes', id], queryFn: () => api.getRecipe(id) })),
   });
-  const recipeTitle = new Map(recipeIds.map((id, i) => [id, recipes[i].data?.title]));
+  const recipeOf = new Map(recipeIds.map((id, i) => [id, recipes[i].data]));
+  // 레시피에 적힌 양. 직접 추가한 재료는 서버에 개수가 없어서 비운다
+  const amountOf = (i: ShoppingItem) => amountIn((i.fromRecipeId && recipeOf.get(i.fromRecipeId)?.ingredients) || [], i.name);
 
   // 불러오는 중·오류도 Page 안에 넣어 제목이 깜빡이지 않게 한다
   if (items.isPending || items.isError) {
@@ -60,9 +64,10 @@ export default function ShoppingPage() {
   const toBuy = sorted.filter((i) => !i.checked);
   const boughtCount = sorted.length - toBuy.length;
   const share = async () => {
-    const line = (i: (typeof toBuy)[number]) => {
-      const from = i.fromRecipeId ? recipeTitle.get(i.fromRecipeId) : undefined;
-      return `- ${i.name}${from ? ` (${from})` : ''}`;
+    const line = (i: ShoppingItem) => {
+      const from = i.fromRecipeId ? recipeOf.get(i.fromRecipeId)?.title : undefined;
+      const amount = amountOf(i);
+      return `- ${i.name}${amount ? ` ${amount}` : ''}${from ? ` (${from})` : ''}`;
     };
     const text = ['[오늘 뭐 먹지] 장보기 목록', ...toBuy.map(line)].join('\n');
     if (navigator.share) {
@@ -131,11 +136,14 @@ export default function ShoppingPage() {
                     setChecked.mutate({ id: item.id, checked });
                   }}
                 />
-                <span className={item.checked ? styles.done : styles.name}>{item.name}</span>
+                <span className={styles.text}>
+                  <span className={item.checked ? styles.done : styles.name}>{item.name}</span>
+                  {amountOf(item) ? <span className={styles.amount}>{amountOf(item)}</span> : null}
+                </span>
               </label>
               {item.fromRecipeId ? (
                 <Link className={styles.from} to={`/recipe/${item.fromRecipeId}`}>
-                  {recipeTitle.get(item.fromRecipeId) ?? '레시피'}
+                  {recipeOf.get(item.fromRecipeId)?.title ?? '레시피'}
                 </Link>
               ) : null}
               <button

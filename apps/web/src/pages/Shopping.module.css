@@ -42,6 +42,18 @@
   min-height: var(--size-touch);
   cursor: pointer;
 }
+.text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+/* 레시피에 적힌 양 (레시피 상세 재료 줄의 양과 같은 글자) */
+.amount {
+  font-size: var(--font-small);
+  line-height: 18px;
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+}
 .name,
 .done {
   font-size: var(--font-body);
