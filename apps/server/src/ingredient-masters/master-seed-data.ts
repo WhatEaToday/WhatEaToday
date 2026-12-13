@@ -30,7 +30,15 @@ export const MASTER_SEED: MasterSeed[] = [
     name: '치즈',
     category: '알·유제품',
     shelfDays: 30,
-    aliases: ['슬라이스치즈', '모짜렐라치즈'],
+    aliases: [],
+  },
+  // 치즈·새우·멸치·가루·떡·김·육수도 종류마다 다른 재료 (2026-12-13, 버섯과 같은 이유)
+  { name: '슬라이스치즈', category: '알·유제품', shelfDays: 30, aliases: [] },
+  {
+    name: '모짜렐라치즈',
+    category: '알·유제품',
+    shelfDays: 14,
+    aliases: ['모짜렐라', '피자치즈'],
   },
   {
     name: '요구르트',
@@ -153,14 +161,32 @@ export const MASTER_SEED: MasterSeed[] = [
     name: '새우',
     category: '해산물',
     shelfDays: 2,
-    aliases: ['칵테일새우', '건새우'],
+    aliases: ['칵테일새우'],
+  },
+  {
+    name: '건새우',
+    category: '해산물',
+    shelfDays: 60,
+    aliases: ['마른새우', '말린 새우'],
   },
   { name: '어묵', category: '해산물', shelfDays: 7, aliases: ['오뎅'] },
   {
     name: '멸치',
     category: '해산물',
     shelfDays: 60,
-    aliases: ['국물용멸치', '국멸치', '잔멸치'],
+    aliases: [],
+  },
+  {
+    name: '국물용멸치',
+    category: '해산물',
+    shelfDays: 60,
+    aliases: ['국멸치', '육수용 멸치', '다시멸치'],
+  },
+  {
+    name: '잔멸치',
+    category: '해산물',
+    shelfDays: 60,
+    aliases: ['지리멸치', '볶음용 멸치'],
   },
   // 미역은 보통 말린 것을 사서 불려 쓴다: 마른 미역·건미역도 같은 재료로 본다 (2026-12-12)
   {
@@ -182,8 +208,9 @@ export const MASTER_SEED: MasterSeed[] = [
     name: '밀가루',
     category: '곡류',
     shelfDays: null,
-    aliases: ['부침가루', '중력분'],
+    aliases: ['중력분'],
   },
+  { name: '부침가루', category: '곡류', shelfDays: null, aliases: [] },
   { name: '라면', category: '곡류', shelfDays: null, aliases: [] },
   {
     name: '국수',
@@ -195,8 +222,10 @@ export const MASTER_SEED: MasterSeed[] = [
     name: '떡',
     category: '곡류',
     shelfDays: 3,
-    aliases: ['떡볶이떡', '가래떡', '떡국떡'],
+    aliases: ['가래떡'],
   },
+  { name: '떡볶이떡', category: '곡류', shelfDays: 3, aliases: ['떡볶이 떡'] },
+  { name: '떡국떡', category: '곡류', shelfDays: 3, aliases: ['떡국 떡'] },
   // 김치·반찬
   {
     name: '김치',
@@ -208,8 +237,9 @@ export const MASTER_SEED: MasterSeed[] = [
     name: '김',
     category: '김치·반찬',
     shelfDays: null,
-    aliases: ['김가루', '조미김'],
+    aliases: ['조미김'],
   },
+  { name: '김가루', category: '김치·반찬', shelfDays: null, aliases: [] },
   // 양념
   {
     name: '소금',
@@ -300,8 +330,12 @@ export const MASTER_SEED: MasterSeed[] = [
     name: '육수',
     category: '양념',
     shelfDays: 3,
-    aliases: ['닭육수', '멸치육수', '해물육수', '채수'],
+    aliases: [],
   },
+  { name: '닭육수', category: '양념', shelfDays: 3, aliases: ['닭 육수'] },
+  { name: '멸치육수', category: '양념', shelfDays: 3, aliases: ['멸치 육수'] },
+  { name: '해물육수', category: '양념', shelfDays: 3, aliases: [] },
+  { name: '채수', category: '양념', shelfDays: 3, aliases: ['채소육수'] },
   { name: '빵가루', category: '곡류', shelfDays: null, aliases: [] },
   { name: '찹쌀가루', category: '곡류', shelfDays: null, aliases: [] },
   { name: '당면', category: '곡류', shelfDays: null, aliases: [] },
