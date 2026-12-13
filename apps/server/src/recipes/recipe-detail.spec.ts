@@ -26,7 +26,7 @@ describe('toRecipeDetail', () => {
     ]);
   });
 
-  it('fromFridge: 그 자리를 채우는 냉장고 줄을 모두 주고, 기본 재료는 뺀다 (#84)', () => {
+  it('fromFridge: 그 자리를 채우는 냉장고 줄을 모두 준다. 기본 재료도 주고, 기본재료 화면 줄인지는 웹이 가린다 (#84)', () => {
     const detail = toRecipeDetail(row, fridge('대파', '소금', '대파'));
     expect(detail.ingredients.map((i) => i.fromFridge)).toEqual([
       [
@@ -38,8 +38,7 @@ describe('toRecipeDetail', () => {
         { id: '1', name: '대파' },
         { id: '3', name: '대파' },
       ],
-      // 소금은 have여도 다 써서 지우는 재료가 아니다
-      [],
+      [{ id: '2', name: '소금' }],
     ]);
   });
 

@@ -45,10 +45,28 @@ const BASIC = {
   된장: true,
 } satisfies Record<BasicIngredient, true>;
 
-/** 기본 재료. 사용자가 기본재료 화면에서 등록한다(#81, 가입 때 미리 넣지 않음). 냉장고에 있으면 세지 않고, 없으면 부족한 부재료로 센다. 물은 늘 있다고 본다(ALWAYS_HAVE) */
-export const BASIC_INGREDIENTS: ReadonlySet<string> = new Set(
-  Object.keys(BASIC),
-);
+/**
+ * 웹 기본재료 화면에만 있던 양념 (apps/web/src/lib/basicIngredients.ts BASIC_CHOICES의 고추장부터).
+ * 2026-12-13 웹 화면 기준으로 서버도 기본재료로 본다. recommend.spec.ts가 웹 목록과 같은지 검사한다
+ * shortcut: packages/shared BasicIngredient 타입은 아직 11가지. 웹을 같이 고칠 때 타입으로 합친다
+ */
+const WEB_BASIC = [
+  '고추장',
+  '다진마늘',
+  '굴소스',
+  '물엿',
+  '맛술',
+  '케첩',
+  '마요네즈',
+  '들기름',
+  '액젓',
+];
+
+/** 기본 재료 20가지 (웹 기본재료 화면과 같음). 사용자가 기본재료 화면에서 등록한다(#81, 가입 때 미리 넣지 않음). 냉장고에 있으면 세지 않고, 없으면 부족한 부재료로 센다. 물은 늘 있다고 본다(ALWAYS_HAVE) */
+export const BASIC_INGREDIENTS: ReadonlySet<string> = new Set([
+  ...Object.keys(BASIC),
+  ...WEB_BASIC,
+]);
 
 /**
  * 부재료: 없어도 요리가 거의 되는 양념·향신 채소. 사전 분류 '양념'에 더해 손으로 고른다.
@@ -110,8 +128,6 @@ const MINOR_EXTRA: ReadonlySet<string> = new Set([
   '닭 육수',
   '육수용 멸치',
   '쌀뜨물',
-  // 기본재료 화면에서 등록하는 양념 중 사전에 없는 것 (#81)
-  '액젓',
 ]);
 
 /** 기본 재료를 다르게 적은 것: 기본 재료처럼 늘 있다고 보고 세지 않는다 (소금이 있는데 '볶은소금 없음'이 뜨지 않게) */
