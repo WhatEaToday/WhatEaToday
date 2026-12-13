@@ -91,7 +91,7 @@ describe('레시피 상세 API (e2e, B8)', () => {
     });
   });
 
-  it('냉장고의 다진마늘은 레시피 마늘 자리의 fromFridge로 온다 (#84)', async () => {
+  it('냉장고의 다진마늘은 레시피 다진마늘 자리에만 온다 (마늘과 다른 재료, #84)', async () => {
     const as = await newGuest();
     const garlicId = `e2e-detail-garlic-${Date.now()}`;
     await saveRecipes(prisma, [
@@ -100,7 +100,10 @@ describe('레시피 상세 API (e2e, B8)', () => {
         title: '상세 테스트 마늘볶음',
         imageUrl: null,
         steps: ['볶는다'],
-        ingredients: [{ name: '마늘', amount: '1쪽', raw: '다진 마늘 1쪽' }],
+        ingredients: [
+          { name: '다진마늘', amount: '1쪽', raw: '다진 마늘 1쪽' },
+          { name: '마늘', amount: '2쪽', raw: '마늘 2쪽' },
+        ],
       },
     ]);
     try {
@@ -122,12 +125,15 @@ describe('레시피 상세 API (e2e, B8)', () => {
         .get(`/recipes/${id}`)
         .set(as)
         .expect(200);
-      expect(res.body.ingredients[0]).toEqual({
-        name: '마늘',
-        amount: '1쪽',
-        have: true,
-        fromFridge: [{ id: minced.body.id, name: '다진마늘' }],
-      });
+      expect(res.body.ingredients).toEqual([
+        {
+          name: '다진마늘',
+          amount: '1쪽',
+          have: true,
+          fromFridge: [{ id: minced.body.id, name: '다진마늘' }],
+        },
+        { name: '마늘', amount: '2쪽', have: false, fromFridge: [] },
+      ]);
     } finally {
       await prisma.recipe.deleteMany({ where: { sourceId: garlicId } });
     }
