@@ -319,10 +319,14 @@ const PHOTOS: Record<
     credit:
       'CC0, Faisal Ahammad, https://wordpress.org/photos/photo/94368ae740/',
   },
+  // 처음엔 깍둑 튀긴 두부(CC0)였는데 레시피(1cm로 썰어 부침)와 달라 바꿈 (#99 리뷰)
   두부부침: {
-    url: 'https://live.staticflickr.com/65535/52209914102_b45dac5232_b.jpg',
-    credit:
-      'CC0, loumchen, https://www.flickr.com/photos/149704944@N08/52209914102',
+    url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9a/Korean_cuisine-Dubu_buchim-01.jpg/960px-Korean_cuisine-Dubu_buchim-01.jpg',
+    credit: 'CC BY 2.0, 정희 강, https://commons.wikimedia.org/wiki/File:Korean_cuisine-Dubu_buchim-01.jpg',
+    show: {
+      text: '사진: 정희 강 / CC BY 2.0 (Wikimedia Commons)',
+      url: 'https://commons.wikimedia.org/wiki/File:Korean_cuisine-Dubu_buchim-01.jpg',
+    },
   },
   김치볶음밥: {
     url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6a/Kimchi_fried_rice.jpg/960px-Kimchi_fried_rice.jpg',
