@@ -14,7 +14,7 @@ import type {
   ShoppingItem,
   ShoppingItemInput,
 } from '@whateatoday/shared';
-import { basicInput, isBasicIngredient, SERVER_BASIC } from '../lib/basicIngredients.ts';
+import { basicInput, isBasicIngredient } from '../lib/basicIngredients.ts';
 import { daysUntil, todayString } from '../lib/expiry.ts';
 import type { Api } from './client';
 import { ApiError, startAsGuest } from './http.ts';
@@ -204,15 +204,15 @@ export const mockApi: Api = {
   getRecipe: (id) => {
     const recipe = recipes.find((r) => r.id === id);
     if (!recipe) return notFound('레시피');
-    // 서버 recipe-detail.ts와 같은 규칙: 물은 늘 있고, 냉장고의 다진마늘은 마늘 자리도 채운다. fromFridge에는 기본 재료를 넣지 않는다 (#84)
+    // 서버 recipe-detail.ts와 같은 규칙: 물은 늘 있고, 이름이 같아야 같은 재료다(다진마늘과 마늘은 다름, #100). 기본재료 줄도 fromFridge에 준다: 뺄지는 usedRows가 정한다 (#105)
     return ok({
       ...recipe,
       ingredients: recipe.ingredients.map((i) => {
-        const rows = ingredients.filter((f) => f.name === i.name || (f.name === '다진마늘' && i.name === '마늘'));
+        const rows = ingredients.filter((f) => f.name === i.name);
         return {
           ...i,
           have: i.name === '물' || rows.length > 0,
-          fromFridge: rows.filter((f) => !(f.name in SERVER_BASIC)).map((f) => ({ id: f.id, name: f.name })),
+          fromFridge: rows.map((f) => ({ id: f.id, name: f.name })),
         };
       }),
     });
