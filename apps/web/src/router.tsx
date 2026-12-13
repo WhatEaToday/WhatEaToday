@@ -14,11 +14,12 @@ import RecommendPage from './pages/Recommend';
 import SignupPage from './pages/Signup';
 import WelcomePage from './pages/Welcome';
 import ShoppingPage from './pages/Shopping';
+import ShoppingStorePage from './pages/ShoppingStore';
 
 /**
  * 화면 주소.
  * - 하단 탭이 있는 화면: TabLayout 안 (홈, 내 냉장고, 추천, 장보기, 마이 페이지)
- * - 탭 위로 열리는 화면: 밖 (재료 추가·수정, 레시피 상세)
+ * - 탭 위로 열리는 화면: 밖 (재료 추가·수정, 레시피 상세, 구매한 재료)
  * - 시작 전에도 열리는 화면: 첫 화면(/welcome), 로그인·회원가입
  */
 export const router = createBrowserRouter([
@@ -40,6 +41,7 @@ export const router = createBrowserRouter([
       { path: 'fridge/basics', element: <BasicsPage /> },
       { path: 'fridge/:id', element: <IngredientEditPage /> },
       { path: 'recipe/:id', element: <RecipeDetailPage /> },
+      { path: 'shopping/store', element: <ShoppingStorePage /> },
     ],
   },
   { path: 'welcome', element: <WelcomePage /> },

@@ -28,10 +28,10 @@ describe('homeRecipes (직접 쓴 집밥 레시피)', () => {
     expect(unknown).toEqual([]);
   });
 
-  it('"다진 마늘"은 기존 레시피처럼 마늘이 되고, 분량과 원문이 남는다', () => {
+  it('"다진 마늘"은 다진마늘이 되고(마늘과 다른 재료), 분량과 원문이 남는다', () => {
     const stew = recipes.find((r) => r.title === '된장찌개')!;
     expect(stew.ingredients).toContainEqual({
-      name: '마늘',
+      name: '다진마늘',
       amount: '1작은술',
       raw: '다진 마늘 1작은술',
     });

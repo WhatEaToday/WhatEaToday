@@ -1,5 +1,5 @@
 import type { Recipe } from '@whateatoday/shared';
-import { fills, ownedNames } from '../recommendations/recommend.js';
+import { ownedNames } from '../recommendations/recommend.js';
 
 type RecipeRow = Omit<Recipe, 'id' | 'ingredients'> & {
   id: number;
@@ -8,7 +8,7 @@ type RecipeRow = Omit<Recipe, 'id' | 'ingredients'> & {
 
 /**
  * 상세 응답 (tasks.md B8). 기본 재료도 냉장고에 있어야 "있다" (#70·#81 기본재료 화면에서 등록), 물은 늘 있다(ownedNames).
- * fromFridge: 이 재료 자리를 채우는 내 냉장고 줄 (#84 "만들었어요"에서 다 쓴 재료 고르기). 레시피의 마늘 ← 냉장고의 다진마늘.
+ * fromFridge: 이 재료 자리를 채우는 내 냉장고 줄 (#84 "만들었어요"에서 다 쓴 재료 고르기). 다진마늘과 마늘은 다른 재료라 서로 채우지 않는다.
  * 기본 재료도 그대로 준다: 기본재료 화면에서 넣은 줄인지(1개·기한 없음)는 웹이 가린다(isBasicItem). 직접 넣은 된장은 다 써서 뺄 수 있어야 한다 (2026-12-13 웹 기준 통일)
  */
 export function toRecipeDetail(
@@ -26,7 +26,7 @@ export function toRecipeDetail(
       amount,
       have: owned.has(name),
       fromFridge: fridge
-        .filter((f) => fills(f.name).includes(name))
+        .filter((f) => f.name === name)
         .map((f) => ({ id: String(f.id), name: f.name })),
     })),
   };

@@ -28,4 +28,6 @@ export const INGREDIENT_PHOTOS: Record<string, string> = {
   우유: 'milk', // Couleur, https://commons.wikimedia.org/wiki/File:Milk-2474993_1920.jpg
   식빵: 'bread', // Mx. Granger, https://commons.wikimedia.org/wiki/File:Two_slices_of_Kingsmill_bread.jpg
   버터: 'butter', // Julikalucky, https://commons.wikimedia.org/wiki/File:Butter_and_Knive_(cropped).jpg
+  마늘: 'garlic', // Matthew Pilachowski matthewpilachowski, https://commons.wikimedia.org/wiki/File:Garlic_Bulbs_(Unsplash).jpg
+  부추: 'garlic-chives', // Fumikas Sagisavas, https://commons.wikimedia.org/wiki/File:Chinese_chives_(1).jpg
 };

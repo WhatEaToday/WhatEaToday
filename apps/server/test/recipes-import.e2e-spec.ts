@@ -116,4 +116,54 @@ describe('레시피 저장과 다시 정규화 (e2e)', () => {
     ).toBe('계란');
     await prisma.user.delete({ where: { id: user.id } });
   });
+
+  it('다시 정규화: 장보기 이름도 맞추고, 표준 이름 줄이 이미 있으면 별칭 줄은 지운다', async () => {
+    const a = await prisma.user.create({ data: { nickname: '테스트' } });
+    const b = await prisma.user.create({ data: { nickname: '테스트' } });
+    // 저장할 때 정규화를 거치지 않은 옛 줄을 직접 넣는다 (별칭을 나중에 늘린 경우)
+    const onlyAlias = await prisma.shoppingItem.create({
+      data: { userId: a.id, name: '달걀' },
+    });
+    // b: 계란은 이미 사서 체크했고, 달걀(별칭)은 레시피에서 담은 아직 안 산 줄 → 합치면 살 것 + 레시피 연결이 남아야 한다
+    const recipe = await prisma.recipe.create({
+      data: {
+        sourceId: `e2e-renorm-${Date.now()}`,
+        title: '정규화 테스트',
+        steps: [],
+        ingredients: [],
+      },
+    });
+    const dup = await prisma.shoppingItem.create({
+      data: { userId: b.id, name: '달걀', fromRecipeId: recipe.id },
+    });
+    const std = await prisma.shoppingItem.create({
+      data: { userId: b.id, name: '계란', checked: true },
+    });
+    try {
+      expect(
+        (await renormalize(prisma, { apply: false })).shopping,
+      ).toContainEqual({ from: '달걀', to: '계란' });
+      await renormalize(prisma, { apply: true });
+      expect(
+        (
+          await prisma.shoppingItem.findUniqueOrThrow({
+            where: { id: onlyAlias.id },
+          })
+        ).name,
+      ).toBe('계란');
+      expect(
+        await prisma.shoppingItem.findUnique({ where: { id: dup.id } }),
+      ).toBeNull();
+      expect(
+        await prisma.shoppingItem.findUniqueOrThrow({ where: { id: std.id } }),
+      ).toMatchObject({
+        name: '계란',
+        checked: false,
+        fromRecipeId: recipe.id,
+      });
+    } finally {
+      await prisma.user.deleteMany({ where: { id: { in: [a.id, b.id] } } });
+      await prisma.recipe.delete({ where: { id: recipe.id } });
+    }
+  });
 });

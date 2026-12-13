@@ -10,11 +10,12 @@ const prisma = new PrismaClient({
   adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
 });
 try {
-  const { recipe, user } = await renormalize(prisma, { apply });
+  const { recipe, user, shopping } = await renormalize(prisma, { apply });
   const show = (c: { from: string; to: string }[]) =>
     [...new Set(c.map((x) => `${x.from} → ${x.to}`))].join(', ') || '없음';
   console.log(`레시피 재료 ${recipe.length}줄: ${show(recipe)}`);
   console.log(`사용자 재료 ${user.length}줄: ${show(user)}`);
+  console.log(`장보기 ${shopping.length}줄: ${show(shopping)}`);
   console.log(
     apply ? '바꿨습니다' : '미리보기입니다. 바꾸려면 -- --apply를 붙이세요',
   );

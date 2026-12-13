@@ -159,16 +159,17 @@ type Change = { from: string; to: string };
 
 /**
  * 마스터·파싱 규칙을 고친 뒤 이미 저장된 이름을 다시 맞춘다.
- * 레시피 재료는 원문(raw)에서 이름을 다시 뽑고, 사용자 재료는 별칭 표로만 바꾼다.
+ * 레시피 재료는 원문(raw)에서 이름을 다시 뽑고, 사용자 재료·장보기는 별칭 표로만 바꾼다.
  * apply가 false면 바꿀 목록만 돌려준다 (먼저 눈으로 확인하려고).
  */
 export async function renormalize(
   prisma: PrismaClient,
   { apply }: { apply: boolean },
-): Promise<{ recipe: Change[]; user: Change[] }> {
+): Promise<{ recipe: Change[]; user: Change[]; shopping: Change[] }> {
   const aliases = await loadAliasMap(prisma);
   const recipe: Change[] = [];
   const user: Change[] = [];
+  const shopping: Change[] = [];
 
   const recipeRows = await prisma.recipe.findMany({
     select: { id: true, ingredients: true },
@@ -203,5 +204,41 @@ export async function renormalize(
         data: { name: to },
       });
   }
-  return { recipe, user };
+  // 장보기 이름도 같이 맞춘다: 안 맞추면 레시피에서 담을 때 같은 재료가 표준 이름으로 한 줄 더 생긴다.
+  // 같은 사람이 표준 이름 줄을 이미 가졌으면(userId·name unique) 그 줄에 합치고 별칭 줄은 지운다
+  const shoppingRows = await prisma.shoppingItem.findMany({
+    select: {
+      id: true,
+      userId: true,
+      name: true,
+      checked: true,
+      fromRecipeId: true,
+    },
+  });
+  for (const row of shoppingRows) {
+    const to = normalizeName(aliases, row.name);
+    if (to === row.name) continue;
+    shopping.push({ from: row.name, to });
+    if (!apply) continue;
+    const taken = await prisma.shoppingItem.findUnique({
+      where: { userId_name: { userId: row.userId, name: to } },
+      select: { id: true, checked: true, fromRecipeId: true },
+    });
+    if (taken) {
+      // 합칠 때 정보를 잃지 않게: 하나라도 안 산 것이면 살 것으로 두고(다시 담기와 같은 규칙), 레시피 연결은 넘겨받는다
+      await prisma.shoppingItem.update({
+        where: { id: taken.id },
+        data: {
+          checked: taken.checked && row.checked,
+          fromRecipeId: taken.fromRecipeId ?? row.fromRecipeId,
+        },
+      });
+      await prisma.shoppingItem.delete({ where: { id: row.id } });
+    } else
+      await prisma.shoppingItem.update({
+        where: { id: row.id },
+        data: { name: to },
+      });
+  }
+  return { recipe, user, shopping };
 }

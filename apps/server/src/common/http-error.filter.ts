@@ -20,6 +20,8 @@ const DB_UNAVAILABLE = new Set<unknown>([
   '57P01',
   '57P03',
   'ECONNRESET',
+  'ECONNREFUSED',
+  'ETIMEDOUT',
 ]);
 
 /** 모든 에러 응답을 { message } 한 가지 모양으로 맞춘다 (tasks.md B2). 앱은 message만 보여 주면 된다. */
@@ -39,9 +41,17 @@ export function toErrorResponse(exception: unknown): {
     return { status: exception.getStatus(), body: { message } };
   }
   // DB에 잠깐 못 붙을 때(Neon이 쉬다 깨는 중 등): 고장이 아니라 다시 하면 되는 일이라 503으로 알린다
-  const e = exception as { code?: unknown; message?: unknown } | null;
+  // IPv4·IPv6를 다 실패하면 pg가 AggregateError로 묶어 던진다: 안쪽 errors의 code도 본다
+  const e = exception as {
+    code?: unknown;
+    message?: unknown;
+    errors?: unknown;
+  } | null;
+  const inner = Array.isArray(e?.errors)
+    ? (e.errors as { code?: unknown }[]).map((x) => x?.code)
+    : [];
   if (
-    DB_UNAVAILABLE.has(e?.code) ||
+    [e?.code, ...inner].some((c) => DB_UNAVAILABLE.has(c)) ||
     /Connection terminated/.test(String(e?.message))
   ) {
     return {

@@ -25,8 +25,12 @@ const HEADER =
 const PREP =
   /^(?:곱게\s)?(?:다진|채\s?썬|송송\s?썬|썬|손질한|손질된|데친|삶은|불린|으깬|볶은|간)\s+/;
 
+// 다진마늘은 마늘과 다른 재료라(병·냉동으로 따로 산다) "다진"을 떼지 않는다 (2026-12-13)
+const MINCED_GARLIC = /^(?:곱게\s)?다진\s*마늘$/;
+
 function cleanName(name: string): string {
   let s = name.replace(/\([^()]*\)/g, '').trim();
+  if (MINCED_GARLIC.test(s)) return '다진마늘';
   while (PREP.test(s)) s = s.replace(PREP, '').trim();
   return s;
 }
