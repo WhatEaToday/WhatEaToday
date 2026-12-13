@@ -3,18 +3,27 @@ import type { ShoppingItem } from '@whateatoday/shared';
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { api } from '../api/client';
-import { useAddShoppingItem, useDeleteShoppingItem, useSetShoppingItemChecked, useShoppingItems } from '../api/hooks';
+import {
+  useAddShoppingItem,
+  useDeleteShoppingItem,
+  useSetShoppingItemChecked,
+  useSetShoppingItemQuantity,
+  useShoppingItems,
+} from '../api/hooks';
 import { Page } from '../components/layout/Page';
 import { ScreenEmpty, ScreenError, ScreenLoading } from '../components/state/ScreenState';
 import { Button, Checkbox, IconButton, TextField, Toast } from '../components/ui';
 import { amountIn } from '../lib/recipeAmount';
 import styles from './Shopping.module.css';
 
-// 장보기 (F5): 직접 추가, 산 것 체크(줄 긋기), 삭제, 어느 레시피에서 얼마나 담았는지 표시, 산 것을 냉장고로 (구매 완료)
+const MAX_QUANTITY = 99; // 서버와 약속한 값 (#109)
+
+// 장보기 (F5): 직접 추가, 개수 고르기, 산 것 체크(줄 긋기), 삭제, 어느 레시피에서 얼마나 담았는지 표시, 산 것을 냉장고로 (구매 완료)
 export default function ShoppingPage() {
   const items = useShoppingItems();
   const add = useAddShoppingItem();
   const setChecked = useSetShoppingItemChecked();
+  const setQuantity = useSetShoppingItemQuantity();
   const remove = useDeleteShoppingItem();
   const navigate = useNavigate();
   const [name, setName] = useState('');
@@ -26,7 +35,7 @@ export default function ShoppingPage() {
     queries: recipeIds.map((id) => ({ queryKey: ['recipes', id], queryFn: () => api.getRecipe(id) })),
   });
   const recipeOf = new Map(recipeIds.map((id, i) => [id, recipes[i].data]));
-  // 레시피에 적힌 양. 직접 추가한 재료는 서버에 개수가 없어서 비운다
+  // 레시피에 적힌 양. 직접 추가한 재료는 없다
   const amountOf = (i: ShoppingItem) => amountIn((i.fromRecipeId && recipeOf.get(i.fromRecipeId)?.ingredients) || [], i.name);
 
   // 불러오는 중·오류도 Page 안에 넣어 제목이 깜빡이지 않게 한다
@@ -48,6 +57,7 @@ export default function ShoppingPage() {
   const clearErrors = () => {
     add.reset();
     setChecked.reset();
+    setQuantity.reset();
     remove.reset();
   };
   const submit = (e: FormEvent) => {
@@ -67,7 +77,7 @@ export default function ShoppingPage() {
     const line = (i: ShoppingItem) => {
       const from = i.fromRecipeId ? recipeOf.get(i.fromRecipeId)?.title : undefined;
       const amount = amountOf(i);
-      return `- ${i.name}${amount ? ` ${amount}` : ''}${from ? ` (${from})` : ''}`;
+      return `- ${i.name}${i.quantity ? ` ${i.quantity}개` : ''}${from ? ` (${[from, amount].filter(Boolean).join(' ')})` : ''}`;
     };
     const text = ['[오늘 뭐 먹지] 장보기 목록', ...toBuy.map(line)].join('\n');
     if (navigator.share) {
@@ -95,7 +105,7 @@ export default function ShoppingPage() {
         </svg>
       </IconButton>
     ) : null;
-  const failed = add.isError || setChecked.isError || remove.isError;
+  const failed = add.isError || setChecked.isError || setQuantity.isError || remove.isError;
 
   return (
     <Page title="장보기" right={shareButton}>
@@ -146,6 +156,19 @@ export default function ShoppingPage() {
                   {recipeOf.get(item.fromRecipeId)?.title ?? '레시피'}
                 </Link>
               ) : null}
+              {/* 서버가 개수를 줄 때만 (#109). 산 것은 개수만 보여 준다 */}
+              {item.quantity === undefined ? null : item.checked ? (
+                <span className={styles.bought}>{item.quantity}개</span>
+              ) : (
+                <Quantity
+                  name={item.name}
+                  value={item.quantity}
+                  onChange={(quantity) => {
+                    clearErrors();
+                    setQuantity.mutate({ id: item.id, quantity });
+                  }}
+                />
+              )}
               <button
                 type="button"
                 className={styles.delete}
@@ -173,5 +196,23 @@ export default function ShoppingPage() {
 
       {shareNote ? <Toast message={shareNote} onClose={() => setShareNote(null)} /> : null}
     </Page>
+  );
+}
+
+/** 살 개수 − 1 + (피그마 장보기 544:580) */
+function Quantity({ name, value, onChange }: { name: string; value: number; onChange: (value: number) => void }) {
+  const button = (label: string, d: string, next: number) => (
+    <button type="button" aria-label={`${name} ${label}`} disabled={next < 1 || next > MAX_QUANTITY} onClick={() => onChange(next)}>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
+        <path d={d} />
+      </svg>
+    </button>
+  );
+  return (
+    <div className={styles.quantity} role="group" aria-label={`${name} 개수`}>
+      {button('하나 빼기', 'M5 12h14', value - 1)}
+      <span aria-live="polite">{value}</span>
+      {button('하나 더하기', 'M12 5v14M5 12h14', value + 1)}
+    </div>
   );
 }

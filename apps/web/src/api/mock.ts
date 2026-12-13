@@ -128,7 +128,7 @@ const accounts = [{ user: { id: 'u1', email: 'test@example.com', nickname: '테�
 let me = guest;
 const findAccount = (email: string) => accounts.find((a) => a.user.email === email.trim().toLowerCase());
 
-let shopping: ShoppingItem[] = [{ id: 's1', name: '우유', checked: false, fromRecipeId: null }];
+let shopping: ShoppingItem[] = [{ id: 's1', name: '우유', checked: false, fromRecipeId: null, quantity: 1 }];
 
 /**
  * 추천 규칙. 서버 B7(apps/server/src/recommendations/recommend.ts)과 같게 둔다:
@@ -223,10 +223,10 @@ export const mockApi: Api = {
   addShoppingItem: (input: ShoppingItemInput) => {
     const existing = shopping.find((i) => i.name === input.name);
     if (existing) {
-      existing.checked = false;
+      if (existing.checked) Object.assign(existing, { checked: false, quantity: 1 }); // 다시 살 때는 1개부터 (#109)
       return ok(existing);
     }
-    const item: ShoppingItem = { id: newId(), name: input.name, checked: false, fromRecipeId: null };
+    const item: ShoppingItem = { id: newId(), name: input.name, checked: false, fromRecipeId: null, quantity: 1 };
     shopping.push(item);
     return ok(item);
   },
@@ -234,6 +234,12 @@ export const mockApi: Api = {
     const item = shopping.find((i) => i.id === id);
     if (!item) return notFound('장보기 항목');
     item.checked = checked;
+    return ok(item);
+  },
+  setShoppingItemQuantity: (id, quantity) => {
+    const item = shopping.find((i) => i.id === id);
+    if (!item) return notFound('장보기 항목');
+    item.quantity = quantity;
     return ok(item);
   },
   deleteShoppingItem: (id) => {
@@ -249,8 +255,8 @@ export const mockApi: Api = {
       if (skip.has(name)) continue; // 냉장고에서 지운 기본 재료(소금 등)도 담는다 (#70)
       skip.add(name); // 같은 재료가 두 줄이어도 한 번만 담는다
       let item = shopping.find((i) => i.name === name); // 산 것으로 체크된 재료
-      if (item) item.checked = false;
-      else shopping.push((item = { id: newId(), name, checked: false, fromRecipeId: recipeId }));
+      if (item) Object.assign(item, { checked: false, quantity: 1 });
+      else shopping.push((item = { id: newId(), name, checked: false, fromRecipeId: recipeId, quantity: 1 }));
       added.push(item);
     }
     return ok(added);

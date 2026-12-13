@@ -77,6 +77,58 @@
   border-radius: var(--radius-pill);
   text-decoration: none;
 }
+/* 살 개수 − 1 + (피그마 544:580, 108 × 44) */
+.quantity {
+  flex: none;
+  display: flex;
+  align-items: center;
+}
+.quantity span {
+  min-width: 20px;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+}
+.quantity button {
+  width: var(--size-touch);
+  height: var(--size-touch);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text);
+  cursor: pointer;
+}
+.quantity button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.bought {
+  flex: none;
+  font-size: var(--font-small);
+  font-weight: 500;
+  color: var(--color-text-faint);
+}
+/* 개수 버튼이 있으면 자리가 좁다: 긴 레시피 이름은 …로 줄여 재료 이름을 살린다 */
+.row:has(.quantity) .from {
+  max-width: min(20vw, 96px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* 좁은 휴대폰(360 등): 재료 이름이 줄바꿈되지 않게 버튼 폭을 줄이고, 아주 좁으면 레시피 이름을 뺀다 */
+@media (max-width: 380px) {
+  .quantity button {
+    width: 36px;
+  }
+}
+@media (max-width: 340px) {
+  .row:has(.quantity) .from {
+    display: none;
+  }
+}
 .delete {
   flex: none;
   width: var(--size-touch);

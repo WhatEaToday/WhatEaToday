@@ -54,7 +54,7 @@ export default function ShoppingStorePage() {
 
   const rows = bought.map((item, i) => {
     const shelfDays = shelfDaysOf(item.name, masters[i].data);
-    return { item, shelfDays, input: { ...boughtInput(item.name, shelfDays, todayString()), ...edits[item.id] } };
+    return { item, shelfDays, input: { ...boughtInput(item.name, shelfDays, todayString(), item.quantity), ...edits[item.id] } };
   });
 
   const editing = rows.find((r) => r.item.id === editingId);
